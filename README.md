@@ -299,29 +299,29 @@ Une idée, un problème, un merci ? Va dans **Plus > Donner mon avis**.
 
 ## Pour le développeur
 
-Le projet est une application web statique : du HTML, du CSS et du JavaScript, sans bibliothèque ni outil de compilation.
+Le projet est une application web statique : du HTML, du CSS et du JavaScript, sans bibliothèque externe. Seule étape de préparation : `app.js` est minifié depuis `app.source.js`.
 
 | Fichier | Rôle |
 |---|---|
 | `index.html` | Page unique et barre de navigation |
-| `app.js` | Fichier **généré** : toute la logique, assemblée depuis `src/` |
-| `src/` | Le code source, découpé en 19 modules numérotés (données, état, vues, séance, avis, courses, rappels, sauvegarde...) |
-| `build.js` | Assemble `src/` en `app.js` : `node build.js` |
+| `app.js` | Version **minifiée** de `app.source.js`, chargée par l'application |
+| `app.source.js` | Le code source lisible de la logique de l'application |
+| `securite.js` | Contrôle de sécurité, dont la cohérence entre `app.js` et `app.source.js` : `node securite.js` |
 | `donnees.js` | Données du programme : exercices, figures, repas, précautions (à faire valider), lisible, chargé avant `app.js` |
 | `logo-kves.png` | Logo KVES Services & Tech (page À propos), couvert par la signature |
-| `outils/SIGNER-KVES.html` | Outil PRIVÉ hors ligne : crée la clé et signe chaque version (ne jamais mettre en ligne). Mode d'emploi : `outils/GUIDE-SIGNATURE.txt` |
+| `outils/SIGNER-KVES.html` | Outil PRIVÉ hors ligne, volontairement absent du dépôt : crée la clé et signe chaque version |
 | `kves-cle-publique.txt`, `SIGNATURE-KVES.sig` | Clé publique et signature de la version (créés par l'outil, mis en ligne avec le site) |
 | `langues.js` | Traductions (anglais, arabe, darija), lisible, chargé avant `app.js` |
-| `tests/run.js` | Tests automatiques : `node build.js && node tests/run.js` |
+| `tests/run.js` | Tests automatiques : `node tests/run.js` |
 | `styles.css` | Styles, thèmes clair et sombre, adaptation portrait et paysage |
 | `banner.jpg` | Bannière du projet (README et Plus > À propos) |
-| `SIGNATURE-KVES.txt` | Signature KVES : empreintes SHA-256 des fichiers publiés, régénérées par `node build.js` |
+| `SIGNATURE-KVES.txt` | Signature KVES : empreintes SHA-256 des fichiers publiés, à régénérer à chaque version |
 | `avis-config.js` | Clé publique de la boîte à avis (et contacts facultatifs) |
 | `sw.js` | Service worker : fonctionnement hors ligne et mises à jour |
 | `manifest.webmanifest` | Réglages d'installation (nom, icônes, orientation) |
 | `icon-192.png`, `icon-512.png` | Icônes de l'application |
 
-**Modifier le code.** On modifie les fichiers de `src/`, jamais `app.js`. Ensuite `node build.js` régénère `app.js`, et `node tests/run.js` lance une soixantaine de vérifications (démarrage, onglets, débordements d'écran, courses, minuteur, thème, sauvegarde et restauration, données abîmées, boîte à avis chiffrée). Les tests demandent Node.js et Playwright (`npm i -D playwright`). Seuls les fichiers de la racine servent à l'application : `src/`, `tests/` et `build.js` sont facultatifs sur GitHub Pages.
+**Modifier le code.** On modifie `app.source.js`, jamais `app.js` directement. Il faut ensuite minifier à nouveau `app.source.js` vers `app.js`, puis mettre à jour les empreintes de `SIGNATURE-KVES.txt` et signer la version. Le dépôt ne contient pas de script qui automatise ces étapes. Pour vérifier : `node securite.js` puis `node tests/run.js` (Node.js et Playwright requis : `npm i -D playwright`). Le dossier `tests/` n'est pas nécessaire au fonctionnement sur GitHub Pages.
 
 **Publier ou mettre à jour avec GitHub Pages.** Dans le dépôt, *Add file > Upload files* pour envoyer ou remplacer les fichiers, puis *Settings > Pages*, branche `main`, dossier `/ (root)`. Les fichiers sont rechargés depuis le réseau dès qu'il est disponible. Pour forcer le nettoyage de l'ancien cache, change son nom dans `sw.js` (par exemple `coach-masse-v12` devient `coach-masse-v13`).
 
