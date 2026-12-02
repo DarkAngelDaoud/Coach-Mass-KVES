@@ -175,11 +175,29 @@ function snaps(pg) {
   t('copie automatique du jour créée', s && s.some(function (x) { return x.kind === 'auto' && x.sessions === 1; }), s);
   t('bannière de rappel de sauvegarde', (await pg.textContent('#view')).includes('Sauvegarde conseillée'));
   await pg.click('#nav [data-v=more]'); await pg.click('[data-act=tab][data-v=settings]');
-  var dl = pg.waitForEvent('download'); await pg.click('#view [data-act=bkexport]');
+  await pg.click('#view [data-act=bkexport]'); await pg.waitForSelector('[data-act=bkplain]', { state: 'visible' });
+  t('19.3 : première sauvegarde : fenêtre avec les deux choix', await pg.isVisible('[data-act=bkenc]') && await pg.isVisible('[data-act=bkplain]'));
+  var dl = pg.waitForEvent('download'); await pg.click('[data-act=bkplain]');
   var file = await dl, fpath = await file.path(), body = JSON.parse(fs.readFileSync(fpath, 'utf8'));
-  t('export : format enveloppé', body.coachMasse === '19.2' && body.data.sessions.length === 1, Object.keys(body));
+  t('export : format enveloppé', body.coachMasse === '19.3' && body.data.sessions.length === 1, Object.keys(body));
   t('export : date de sauvegarde enregistrée', (await dataOf(pg)).profile.bkLast.length === 10);
   t('bannière disparue après sauvegarde', !(await (async function () { await pg.click('#nav [data-v=today]'); return (await pg.textContent('#view')).includes('Sauvegarde conseillée'); })()));
+  /* 19.3 : la fenêtre ne revient qu'après 7 jours */
+  async function bkTry(daysAgo) {
+    await pg.evaluate(function (n) { var d = new Date(Date.now() - n * 864e5), p = function (x) { return (x < 10 ? '0' : '') + x; }; localStorage.setItem('coach-masse-encask', d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())); }, daysAgo);
+    await pg.click('#nav [data-v=more]'); await pg.click('[data-act=tab][data-v=settings]');
+    await pg.click('#view [data-act=bkexport]'); await pg.waitForTimeout(400);
+    return pg.isVisible('[data-act=bkplain]');
+  }
+  t('19.3 : sauvegarde le même jour : pas de fenêtre', !(await bkTry(0)));
+  await pg.evaluate(function () { document.querySelector('#modal').hidden = true; });
+  t('19.3 : sauvegarde 6 jours après : pas de fenêtre', !(await bkTry(6)));
+  await pg.evaluate(function () { document.querySelector('#modal').hidden = true; });
+  t('19.3 : sauvegarde 7 jours après : fenêtre proposée', await bkTry(7));
+  await pg.click('[data-act=bkenc]'); await pg.waitForSelector('#enc1', { state: 'visible' });
+  t('19.3 : « Chiffrer » ouvre la saisie de la phrase secrète', await pg.isVisible('#enc2'));
+  await pg.click('[data-act=modalclose]');
+  t('19.3 : date de la dernière proposition enregistrée', /^\d{4}-\d{2}-\d{2}$/.test(await pg.evaluate(function () { return localStorage.getItem('coach-masse-encask'); })));
   /* import invalide : rien ne change */
   fs.writeFileSync(path.join(TMP, 'cm_bad.json'), '{"logs": [1,2]}');
   await pg.setInputFiles('#importFile', path.join(TMP, 'cm_bad.json')); await pg.waitForTimeout(300);

@@ -8,7 +8,7 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '19.2';
+var VERSION = '19.3';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
 var NOTES = ['Fin de séance : médaille animée avec confettis et pastille « Nouveau record ! » ; dessins dans les écrans vides (historique, courbes).'];
 var CD = window.CM_DATA;
@@ -2259,6 +2259,14 @@ function encUnpack(o, pass) {
   return encKey(pass, unb64u(o.salt), o.it).then(function (k) { return subtle().decrypt({ name: 'AES-GCM', iv: unb64u(o.iv) }, k, unb64u(o.ct)); }).then(function (b) { return JSON.parse(new TextDecoder().decode(b)); });
 }
 function encMsg(t) { var m = $('#encmsg'); if (m) m.textContent = t; }
+/* 19.3 : proposition de chiffrer la sauvegarde, au plus tous les 7 jours */
+var ENCASK_KEY = 'coach-masse-encask';
+function encAskDue() { try { var l = localStorage.getItem(ENCASK_KEY); return !l || !/^\d{4}-\d{2}-\d{2}$/.test(l) || dnum(today()) - dnum(l) >= 7; } catch (e) { return false; } }
+function encAskMark() { try { localStorage.setItem(ENCASK_KEY, today()); } catch (e) {} }
+function bkAsk() {
+  encAskMark();
+  modal('<h2>Sauvegarde</h2><p class="small">Ton fichier contient tes données de suivi. Toute personne qui le reçoit (WhatsApp, e-mail, Drive) pourra le lire.</p><p class="small">Recommandé : chiffre-le avec une phrase secrète. Si tu l\'oublies, la sauvegarde sera irrécupérable : note-la en lieu sûr.</p><button class="btn" data-act="bkenc">Chiffrer avec une phrase secrète</button> <button class="btn alt" data-act="bkplain">Continuer sans chiffrer</button>');
+}
 function encExportOpen(what) {
   ENCWHAT = what === 'ph' ? 'ph' : 'data';
   if (!pinOk()) { toast('Le chiffrement n\'est pas disponible sur cet appareil.'); return; }
@@ -2287,7 +2295,7 @@ function importObj(o) {
 }
 function exportData(pass) {
   var plain = JSON.stringify({ app: NOM, auteur: AUTEUR, coachMasse: VERSION, exportedAt: new Date().toISOString(), data: D });
-  if (pass) { encPack(plain, pass).then(function (x) { exportRun(x, 'coach-mass-kves-sauvegarde-chiffree-' + today() + '.json'); }).catch(function () { toast('Export impossible sur cet appareil.'); }); return; }
+  if (pass) { encAskMark(); encPack(plain, pass).then(function (x) { exportRun(x, 'coach-mass-kves-sauvegarde-chiffree-' + today() + '.json'); }).catch(function () { toast('Export impossible sur cet appareil.'); }); return; }
   exportRun(plain, 'coach-mass-kves-sauvegarde-' + today() + '.json');
 }
 function exportRun(txt, name) {
@@ -2340,7 +2348,9 @@ document.addEventListener('click', function (ev) {
   var t = ev.target.closest('[data-act]');
   if (!t) return;
   var a = t.getAttribute('data-act');
-  if (a === 'bkexport') { exportData(); return; }
+  if (a === 'bkexport') { if (!t.closest('#savefail') && pinOk() && encAskDue()) bkAsk(); else exportData(); return; }
+  if (a === 'bkenc') { closeModal(); encExportOpen('data'); return; }
+  if (a === 'bkplain') { closeModal(); exportData(); return; }
   if (a === 'bkevery') { P.bkEvery = +t.getAttribute('data-v'); save(); render(); return; }
   if (a === 'bkrestore') {
     var id = t.getAttribute('data-id');

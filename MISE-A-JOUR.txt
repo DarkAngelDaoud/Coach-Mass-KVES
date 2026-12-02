@@ -327,3 +327,5 @@ Version 18.9 : le verrou accepte un mot de passe 6 a 32 caracteres avec au moins
 Version 19.0 : CSS uniquement (styles.css) : ombres (--sh), transitions boutons/onglets, animation jauge (rf), halo du bouton Lancer (glow), fondu des fenetres. Tout est desactive par prefers-reduced-motion. Aucun JS ajoute.
 
 Version 19.1 : pastilles de statut sous la carte principale (chipsRow) : seances de la semaine (lundi-dimanche, hors partielles/express), serie = semaines completes consecutives (la semaine en cours ne casse pas la serie), eau et repas en %. Vert quand l'objectif est atteint.
+
+Version 19.3 : sauvegarde. Au toucher sur Sauvegarder maintenant, une fenetre propose Chiffrer avec une phrase secrete ou Continuer sans chiffrer, au plus tous les 7 jours (date dans localStorage coach-masse-encask ; un export chiffre remet aussi le compteur). Pas de fenetre depuis l'alerte d'echec d'enregistrement. Aucun nouveau code de chiffrement (reutilise 17.8). Fichiers modifies : app.source.js (puis app.js), langues.js, sw.js, version.json, SIGNATURE-KVES.txt (a signer).
