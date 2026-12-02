@@ -179,7 +179,7 @@ function snaps(pg) {
   t('19.3 : première sauvegarde : fenêtre avec les deux choix', await pg.isVisible('[data-act=bkenc]') && await pg.isVisible('[data-act=bkplain]'));
   var dl = pg.waitForEvent('download'); await pg.click('[data-act=bkplain]');
   var file = await dl, fpath = await file.path(), body = JSON.parse(fs.readFileSync(fpath, 'utf8'));
-  t('export : format enveloppé', body.coachMasse === '19.3' && body.data.sessions.length === 1, Object.keys(body));
+  t('export : format enveloppé', body.coachMasse === '19.4' && body.data.sessions.length === 1, Object.keys(body));
   t('export : date de sauvegarde enregistrée', (await dataOf(pg)).profile.bkLast.length === 10);
   t('bannière disparue après sauvegarde', !(await (async function () { await pg.click('#nav [data-v=today]'); return (await pg.textContent('#view')).includes('Sauvegarde conseillée'); })()));
   /* 19.3 : la fenêtre ne revient qu'après 7 jours */
@@ -1244,6 +1244,8 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
 
   /* 14.9 : carte Légal en liste */
   pg = await newPage(br); await pg.goto(url); await pg.click('#nav [data-v=more]');
+  t('19.4 : À propos affiche les droits réservés au nom du titulaire', await pg.evaluate(function () { var c = document.querySelector('#copyr'); return !!c && c.textContent === '© 2026 Ernest Stéphane VONDO (KVES Services & Tech). Tous droits réservés.' && !!c.closest('.card') && c.closest('.card').querySelector('h2').textContent === 'À propos'; }));
+  t('19.4 : mention traduite en anglais, arabe et darija', (require('fs').readFileSync('langues.js', 'utf8').split('© 2026 Ernest Stéphane VONDO (KVES Services & Tech). ').length - 1) === 6);
   t('légal : 3 lignes de liste, sous À propos', await pg.evaluate(function () {
     var cs = [].slice.call(document.querySelectorAll('#view .card')), l = cs.filter(function (c) { return c.querySelector('h2') && c.querySelector('h2').textContent === 'Légal'; })[0], a = cs.filter(function (c) { return c.querySelector('h2') && c.querySelector('h2').textContent === 'À propos'; })[0];
     return !!l && !!a && l.querySelectorAll('.linkrow').length === 3 && cs.indexOf(l) > cs.indexOf(a) && !l.querySelector('.btn');
@@ -1390,7 +1392,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
     for (var tb of ['today', 'train', 'meals', 'track', 'history', 'more']) { await pg.click('#nav [data-v=' + tb + ']'); await scan(); }
     await pg.click('#nav [data-v=more]');
     for (var sub of ['settings', 'sources', 'player', 'avis', 'sante', 'confid', 'cond', 'adapt']) { await pg.click('[data-act=tab][data-v=' + sub + ']'); await scan(); await pg.click('#nav [data-v=more]'); }
-    var leftFr = Array.from(seen).filter(function (x) { return FRW.test(x) && x !== 'Français'; });
+    var leftFr = Array.from(seen).filter(function (x) { return FRW.test(x.replace('Ernest Stéphane VONDO', '')) && x !== 'Français'; });
     t('langue ' + L + ' : aucune phrase française restante (écrans principaux)', leftFr.length === 0, leftFr);
     await pg.context().close();
   }

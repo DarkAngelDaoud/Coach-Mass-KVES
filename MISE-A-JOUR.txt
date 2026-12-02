@@ -329,3 +329,5 @@ Version 19.0 : CSS uniquement (styles.css) : ombres (--sh), transitions boutons/
 Version 19.1 : pastilles de statut sous la carte principale (chipsRow) : seances de la semaine (lundi-dimanche, hors partielles/express), serie = semaines completes consecutives (la semaine en cours ne casse pas la serie), eau et repas en %. Vert quand l'objectif est atteint.
 
 Version 19.3 : sauvegarde. Au toucher sur Sauvegarder maintenant, une fenetre propose Chiffrer avec une phrase secrete ou Continuer sans chiffrer, au plus tous les 7 jours (date dans localStorage coach-masse-encask ; un export chiffre remet aussi le compteur). Pas de fenetre depuis l'alerte d'echec d'enregistrement. Aucun nouveau code de chiffrement (reutilise 17.8). Fichiers modifies : app.source.js (puis app.js), langues.js, sw.js, version.json, SIGNATURE-KVES.txt (a signer).
+
+Version 19.4 : A propos : ajout de la ligne © 2026 Ernest Stephane VONDO (KVES Services & Tech). Tous droits reserves. (francais, anglais, arabe, darija). Fichiers modifies : app.source.js (puis app.js), langues.js, sw.js, version.json, SIGNATURE-KVES.txt (a signer).

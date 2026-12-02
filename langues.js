@@ -1250,7 +1250,7 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
 
 /* 18.3 : identité KVES */
 (function(){
-  var X = {"en": {"Une application de KVES Services & Tech.": "An app by KVES Services & Tech.", "KVES Services & Tech": "KVES Services & Tech"}, "ar": {"Une application de KVES Services & Tech.": "تطبيق من KVES Services & Tech.", "KVES Services & Tech": "KVES Services & Tech"}, "ma": {"Une application de KVES Services & Tech.": "Application dyal KVES Services & Tech.", "KVES Services & Tech": "KVES Services & Tech"}};
+  var X = {"en": {"© 2026 Ernest Stéphane VONDO (KVES Services & Tech). Tous droits réservés.": "© 2026 Ernest Stéphane VONDO (KVES Services & Tech). All rights reserved.", "Une application de KVES Services & Tech.": "An app by KVES Services & Tech.", "KVES Services & Tech": "KVES Services & Tech"}, "ar": {"© 2026 Ernest Stéphane VONDO (KVES Services & Tech). Tous droits réservés.": "© 2026 Ernest Stéphane VONDO (KVES Services & Tech). جميع الحقوق محفوظة.", "Une application de KVES Services & Tech.": "تطبيق من KVES Services & Tech.", "KVES Services & Tech": "KVES Services & Tech"}, "ma": {"© 2026 Ernest Stéphane VONDO (KVES Services & Tech). Tous droits réservés.": "© 2026 Ernest Stéphane VONDO (KVES Services & Tech). Kolchi l-7o9o9 m7fo9a.", "Une application de KVES Services & Tech.": "Application dyal KVES Services & Tech.", "KVES Services & Tech": "KVES Services & Tech"}};
   Object.keys(X).forEach(function (l) { if (LANG_DATA[l]) Object.keys(X[l]).forEach(function (k) { if (!(k in LANG_DATA[l].w)) LANG_DATA[l].w[k] = X[l][k]; }); });
 })();
 
