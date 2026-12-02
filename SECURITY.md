@@ -17,5 +17,6 @@ Merci de ne pas publier la faille avant qu'elle soit corrigée. Précise : la ve
 - Politique de sécurité de contenu (CSP) stricte et nettoyage des données importées depuis une sauvegarde.
 
 ## Limites connues
-- Les données locales et les fichiers de sauvegarde ne sont pas chiffrés (chiffrement facultatif envisagé).
+- Les données stockées dans le téléphone ne sont pas chiffrées par l'application (elles dépendent du verrouillage de l'appareil). Le code PIN verrouille l'écran de l'application mais ne chiffre pas ces données.
+- Les sauvegardes et les exports de photos peuvent être chiffrés (Réglages > Sauvegarde > Exporter chiffré : PBKDF2-SHA256, AES-256-GCM), mais restent en clair si tu choisis l'export normal. Phrase secrète oubliée = fichier irrécupérable.
 - L'identité de l'expéditeur d'un avis n'est pas vérifiée.

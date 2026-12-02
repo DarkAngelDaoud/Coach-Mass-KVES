@@ -288,8 +288,8 @@ Une idée, un problème, un merci ? Va dans **Plus > Donner mon avis**.
 ## Tes données
 
 - **Tout reste sur ton téléphone**, dans l'espace de stockage de l'application. Il n'y a ni compte, ni publicité, ni suivi, ni envoi de données. Le réseau sert seulement à charger l'application et ses mises à jour.
-- **Les données du suivi ne sont pas chiffrées par l'application.** Elles sont protégées par le verrouillage de ton téléphone. Seuls les avis sont chiffrés.
-- **Sauvegarde en fichier.** *Plus > Réglages > Sauvegarde > Sauvegarder maintenant* crée un fichier et te propose de l'envoyer (Drive, WhatsApp, e-mail) ou de le télécharger. L'application te le rappelle tous les 7 jours par défaut (réglable). C'est la seule protection contre un téléphone perdu ou réinitialisé. Le fichier est lisible en clair : garde-le en lieu sûr.
+- **Les données du suivi stockées dans le téléphone ne sont pas chiffrées par l'application.** Elles sont protégées par le verrouillage de ton téléphone. Les avis sont toujours chiffrés. Les sauvegardes et les photos exportées peuvent l'être, au choix (*Exporter chiffré*, voir ci-dessous).
+- **Sauvegarde en fichier.** *Plus > Réglages > Sauvegarde > Sauvegarder maintenant* crée un fichier et te propose de l'envoyer (Drive, WhatsApp, e-mail) ou de le télécharger. L'application te le rappelle tous les 7 jours par défaut (réglable). C'est la seule protection contre un téléphone perdu ou réinitialisé. Le fichier normal est lisible en clair : garde-le en lieu sûr, ou choisis **Exporter chiffré** (phrase secrète de 8 caractères minimum). Si tu oublies cette phrase, personne ne pourra récupérer la sauvegarde.
 - **Copies automatiques.** Une copie du jour est gardée dans Chrome (7 jours), ainsi qu'une copie avant chaque import, restauration ou effacement, et une copie des données si elles sont un jour abîmées. Elles protègent d'une erreur, pas d'un effacement des données de Chrome. *Réglages > Sauvegarde > Restaurer* les remet en place. L'import refuse un fichier invalide sans rien modifier.
 - **La clé du propriétaire** (boîte à avis) se sauvegarde à part, dans *Plus > Espace propriétaire*.
 - **Effacement.** *Réglages > Données > Effacer toutes les données*. Vider les données de Chrome efface aussi tout : exporte avant.
@@ -330,6 +330,6 @@ Le projet est une application web statique : du HTML, du CSS et du JavaScript, s
 
 ## Feuille de route
 
-- Un chiffrement facultatif des données locales avec un code secret (à l'étude).
+- Un chiffrement facultatif des données stockées dans le téléphone avec un code secret (à l'étude ; les exports chiffrés existent déjà).
 - Un onboarding pour d'autres profils (objectif, niveau, budget) et des programmes adaptables.
 - Un rappel de séance, aujourd'hui possible seulement avec l'application Horloge du téléphone.
