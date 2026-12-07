@@ -1,6 +1,6 @@
 {
- "version": "19.9",
+ "version": "19.10",
  "notes": [
-  "Design : l'écran de verrouillage reprend le logo Coach-Mass et une carte soignée, et l'écran d'ouverture Android utilise l'icône dans un cercle sur fond sombre. Aucune donnée ni fonction modifiée."
+  "Ouverture : même séquence qu'Auto-Manag. L'icône apparaît sur fond clair, puis un court écran d'accueil animé avec le logo et le nom, même sans mot de passe. Aucune donnée ni fonction modifiée."
  ]
 }
