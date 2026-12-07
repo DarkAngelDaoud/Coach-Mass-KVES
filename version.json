@@ -1,6 +1,6 @@
 {
- "version": "19.10",
+ "version": "19.11",
  "notes": [
-  "Ouverture : même séquence qu'Auto-Manag. L'icône apparaît sur fond clair, puis un court écran d'accueil animé avec le logo et le nom, même sans mot de passe. Aucune donnée ni fonction modifiée."
+  "Accessibilité : titre pour les lecteurs d'écran sur Aujourd'hui, champs et boutons plus faciles à toucher, étiquettes du bas plus lisibles. Aucune donnée ni fonction modifiée."
  ]
 }
