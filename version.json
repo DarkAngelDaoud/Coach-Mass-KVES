@@ -1,6 +1,6 @@
 {
- "version": "19.6",
+ "version": "19.7",
  "notes": [
-  "Écran Aujourd'hui : le bouton « Lancer la séance » remonte sous les pastilles et prend le même vert que sur l'écran Séance. Aucune donnée ni fonction modifiée."
+  "Menu Plus : les Réglages et le Lecteur de musique passent en premier, la Boîte à avis descend plus bas. Aucune donnée ni fonction modifiée."
  ]
 }
