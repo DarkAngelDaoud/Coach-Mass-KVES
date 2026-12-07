@@ -1,6 +1,6 @@
 {
- "version": "19.8",
+ "version": "19.9",
  "notes": [
-  "Sécurité : l'application n'utilise plus de styles écrits dans le code, et la politique de sécurité du navigateur ne les autorise plus. Aucune donnée ni fonction modifiée."
+  "Design : l'écran de verrouillage reprend le logo Coach-Mass et une carte soignée, et l'écran d'ouverture Android utilise l'icône dans un cercle sur fond sombre. Aucune donnée ni fonction modifiée."
  ]
 }

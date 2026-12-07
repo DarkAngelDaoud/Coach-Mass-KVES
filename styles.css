@@ -309,7 +309,7 @@ details.card:not([open]) { padding-top: 10px; padding-bottom: 10px; }
 
 .savefail{position:fixed;left:12px;right:12px;bottom:76px;z-index:9999;background:#7a1f1f;color:#fff;border-radius:12px;padding:12px 14px;box-shadow:0 4px 18px rgba(0,0,0,.4)}
 .savefail p{margin:0 0 8px;font-size:14px;line-height:1.35}
-.lockscr { position: fixed; inset: 0; z-index: 80; background: var(--bg); color: var(--fg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
+.lockscr { position: fixed; inset: 0; z-index: 80; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 26%, var(--bg)) 0, var(--bg) 60%); color: var(--fg); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; }
 .lockscr input { max-width: 260px; text-align: center; letter-spacing: 0.3em; }
 .pw { position: relative; display: block; }
 .pw input { padding-inline-end: 84px; }
@@ -377,3 +377,13 @@ details.card:not([open]) { padding-top: 10px; padding-bottom: 10px; }
 #nav button[data-v="track"] { --c: var(--c-track); }
 #nav button[data-v="history"] { --c: var(--c-history); }
 #nav button[data-v="more"] { --c: var(--c-today); }
+
+/* V19.9 : écran de verrouillage aux couleurs de l'application */
+.lockbrand { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 8px; }
+.lockico { width: 96px; height: 96px; border-radius: 24px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35); }
+.lockname { margin: 0; font-size: 1.6rem; font-weight: 300; letter-spacing: 0.04em; text-transform: uppercase; }
+.lockname b { color: var(--c-train); font-weight: 800; }
+.lockcard { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 22px 18px; display: flex; flex-direction: column; align-items: stretch; gap: 14px; text-align: center; }
+.lockcard h2 { margin: 0; }
+.lockcard input { max-width: none; }
+.lockcard .btn.sm { align-self: center; }

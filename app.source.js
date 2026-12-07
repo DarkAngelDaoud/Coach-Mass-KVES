@@ -8,7 +8,7 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '19.8';
+var VERSION = '19.9';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
 var NOTES = ['Fin de séance : médaille animée avec confettis et pastille « Nouveau record ! » ; dessins dans les écrans vides (historique, courbes).'];
 var CD = window.CM_DATA;
@@ -2601,8 +2601,12 @@ function lockShow() {
   msg.id = 'lockmsg'; msg.setAttribute('role', 'alert');
   var go = lockMk('button', 'btn', 'Déverrouiller'); go.setAttribute('data-act', 'lockgo');
   var fg = lockMk('button', 'btn alt sm', 'Mot de passe oublié'); fg.setAttribute('data-act', 'lockforgot');
-  el.appendChild(lockMk('h2', '', 'Application verrouillée')); el.appendChild(lockMk('p', 'small', 'Saisis ton mot de passe pour continuer.'));
-  el.appendChild(inp); el.appendChild(msg); el.appendChild(go); el.appendChild(fg);
+  var brand = lockMk('div', 'lockbrand'), ic = lockMk('img', 'lockico'), nm = lockMk('p', 'lockname', 'Coach-Mass-'), card = lockMk('div', 'lockcard');
+  ic.src = 'icon-192.png'; ic.alt = ''; ic.width = 96; ic.height = 96; nm.appendChild(lockMk('b', '', 'KVES'));
+  brand.appendChild(ic); brand.appendChild(nm);
+  card.appendChild(lockMk('h2', '', 'Application verrouillée')); card.appendChild(lockMk('p', 'small', 'Saisis ton mot de passe pour continuer.'));
+  card.appendChild(inp); card.appendChild(msg); card.appendChild(go); card.appendChild(fg);
+  el.appendChild(brand); el.appendChild(card);
   document.body.appendChild(el); lockEl = el; lockForgot = false;
   try { inp.focus(); } catch (e) {}
 }
