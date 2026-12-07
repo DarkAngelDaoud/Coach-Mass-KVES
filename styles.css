@@ -41,7 +41,7 @@ p { margin: 0; }
 .btn { appearance: none; border: 0; background: var(--accent); color: var(--accent-ink); font: inherit; font-weight: 700; padding: 14px 18px; border-radius: 12px; min-height: 52px; width: 100%; cursor: pointer; }
 .btn.alt { background: var(--surface2); color: var(--fg); }
 .btn.bad { background: var(--bad); color: #fff; }
-.btn.sm { min-height: 40px; padding: 8px 14px; width: auto; }
+.btn.sm { min-height: 44px; padding: 8px 14px; width: auto; }
 .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
 .row > * { min-width: 0; }
 .grow { flex: 1; }

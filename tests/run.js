@@ -179,7 +179,7 @@ function snaps(pg) {
   t('19.3 : première sauvegarde : fenêtre avec les deux choix', await pg.isVisible('[data-act=bkenc]') && await pg.isVisible('[data-act=bkplain]'));
   var dl = pg.waitForEvent('download'); await pg.click('[data-act=bkplain]');
   var file = await dl, fpath = await file.path(), body = JSON.parse(fs.readFileSync(fpath, 'utf8'));
-  t('export : format enveloppé', body.coachMasse === '19.4' && body.data.sessions.length === 1, Object.keys(body));
+  t('export : format enveloppé', body.coachMasse === JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf8')).version && body.data.sessions.length === 1, Object.keys(body));
   t('export : date de sauvegarde enregistrée', (await dataOf(pg)).profile.bkLast.length === 10);
   t('bannière disparue après sauvegarde', !(await (async function () { await pg.click('#nav [data-v=today]'); return (await pg.textContent('#view')).includes('Sauvegarde conseillée'); })()));
   /* 19.3 : la fenêtre ne revient qu'après 7 jours */

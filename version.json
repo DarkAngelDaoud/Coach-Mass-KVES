@@ -1,6 +1,6 @@
 {
- "version": "19.4",
+ "version": "19.5",
  "notes": [
-  "À propos : la mention « © 2026 Ernest Stéphane VONDO (KVES Services & Tech). Tous droits réservés. » est affichée dans l'application."
+  "Affichage : l'unité kg complète l'objectif dans l'en-tête, et les petits boutons passent à 44 px de haut pour un toucher plus sûr. Aucune donnée ni fonction modifiée."
  ]
 }
