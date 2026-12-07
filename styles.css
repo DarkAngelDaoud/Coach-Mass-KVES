@@ -368,3 +368,12 @@ details.card:not([open]) { padding-top: 10px; padding-bottom: 10px; }
   .trophy .cf { animation: tcf 0.9s 0.3s ease-out both; }
   @keyframes tcf { from { transform: scale(0) translateY(14px); opacity: 0; } 60% { opacity: 1; } }
 }
+
+/* V19.8 : plus aucun style en ligne */
+.fw { width: 100%; height: auto; }
+#nav button[data-v="today"] { --c: var(--c-today); }
+#nav button[data-v="train"] { --c: var(--c-train); }
+#nav button[data-v="meals"] { --c: var(--c-meals); }
+#nav button[data-v="track"] { --c: var(--c-track); }
+#nav button[data-v="history"] { --c: var(--c-history); }
+#nav button[data-v="more"] { --c: var(--c-today); }

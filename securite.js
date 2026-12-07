@@ -36,6 +36,7 @@ var csp = (rd('index.html').match(/Content-Security-Policy"\s+content="([^"]+)"/
 ok(!!csp, 'index.html : politique de sécurité de contenu (CSP) absente.');
 ok(/default-src 'self'/.test(csp) && /script-src 'self'/.test(csp) && /object-src 'none'/.test(csp) && /base-uri 'self'/.test(csp), 'CSP : directives default-src, script-src, object-src et base-uri incomplètes.');
 ok(!/script-src[^;]*('unsafe-inline'|'unsafe-eval'|https?:|\*)/.test(csp), 'CSP : script-src trop permissif.');
+ok(!/style-src[^;]*'unsafe-inline'/.test(csp), 'CSP : style-src ne doit plus autoriser unsafe-inline.');
 ok(!/connect-src[^;]*(https?:|\*)/.test(csp), 'CSP : connect-src autorise un site externe.');
 var scripts = rd('index.html').match(/<script\b[^>]*>/g) || [];
 scripts.forEach(function (s) { ok(/\ssrc=/.test(s), 'index.html : script en ligne (bloqué par la CSP).'); });

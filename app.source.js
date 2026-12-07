@@ -8,7 +8,7 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '19.7';
+var VERSION = '19.8';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
 var NOTES = ['Fin de séance : médaille animée avec confettis et pastille « Nouveau record ! » ; dessins dans les écrans vides (historique, courbes).'];
 var CD = window.CM_DATA;
@@ -593,10 +593,10 @@ function viewToday() {
     (P.cigs ? '<label class="f">Cigarettes fumées<input type="number" inputmode="numeric" data-log="cigs" value="' + (l.cigs === undefined ? '' : l.cigs) + '" placeholder="20"></label>' : '<span></span>') +
     '</div><label class="f">Énergie (1 = à plat, 5 = au top)</label><div class="seg">' + energy + '</div></div>';
   var wt = waterTarget();
-  h += '<div class="card"><div class="row"><h2 class="grow">Eau</h2><b>' + fmt(water / 1000, 2) + ' / ' + fmt(wt / 1000, 2) + ' L</b></div><div class="bar"><i class="' + (water >= wt ? 'ok' : '') + '" style="width:' + Math.min(100, water * 100 / wt) + '%"></i></div><p class="small">' + waterNote(water, wt) + ' Objectif calculé : 30 ml par kg, plus 500 ml les jours de séance.</p>' +
+  h += '<div class="card"><div class="row"><h2 class="grow">Eau</h2><b>' + fmt(water / 1000, 2) + ' / ' + fmt(wt / 1000, 2) + ' L</b></div><div class="bar"><i class="' + (water >= wt ? 'ok' : '') + '" data-w="' + Math.min(100, water * 100 / wt) + '"></i></div><p class="small">' + waterNote(water, wt) + ' Objectif calculé : 30 ml par kg, plus 500 ml les jours de séance.</p>' +
     '<div class="row"><button class="btn alt sm grow" data-act="water" data-n="250">+ 250 ml</button><button class="btn alt sm" data-act="water" data-n="-250">− 250</button></div></div>' + tabacCard();
   var eaten = eatenKcal(), tg = kcalTarget();
-  h += '<div class="card"><div class="row"><h2 class="grow">Repas validés</h2><b>' + eaten + ' / ' + tg + ' kcal</b></div><div class="bar"><i class="' + (eaten >= tg * 0.95 ? 'ok' : '') + '" style="width:' + Math.min(100, eaten / tg * 100) + '%"></i></div></div>';
+  h += '<div class="card"><div class="row"><h2 class="grow">Repas validés</h2><b>' + eaten + ' / ' + tg + ' kcal</b></div><div class="bar"><i class="' + (eaten >= tg * 0.95 ? 'ok' : '') + '" data-w="' + Math.min(100, eaten / tg * 100) + '"></i></div></div>';
   if (sug) {
     h += '<div class="card"><h2>Ajustement conseillé</h2><p>' + sug.msg +
       '</p><div class="row"><button class="btn sm grow" data-act="adj" data-v="' + sug.v + '">Appliquer</button><button class="btn alt sm" data-act="adjno">Plus tard</button></div></div>';
@@ -785,7 +785,7 @@ function weightChart() {
   var x0 = dnum(a[0].d), x1 = Math.max(dnum(a[a.length - 1].d), x0 + 7);
   function X(d) { return ml + (dnum(d) - x0) / (x1 - x0) * (W - ml - mr); }
   function Y(w) { return mt + (hi - w) / (hi - lo) * (H - mt - mb); }
-  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto" role="img" aria-label="Évolution du poids">', k;
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="fw" role="img" aria-label="Évolution du poids">', k;
   for (k = 0; k <= 3; k++) {
     var v = lo + k * step, y = Y(v).toFixed(1);
     s += '<line x1="' + ml + '" y1="' + y + '" x2="' + (W - mr) + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (ml - 5) + '" y="' + (+y + 3.5) + '" text-anchor="end" fill="var(--muted)" font-size="10">' + v + '</text>';
@@ -808,7 +808,7 @@ function barChart(items, unit) {
   var mx = niceMax(Math.max.apply(null, items.map(function (x) { return x.v; })) * 1.08);
   var iw = (W - ml - mr) / n, bw = Math.min(30, iw * 0.7);
   function Y(v) { return mt + (1 - v / mx) * (H - mt - mb); }
-  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto" role="img" aria-label="Performance par séance">', k;
+  var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" class="fw" role="img" aria-label="Performance par séance">', k;
   for (k = 0; k <= 2; k++) {
     var v = mx * k / 2, y = Y(v).toFixed(1);
     s += '<line x1="' + ml + '" y1="' + y + '" x2="' + (W - mr) + '" y2="' + y + '" stroke="var(--line)"/><text x="' + (ml - 5) + '" y="' + (+y + 3.5) + '" text-anchor="end" fill="var(--muted)" font-size="10">' + tickStr(v) + '</text>';
@@ -983,6 +983,17 @@ function secWrap(card) {
 }
 document.addEventListener('toggle', function (ev) { var d = ev.target; if (d && d.getAttribute && d.hasAttribute('data-sec')) SEC[d.getAttribute('data-sec')] = d.open; }, true);
 
+/* styles dynamiques appliqués par le DOM (CSP sans 'unsafe-inline') */
+function applyDyn(root) {
+  if (!root || !root.querySelectorAll) return;
+  var a = root.querySelectorAll('[data-w],[data-d]'), i, w, d;
+  for (i = 0; i < a.length; i++) {
+    w = a[i].getAttribute('data-w'); d = a[i].getAttribute('data-d');
+    if (w !== null) a[i].style.width = w + '%';
+    if (d !== null) a[i].style.animationDelay = d + 's';
+  }
+}
+try { new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (nd) { if (nd.nodeType === 1) { if (nd.hasAttribute('data-w') || nd.hasAttribute('data-d')) applyDyn({ querySelectorAll: function () { return [nd]; } }); applyDyn(nd); } }); }); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
 function render() {
   $('#weekTag').textContent = 'Semaine ' + wkNo() + ' · ' + fmt(currentWeight()) + ' kg → ' + P.goal + ' kg';
   var map = { today: viewToday, train: viewTrain, meals: viewMeals, track: viewTrack, history: viewHistory, settings: viewSettings, more: viewMore, avis: viewAvis, owner: viewOwner, sources: viewSources, player: viewPlayer, sante: viewSante, confid: viewConfid, cond: viewCond, adapt: viewAdapt };
@@ -1295,7 +1306,7 @@ function draw() {
   var s = cur(), h = '', pr = Math.round(R.i / R.steps.length * 100);
   h += '<div class="rtop"><span class="small">' + (s.k === 'warm' ? (R.stretch ? 'Étirements' : 'Échauffement') : 'Exercice ' + (s.pi + 1) + '/' + R.plan.length + ' · série ' + s.sn + '/' + R.plan[s.pi].sets) + '</span>' +
     '<span class="row">' + '<button class="btn alt sm" data-act="pain">J\'ai mal</button>' + '<button class="btn alt sm" data-act="pause">' + (R.paused ? 'Reprendre' : 'Pause') + '</button><button class="btn alt sm" data-act="quit">' + (R.quit ? 'Confirmer' : 'Quitter') + '</button></span></div>';
-  h += '<div class="bar"><i style="width:' + pr + '%"></i></div>' + mMiniHtml();
+  h += '<div class="bar"><i data-w="' + pr + '"></i></div>' + mMiniHtml();
   if (s.k === 'warm') {
     h += '<div class="rbody"><div class="rl"><p class="title">' + esc(s.label) + '</p>' + (s.fig ? drawBox(s.fig, R.paused ? 'hold' : 'loop', s.period) : '') + '</div><div class="rr"><div class="big" id="tmr">' + s.sec + '</div><p class="sub">secondes</p><button class="btn alt" data-act="skip">Passer</button></div></div>';
   } else {
@@ -1324,7 +1335,7 @@ function draw() {
 }
 function trophyArt(rec) {
   var cf = [[22, 30, '#18B169'], [98, 26, '#6FB4E8'], [14, 64, '#F2B84B'], [106, 62, '#18B169'], [34, 12, '#6FB4E8'], [86, 10, '#F2B84B']], s = '', i;
-  for (i = 0; i < cf.length; i++) s += '<circle class="cf" style="animation-delay:' + (i * 0.08).toFixed(2) + 's" cx="' + cf[i][0] + '" cy="' + cf[i][1] + '" r="4" fill="' + cf[i][2] + '"/>';
+  for (i = 0; i < cf.length; i++) s += '<circle class="cf" data-d="' + (i * 0.08).toFixed(2) + '" cx="' + cf[i][0] + '" cy="' + cf[i][1] + '" r="4" fill="' + cf[i][2] + '"/>';
   return '<div class="trophy" aria-hidden="true"><svg viewBox="0 0 120 120"><circle class="tr" cx="60" cy="62" r="40"/>' + s + '<path class="ck" d="M42 62 L55 75 L80 48" fill="none" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/></svg></div>' +
     (rec ? '<p class="trec"><span class="chip ok"><b>Nouveau record !</b></span></p>' : '');
 }

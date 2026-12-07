@@ -1,6 +1,6 @@
 {
- "version": "19.7",
+ "version": "19.8",
  "notes": [
-  "Menu Plus : les Réglages et le Lecteur de musique passent en premier, la Boîte à avis descend plus bas. Aucune donnée ni fonction modifiée."
+  "Sécurité : l'application n'utilise plus de styles écrits dans le code, et la politique de sécurité du navigateur ne les autorise plus. Aucune donnée ni fonction modifiée."
  ]
 }
