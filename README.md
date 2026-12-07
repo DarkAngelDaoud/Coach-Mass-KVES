@@ -4,7 +4,7 @@
 
 Un coach de poche pour prendre du muscle et du poids à la maison, sans salle de sport, sans compte et sans connexion internet.
 
-Version 19.5 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
+Version 19.6 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
 
 <p align="center">
   <img src="capture-aujourdhui.png" alt="Écran Aujourd'hui" width="23%">
@@ -172,6 +172,7 @@ Chaque fichier source porte la marque `© KVES · Coach-Mass-KVES`, qui apparaî
 | 19.1 | Pastilles de statut sur Aujourd'hui : séances de la semaine, série de semaines complètes, eau, repas |
 | 19.4 | À propos : mention des droits réservés (© 2026 Ernest Stéphane VONDO, KVES Services & Tech) |
 | 19.5 | Affichage : unité kg dans l'en-tête, petits boutons à 44 px de haut |
+| 19.6 | Aujourd'hui : bouton « Lancer la séance » remonté sous l'anneau de poids, même vert que sur l'écran Séance |
 | 19.3 | Sauvegarde : tous les 7 jours, une fenêtre propose de chiffrer le fichier avec une phrase secrète |
 | 19.2 | Fin de séance gratifiante (médaille animée, confettis, record) et dessins dans les écrans vides |
 | 15.0 | Eau : objectif personnalisé et rappel du coach |

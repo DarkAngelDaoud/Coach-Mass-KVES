@@ -1,6 +1,6 @@
 {
- "version": "19.5",
+ "version": "19.6",
  "notes": [
-  "Affichage : l'unité kg complète l'objectif dans l'en-tête, et les petits boutons passent à 44 px de haut pour un toucher plus sûr. Aucune donnée ni fonction modifiée."
+  "Écran Aujourd'hui : le bouton « Lancer la séance » remonte sous les pastilles et prend le même vert que sur l'écran Séance. Aucune donnée ni fonction modifiée."
  ]
 }
