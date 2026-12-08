@@ -1,6 +1,6 @@
 {
- "version": "19.19",
+ "version": "19.20",
  "notes": [
-  "Documentation et qualité : description technique de l'application (ARCHITECTURE.md) et nouveau test automatique contre les boucles d'affichage. Aucune fonction ni donnée modifiée."
+  "Netteté : le logo KVES Services & Tech et la bannière de l'écran À propos passent en haute définition (1800 et 2400 px) et les icônes sont redessinées en vectoriel, pour des bords plus nets sur les écrans haute résolution. Aucune donnée ni fonction modifiée."
  ]
 }

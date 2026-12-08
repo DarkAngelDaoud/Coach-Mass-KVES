@@ -4,7 +4,7 @@
 
 Un coach de poche pour prendre du muscle et du poids à la maison, sans salle de sport, sans compte et sans connexion internet.
 
-Version 19.19 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
+Version 19.20 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
 
 <p align="center">
   <img src="capture-aujourdhui.png" alt="Écran Aujourd'hui" width="23%">
@@ -186,6 +186,7 @@ Chaque fichier source porte la marque `© KVES · Coach-Mass-KVES`, qui apparaî
 | 19.17 | Palette commune KVES (marine, vert, fonds clair/sombre) alignée sur Auto-Manag |
 | 19.18 | Signature « KVES Services & Tech » sous le logo d'ouverture et de verrouillage |
 | 19.19 | ARCHITECTURE.md + test automatique anti-boucle d'affichage |
+| 19.20 | Logo KVES (1800 px) et bannière « À propos » (2400 px) en haute définition, icônes redessinées en vectoriel |
 | 19.3 | Sauvegarde : tous les 7 jours, une fenêtre propose de chiffrer le fichier avec une phrase secrète |
 | 19.2 | Fin de séance gratifiante (médaille animée, confettis, record) et dessins dans les écrans vides |
 | 15.0 | Eau : objectif personnalisé et rappel du coach |
