@@ -4,7 +4,7 @@
 
 Un coach de poche pour prendre du muscle et du poids à la maison, sans salle de sport, sans compte et sans connexion internet.
 
-Version 19.20 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
+Version 19.21 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
 
 <p align="center">
   <img src="capture-aujourdhui.png" alt="Écran Aujourd'hui" width="23%">
@@ -186,6 +186,7 @@ Chaque fichier source porte la marque `© KVES · Coach-Mass-KVES`, qui apparaî
 | 19.17 | Palette commune KVES (marine, vert, fonds clair/sombre) alignée sur Auto-Manag |
 | 19.18 | Signature « KVES Services & Tech » sous le logo d'ouverture et de verrouillage |
 | 19.19 | ARCHITECTURE.md + test automatique anti-boucle d'affichage |
+| 19.21 | Logo KVES vectoriel (SVG) : net à toutes les tailles, plus léger (132 Ko au lieu de 509 Ko) |
 | 19.20 | Logo KVES (1800 px) et bannière « À propos » (2400 px) en haute définition, icônes redessinées en vectoriel |
 | 19.3 | Sauvegarde : tous les 7 jours, une fenêtre propose de chiffrer le fichier avec une phrase secrète |
 | 19.2 | Fin de séance gratifiante (médaille animée, confettis, record) et dessins dans les écrans vides |
@@ -327,7 +328,7 @@ Le projet est une application web statique : du HTML, du CSS et du JavaScript, s
 | `build.js` | Construit `app.js` depuis `app.source.js` et met à jour les empreintes : `node build.js` |
 | `securite.js` | Contrôle de sécurité, dont la cohérence entre `app.js` et `app.source.js` : `node securite.js` |
 | `donnees.js` | Données du programme : exercices, figures, repas, précautions (à faire valider), lisible, chargé avant `app.js` |
-| `logo-kves.png` | Logo KVES Services & Tech (page À propos), couvert par la signature |
+| `logo-kves.svg` | Logo KVES Services & Tech vectoriel (page À propos), couvert par la signature |
 | `outils/SIGNER-KVES.html` | Outil PRIVÉ hors ligne, volontairement absent du dépôt : crée la clé et signe chaque version |
 | `kves-cle-publique.txt`, `SIGNATURE-KVES.sig` | Clé publique et signature de la version (créés par l'outil, mis en ligne avec le site) |
 | `langues.js` | Traductions (anglais, arabe, darija), lisible, chargé avant `app.js` |

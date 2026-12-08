@@ -10,7 +10,7 @@ var chromium;
 try { chromium = require('playwright').chromium; } catch (e) { chromium = require(require('child_process').execSync('npm root -g').toString().trim() + '/playwright').chromium; }
 var root = path.join(__dirname, '..'), fails = 0, ok = 0;
 function t(name, cond, extra) { if (cond) ok++; else { fails++; console.log('ECHEC : ' + name + (extra !== undefined ? ' -> ' + JSON.stringify(extra) : '')); } }
-var types = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png' };
+var types = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 var CFGKEY = null, BREAK = null, SWV = null, OVR = null;
 var server = http.createServer(function (q, r) {
   var p = decodeURIComponent(q.url.split('?')[0]); if (p === '/') p = '/index.html';

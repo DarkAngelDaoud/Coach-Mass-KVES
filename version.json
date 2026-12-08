@@ -1,6 +1,6 @@
 {
- "version": "19.20",
+ "version": "19.21",
  "notes": [
-  "Netteté : le logo KVES Services & Tech et la bannière de l'écran À propos passent en haute définition (1800 et 2400 px) et les icônes sont redessinées en vectoriel, pour des bords plus nets sur les écrans haute résolution. Aucune donnée ni fonction modifiée."
+  "Le logo KVES Services & Tech de l'écran À propos passe en vectoriel (SVG) : net à toutes les tailles et plus léger. Aucune donnée modifiée."
  ]
 }
