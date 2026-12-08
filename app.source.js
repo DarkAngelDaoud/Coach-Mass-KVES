@@ -8,7 +8,7 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '19.13';
+var VERSION = '19.14';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
 var NOTES = ['Fin de séance : médaille animée avec confettis et pastille « Nouveau record ! » ; dessins dans les écrans vides (historique, courbes).'];
 var CD = window.CM_DATA;
@@ -2618,7 +2618,7 @@ function lockShow() {
   var go = lockMk('button', 'btn', 'Déverrouiller'); go.setAttribute('data-act', 'lockgo');
   var fg = lockMk('button', 'btn alt sm', 'Mot de passe oublié'); fg.setAttribute('data-act', 'lockforgot');
   var brand = lockMk('div', 'lockbrand'), ic = lockMk('img', 'lockico'), nm = lockMk('p', 'lockname', 'Coach-Mass-'), card = lockMk('div', 'lockcard');
-  ic.src = 'icon-192.png'; ic.alt = ''; ic.width = 96; ic.height = 96; nm.appendChild(lockMk('b', '', 'KVES'));
+  ic.src = 'icon-512.png'; ic.alt = ''; ic.width = 96; ic.height = 96; nm.appendChild(lockMk('b', '', 'KVES'));
   brand.appendChild(ic); brand.appendChild(nm);
   card.appendChild(lockMk('h2', '', 'Application verrouillée')); card.appendChild(lockMk('p', 'small', 'Saisis ton mot de passe pour continuer.'));
   card.appendChild(inp); card.appendChild(msg); card.appendChild(go); card.appendChild(fg);
@@ -2630,7 +2630,7 @@ function lockShow() {
 function introShow() {
   if (pinRec() || (navigator.webdriver && !/[?&]intro\b/.test(location.search))) return;
   var el = lockMk('div', 'lockscr intro'), ic = lockMk('img', 'lockico'), nm = lockMk('p', 'lockname', 'Coach-Mass-'), br = lockMk('div', 'lockbrand');
-  el.setAttribute('aria-hidden', 'true'); ic.src = 'icon-192.png'; ic.alt = ''; ic.width = 96; ic.height = 96; nm.appendChild(lockMk('b', '', 'KVES'));
+  el.setAttribute('aria-hidden', 'true'); ic.src = 'icon-512.png'; ic.alt = ''; ic.width = 96; ic.height = 96; nm.appendChild(lockMk('b', '', 'KVES'));
   br.appendChild(ic); br.appendChild(nm); el.appendChild(br); document.body.appendChild(el);
   setTimeout(function () { el.classList.add('out'); }, 1100); setTimeout(function () { el.remove(); }, 1500);
 }

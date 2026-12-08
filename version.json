@@ -1,6 +1,6 @@
 {
- "version": "19.13",
+ "version": "19.14",
  "notes": [
-  "Paysage : l'écran de verrouillage ne coupe plus le logo quand le téléphone est tenu à l'horizontale, et sur tablette le contenu est centré. Aucune donnée ni fonction modifiée."
+  "Netteté : le logo des écrans d'ouverture et de verrouillage est plus net sur les écrans très haute résolution. Aucune donnée ni fonction modifiée."
  ]
 }
