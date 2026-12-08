@@ -1409,6 +1409,28 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   t('restauration : poids, journal et objectif retrouvés sur un autre appareil', dstData && dstData.profile.goal === 82 && dstData.logs['2026-11-10'] && dstData.logs['2026-11-10'].weight === 76.4, dstData && dstData.profile);
   await pg.context().close();
 
+  /* 19.19 : aucune boucle d'affichage (écran reconstruit en continu, comme le bug trouvé dans Auto-Manag 2.1.69) */
+  function loopCount(page, sel, ms) {
+    return page.evaluate(function (a) { return new Promise(function (res) { var n = 0, mo = new MutationObserver(function (l) { l.forEach(function (m) { if (m.addedNodes.length || m.removedNodes.length) n++; }); }); mo.observe(document.querySelector(a.sel), { childList: true }); setTimeout(function () { mo.disconnect(); res(n); }, a.ms); }); }, { sel: sel, ms: ms });
+  }
+  pg = await newPage(br); await pg.goto(url); await pg.waitForTimeout(400);
+  for (var lt of ['today', 'train', 'meals', 'track', 'history', 'more', 'settings', 'avis', 'sources']) {
+    await pg.evaluate(function (x) { window.__coach.setTab(x); }, lt); await pg.waitForTimeout(300);
+    var nb = await loopCount(pg, '#view', 1500);
+    t('pas de boucle d\'affichage : ' + lt + ' (' + nb + ' reconstruction(s) en 1,5 s)', nb <= 2, nb);
+  }
+  await pg.evaluate(function () { window.__coach.setTab('train'); }); await pg.waitForTimeout(200);
+  await pg.evaluate(function () { window.__coach.startSession(); }); await pg.waitForTimeout(500);
+  var nbs = await loopCount(pg, 'body', 1500);
+  t('pas de boucle d\'affichage : séance en cours (' + nbs + ' changement(s) en 1,5 s)', nbs <= 5, nbs);
+  await pg.context().close();
+  /* le détecteur doit voir une vraie boucle (sinon le test ne prouverait rien) */
+  pg = await newPage(br); await pg.goto(url); await pg.waitForTimeout(400);
+  await pg.evaluate(function () { window.__coach.setTab('today'); window.__loop = setInterval(function () { window.__coach.render(); }, 30); });
+  var nbl = await loopCount(pg, '#view', 1500);
+  t('le détecteur de boucle repère une boucle provoquée (' + nbl + ')', nbl > 10, nbl);
+  await pg.context().close();
+
   await br.close(); server.close();
   console.log(ok + ' vérifications réussies, ' + fails + ' échec(s)');
   process.exit(fails ? 1 : 0);

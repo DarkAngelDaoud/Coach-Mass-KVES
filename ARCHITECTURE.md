@@ -1,0 +1,59 @@
+# Architecture · Coach-Mass-KVES (© KVES)
+
+Application web installable (PWA), hors ligne, sans serveur ni dépendance d'exécution. Les données restent dans le téléphone. Scripts classiques (pas de module) partagés dans une même portée.
+
+## Fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `index.html` | Page unique, CSP stricte (`default-src 'self'`, pas de style ni de script en ligne), métadonnées de partage |
+| `theme-init.js` | Applique le thème (clair/sombre) avant l'affichage, pour éviter un flash |
+| `avis-config.js` | Clé publique de la Boîte à avis (messages chiffrés) et contacts |
+| `langues.js` | Textes : français (référence) → anglais, arabe, darija (écriture latine) |
+| `donnees.js` | Données fixes `window.CM_DATA` : exercices, figures animées, repas, courses, muscles |
+| `app.source.js` | Code de l'application, lisible, c'est LE fichier à modifier |
+| `app.js` | Généré par `node build.js` (minifié par terser) : ne jamais le modifier à la main |
+| `styles.css` | Styles, thèmes, paysage, impression |
+| `sw.js` | Service worker : cache, mise à jour sur acceptation, rappels |
+| `version.json` | Version et notes affichées à la mise à jour |
+| `SIGNATURE-KVES.txt/.sig`, `kves-cle-publique.txt` | Empreintes SHA-256 des fichiers + signature (clé privée gardée par KVES) |
+| `securite.js`, `tests/run.js` | Contrôle de sécurité et tests automatiques |
+
+Ordre de chargement : `theme-init.js` (en-tête) → `avis-config.js` → `langues.js` → `donnees.js` → `app.js`. Si `donnees.js` manque, l'application affiche un message de réinstallation au lieu de planter.
+
+## Cycle d'une version
+1. Modifier `app.source.js` (et `donnees.js`, `styles.css`, `langues.js` si besoin).
+2. Mettre à jour `VERSION` (app.source.js), `CACHE` (sw.js), `version.json`, `README.md`, `MISE-A-JOUR.txt`.
+3. `npm i --no-save terser@5.51.4` (une fois), puis `node build.js` : écrit `app.js` et recalcule les empreintes de `SIGNATURE-KVES.txt`. `node build.js --check` vérifie sans écrire.
+4. `node tests/run.js` : lance un serveur local et pilote Chromium (Playwright). Environ 4 minutes, plus de 400 vérifications.
+5. Signer avec l'outil privé KVES (`SIGNATURE-KVES.sig`), puis publier. Ne jamais publier si le `.sig` ne correspond pas à `SIGNATURE-KVES.txt`.
+
+## Données
+Un seul objet `D` (profil `D.profile`, `logs` par date, `measures`, `sessions`, `levels`, `avis`), enregistré en JSON dans `localStorage['coach-masse-v1']`. `SCHEMA` et `MIGR` convertissent les anciennes données. Tout ce qui est lu (stockage, sauvegarde importée) passe par `cleanProfile`/`cleanV` : types forcés, clés sûres, tailles limitées.
+- Sauvegardes : copies automatiques dans IndexedDB (`bkSnap`, `bkAuto`), export/import de fichier (option de mot de passe).
+- Copie de sécurité : `safePut` écrit une copie dans le cache `coach-masse-safe` (restaurée si le stockage est effacé), `safeWipe` l'efface avec les données.
+- Verrouillage : mot de passe local (`coach-masse-pin-v1`), écran `lockShow`, écran d'ouverture `introShow`. C'est un verrou d'écran, pas un chiffrement.
+
+## Affichage
+- `render()` reconstruit l'écran courant : `view.innerHTML = map[tab]()` avec les onglets `today`, `train`, `meals`, `track`, `history`, `more` et les sous-écrans (`manuel`, `settings`, `avis`, `sources`, `sante`…). L'état d'écran est la variable `tab`. Les clics passent par une délégation d'événements (`data-act`).
+- Toute donnée affichée passe par `esc()`. Les affectations `innerHTML` sont comptées par `securite.js` : en ajouter une fait échouer le contrôle (préférer `createElement`).
+- Pas de style en ligne (CSP) : largeurs dynamiques via `data-w`/`data-d` appliquées par `applyDyn`.
+- Boucles : `frame` (requestAnimationFrame, 33 ms) anime les figures ; `R.timer` rythme la séance ; `rmCheck` (30 s) gère les rappels ; `MutationObserver` traduit les textes ajoutés. Aucune de ces boucles ne doit appeler `render()` en continu (voir `tests/run.js`, test anti-boucle).
+
+## Séance et animations
+`startSession` ouvre le lecteur de séance (voix, minuteur, métronome, repos). Les exercices (`EX`) et leurs dessins (`FIGS`) sont dans `donnees.js` : deux poses `a`/`b` (polylignes, tête, accessoires, segments `hl` surlignés). `animSvg` interpole les poses ; `mannequinSvg` dessine le mannequin face/dos avec les muscles sollicités (`pulseFront` les fait pulser). Les 11 groupes musculaires sont dans `MUSCLE_NAMES`.
+
+## Textes et langues
+La phrase française est la clé. `langues.js` associe chaque phrase à sa traduction (blocs `X`, motifs `PT` avec `{1}`, `{2}`). `trText` traduit à la volée les nœuds de texte du DOM. Ajouter un texte = l'écrire en français dans le code puis ajouter ses 3 traductions ; les tests signalent les oublis.
+
+## Mise à jour et hors ligne
+`sw.js` met en cache tous les fichiers listés dans `FILES` (tout ou rien) et sert « cache d'abord ». Une nouvelle version s'installe en attente et ne remplace l'ancienne que si la personne accepte (`skip`). L'annonce et le choix (mettre à jour ou ignorer) passent par `PEND`/`ACCEPT` et `version.json` ; `checkUpdate` affiche les nouveautés après une mise à jour. Penser à changer `CACHE` à chaque version.
+
+## Sécurité et confidentialité
+- CSP stricte, aucune requête vers un serveur tiers, aucune bibliothèque externe.
+- Intégrité : l'application recalcule les empreintes de ses fichiers et vérifie la signature Ed25519 avec `kves-cle-publique.txt` (état affiché dans Plus, `sigRun`).
+- Boîte à avis : messages chiffrés (ECDH P-256) avec la clé publique de `avis-config.js`, envoyés par e-mail ou WhatsApp, lisibles seulement par KVES.
+- `node securite.js` contrôle : pas de dépendance publiée, pas de `eval`, comptage des `innerHTML`, CSP, fichiers publics autorisés.
+
+## Tests
+`tests/run.js` crée des profils d'essai, pilote l'interface (viewport mobile, paysage, thèmes, langues) et vérifie calculs, écrans, sauvegardes, verrouillage, mise à jour, accessibilité et sécurité. Chaque ligne `t('nom', condition)` compte pour une vérification. Un échec affiche `ECHEC : nom`.

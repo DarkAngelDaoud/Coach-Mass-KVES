@@ -346,3 +346,4 @@ Version 19.15 : animations. Figures plus musclees (traits epais, tronc renforce,
 Version 19.16 : nouveau mannequin. Vue de face et de dos (au lieu de face et profil), silhouette en V plus musclee, muscles colores par groupe. Aucune donnee ni fonction modifiee.
 Version 19.17 : couleurs. Palette commune avec Auto-Manag (fonds clair et sombre, texte, lignes, vert, avertissement, erreur). Aucune donnee ni fonction modifiee.
 Version 19.18 : signature KVES. Mention KVES Services & Tech avec hexagone sous le logo des ecrans d ouverture et de verrouillage (commune avec Auto-Manag). Aucune donnee ni fonction modifiee.
+Version 19.19 : documentation et qualite. Ajout de ARCHITECTURE.md (comment l application est construite) et d un test automatique contre les boucles d affichage. Aucune fonction ni donnee modifiee.

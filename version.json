@@ -1,6 +1,6 @@
 {
- "version": "19.18",
+ "version": "19.19",
  "notes": [
-  "Signature KVES : la mention « KVES Services & Tech » avec l'hexagone apparaît sous le logo des écrans d'ouverture et de verrouillage, comme dans Auto-Manag. Aucune donnée ni fonction modifiée."
+  "Documentation et qualité : description technique de l'application (ARCHITECTURE.md) et nouveau test automatique contre les boucles d'affichage. Aucune fonction ni donnée modifiée."
  ]
 }
