@@ -345,3 +345,4 @@ Version 19.14 : nettete. Le logo des ecrans de verrouillage et d accueil (96 px)
 Version 19.15 : animations. Figures plus musclees (traits epais, tronc renforce, muscles lumineux), positions de depart et d arrivee en fantome et fleche du mouvement. Aucune donnee ni fonction modifiee.
 Version 19.16 : nouveau mannequin. Vue de face et de dos (au lieu de face et profil), silhouette en V plus musclee, muscles colores par groupe. Aucune donnee ni fonction modifiee.
 Version 19.17 : couleurs. Palette commune avec Auto-Manag (fonds clair et sombre, texte, lignes, vert, avertissement, erreur). Aucune donnee ni fonction modifiee.
+Version 19.18 : signature KVES. Mention KVES Services & Tech avec hexagone sous le logo des ecrans d ouverture et de verrouillage (commune avec Auto-Manag). Aucune donnee ni fonction modifiee.

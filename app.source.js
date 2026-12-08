@@ -8,7 +8,7 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '19.17';
+var VERSION = '19.18';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
 var NOTES = ['Fin de séance : médaille animée avec confettis et pastille « Nouveau record ! » ; dessins dans les écrans vides (historique, courbes).'];
 var CD = window.CM_DATA;
@@ -2619,6 +2619,13 @@ function pinHash(pin, salt) {
 function pinSet(pin) { var salt = rnd(16); return pinHash(pin, salt).then(function (h) { localStorage.setItem(PIN_KEY, JSON.stringify({ s: b64u(salt), h: h })); }); }
 function pinCheck(pin) { var r = pinRec(); if (!r) return Promise.resolve(true); return pinHash(pin, unb64u(r.s)).then(function (h) { return h === r.h; }); }
 function lockMk(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
+/* signature commune aux applications KVES : hexagone + « KVES Services & Tech » */
+function kvesBadge() {
+  var b = lockMk('p', 'kvesbadge'), sp = lockMk('span', '', 'KVES Services & Tech');
+  var NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'), pa = document.createElementNS(NS, 'path');
+  sv.setAttribute('viewBox', '0 0 24 24'); sv.setAttribute('aria-hidden', 'true'); pa.setAttribute('d', 'M12 2 21 7v10l-9 5-9-5V7z');
+  sv.appendChild(pa); b.appendChild(sv); b.appendChild(sp); return b;
+}
 function lockShow() {
   if (!pinRec() || lockEl) return;
   var el = lockMk('div', 'lockscr'), inp = lockMk('input'), msg = lockMk('p', 'small');
@@ -2629,7 +2636,7 @@ function lockShow() {
   var fg = lockMk('button', 'btn alt sm', 'Mot de passe oublié'); fg.setAttribute('data-act', 'lockforgot');
   var brand = lockMk('div', 'lockbrand'), ic = lockMk('img', 'lockico'), nm = lockMk('p', 'lockname', 'Coach-Mass-'), card = lockMk('div', 'lockcard');
   ic.src = 'icon-512.png'; ic.alt = ''; ic.width = 96; ic.height = 96; nm.appendChild(lockMk('b', '', 'KVES'));
-  brand.appendChild(ic); brand.appendChild(nm);
+  brand.appendChild(ic); brand.appendChild(nm); brand.appendChild(kvesBadge());
   card.appendChild(lockMk('h2', '', 'Application verrouillée')); card.appendChild(lockMk('p', 'small', 'Saisis ton mot de passe pour continuer.'));
   card.appendChild(inp); card.appendChild(msg); card.appendChild(go); card.appendChild(fg);
   el.appendChild(brand); el.appendChild(card);
@@ -2641,7 +2648,7 @@ function introShow() {
   if (pinRec() || (navigator.webdriver && !/[?&]intro\b/.test(location.search))) return;
   var el = lockMk('div', 'lockscr intro'), ic = lockMk('img', 'lockico'), nm = lockMk('p', 'lockname', 'Coach-Mass-'), br = lockMk('div', 'lockbrand');
   el.setAttribute('aria-hidden', 'true'); ic.src = 'icon-512.png'; ic.alt = ''; ic.width = 96; ic.height = 96; nm.appendChild(lockMk('b', '', 'KVES'));
-  br.appendChild(ic); br.appendChild(nm); el.appendChild(br); document.body.appendChild(el);
+  br.appendChild(ic); br.appendChild(nm); br.appendChild(kvesBadge()); el.appendChild(br); document.body.appendChild(el);
   setTimeout(function () { el.classList.add('out'); }, 1100); setTimeout(function () { el.remove(); }, 1500);
 }
 function lockHide() { if (lockEl) { lockEl.remove(); lockEl = null; } lockFails = 0; }

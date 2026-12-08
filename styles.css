@@ -443,3 +443,6 @@ details.card.man { padding-block: 4px; }
 .gh.gh2 { fill: var(--fig); stroke: none; }
 .arr { stroke: var(--c-train); stroke-width: 2.2; stroke-dasharray: 4 3; stroke-linecap: round; opacity: 0.9; }
 .arrh { fill: var(--c-train); }
+.kvesbadge { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 2px 0 0; font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.kvesbadge svg { width: 14px; height: 14px; flex: none; }
+.kvesbadge path { fill: none; stroke: var(--c-train); stroke-width: 2.2; stroke-linejoin: round; }

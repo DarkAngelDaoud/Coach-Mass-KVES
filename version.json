@@ -1,6 +1,6 @@
 {
- "version": "19.17",
+ "version": "19.18",
  "notes": [
-  "Couleurs : palette commune avec Auto-Manag (bleu marine, vert, fonds clair et sombre identiques) pour que les deux applications KVES se reconnaissent. Aucune donnée ni fonction modifiée."
+  "Signature KVES : la mention « KVES Services & Tech » avec l'hexagone apparaît sous le logo des écrans d'ouverture et de verrouillage, comme dans Auto-Manag. Aucune donnée ni fonction modifiée."
  ]
 }
