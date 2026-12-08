@@ -1,6 +1,6 @@
 {
- "version": "19.22",
+ "version": "19.23",
  "notes": [
-  "Le QR code de partage prend les couleurs KVES (marine et vert, emblème au centre) avec un faisceau lumineux animé et « Scanne-moi ». Nouveau bouton « Montrer à un ami » : le code en grand, plein écran, écran maintenu allumé."
+  "L'animation d'ouverture est plus lente et plus douce (environ 3 secondes). Un toucher sur l'écran la passe tout de suite."
  ]
 }

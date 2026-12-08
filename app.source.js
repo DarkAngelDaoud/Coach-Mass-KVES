@@ -8,7 +8,7 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '19.22';
+var VERSION = '19.23';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
 var NOTES = ['Fin de séance : médaille animée avec confettis et pastille « Nouveau record ! » ; dessins dans les écrans vides (historique, courbes).'];
 var CD = window.CM_DATA;
@@ -2649,7 +2649,8 @@ function introShow() {
   var el = lockMk('div', 'lockscr intro'), ic = lockMk('img', 'lockico'), nm = lockMk('p', 'lockname', 'Coach-Mass-'), br = lockMk('div', 'lockbrand');
   el.setAttribute('aria-hidden', 'true'); ic.src = 'icon-512.png'; ic.alt = ''; ic.width = 96; ic.height = 96; nm.appendChild(lockMk('b', '', 'KVES'));
   br.appendChild(ic); br.appendChild(nm); br.appendChild(kvesBadge()); el.appendChild(br); document.body.appendChild(el);
-  setTimeout(function () { el.classList.add('out'); }, 1100); setTimeout(function () { el.remove(); }, 1500);
+  function bye() { if (!el.parentNode) return; el.classList.add('out'); setTimeout(function () { el.remove(); }, 800); }
+  el.addEventListener('click', bye); setTimeout(bye, 3000);
 }
 function lockHide() { if (lockEl) { lockEl.remove(); lockEl = null; } lockFails = 0; }
 function lockMsg(t) { var m = $('#lockmsg'); if (m) m.textContent = t; }

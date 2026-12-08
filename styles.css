@@ -388,12 +388,12 @@ details.card:not([open]) { padding-top: 10px; padding-bottom: 10px; }
 .lockcard input { max-width: none; }
 .lockcard .btn.sm { align-self: center; }
 
-.lockscr.intro { pointer-events: none; z-index: 90; opacity: 1; transition: opacity 0.4s ease; }
-.lockscr.intro.out { opacity: 0; }
+.lockscr.intro { z-index: 90; opacity: 1; transition: opacity 0.7s ease; }
+.lockscr.intro.out { opacity: 0; pointer-events: none; }
 .lockscr.intro .lockbrand { margin: 0; }
 @media (prefers-reduced-motion: no-preference) {
-  .lockscr.intro .lockico { animation: introIco 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
-  .lockscr.intro .lockname { animation: introNm 0.6s 0.25s ease-out both; }
+  .lockscr.intro .lockico { animation: introIco 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+  .lockscr.intro .lockname { animation: introNm 1.1s 0.7s ease-out both; }
   @keyframes introIco { from { opacity: 0; transform: scale(0.7); } to { opacity: 1; transform: none; } }
   @keyframes introNm { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 }

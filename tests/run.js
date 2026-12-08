@@ -1441,6 +1441,16 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   t('le détecteur de boucle repère une boucle provoquée (' + nbl + ')', nbl > 10, nbl);
   await pg.context().close();
 
+  /* 19.23 : animation d'ouverture plus lente, passable d'un toucher */
+  pg = await newPage(br); await pg.goto(url + '?intro'); await pg.waitForTimeout(1800);
+  t('ouverture : encore affichée après 1,8 s (plus lente)', !!(await pg.$('.lockscr.intro')));
+  await pg.click('.lockscr.intro'); await pg.waitForTimeout(1000);
+  t('ouverture : un toucher la passe', !(await pg.$('.lockscr.intro')));
+  await pg.context().close();
+  pg = await newPage(br); await pg.goto(url + '?intro'); await pg.waitForTimeout(4000);
+  t('ouverture : disparaît seule après environ 3 s', !(await pg.$('.lockscr.intro')));
+  await pg.context().close();
+
   await br.close(); server.close();
   console.log(ok + ' vérifications réussies, ' + fails + ' échec(s)');
   process.exit(fails ? 1 : 0);

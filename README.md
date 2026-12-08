@@ -4,7 +4,7 @@
 
 Un coach de poche pour prendre du muscle et du poids à la maison, sans salle de sport, sans compte et sans connexion internet.
 
-Version 19.22 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
+Version 19.23 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
 
 <p align="center">
   <img src="capture-aujourdhui.png" alt="Écran Aujourd'hui" width="23%">
@@ -186,6 +186,7 @@ Chaque fichier source porte la marque `© KVES · Coach-Mass-KVES`, qui apparaî
 | 19.17 | Palette commune KVES (marine, vert, fonds clair/sombre) alignée sur Auto-Manag |
 | 19.18 | Signature « KVES Services & Tech » sous le logo d'ouverture et de verrouillage |
 | 19.19 | ARCHITECTURE.md + test automatique anti-boucle d'affichage |
+| 19.23 | Animation d'ouverture plus lente (3 s au lieu de 1,5 s), touche pour passer |
 | 19.22 | QR code aux couleurs KVES (marine + vert, emblème au centre), animation « Scanne-moi » et plein écran « Montrer à un ami » |
 | 19.21 | Logo KVES vectoriel (SVG) : net à toutes les tailles, plus léger (132 Ko au lieu de 509 Ko) |
 | 19.20 | Logo KVES (1800 px) et bannière « À propos » (2400 px) en haute définition, icônes redessinées en vectoriel |
