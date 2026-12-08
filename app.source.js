@@ -8,7 +8,7 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '19.21';
+var VERSION = '19.22';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
 var NOTES = ['Fin de séance : médaille animée avec confettis et pastille « Nouveau record ! » ; dessins dans les écrans vides (historique, courbes).'];
 var CD = window.CM_DATA;
@@ -3180,16 +3180,30 @@ document.addEventListener('click', function (ev) {
 /* ====================== partager l'application : message, lien, QR code ====================== */
 var APP_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/';
 var SHARE_TEXT = NOM + ' : ton coach de musculation à la maison. Séances guidées à la voix, repas adaptés à ton objectif, suivi du poids et des mensurations. Sans matériel, hors ligne, 100 % privé.';
+/* plein écran « Montrer à un ami » : QR agrandi sur fond marine, écran maintenu allumé, touche pour fermer */
+function qrFull() {
+  var ov = document.createElement('div'), wl = null, svgEl = new DOMParser().parseFromString(QR.svg(APP_URL), 'image/svg+xml').documentElement, hint = document.createElement('p');
+  ov.className = 'qrfull'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', trText('Montrer à un ami'));
+  ov.appendChild(document.importNode(svgEl, true));
+  hint.className = 'qrcta'; hint.textContent = trText('Scanne-moi'); ov.appendChild(hint);
+  var sub = document.createElement('p'); sub.className = 'qrfullsub'; sub.textContent = trText('Touche pour fermer'); ov.appendChild(sub);
+  function close() { document.removeEventListener('keydown', esc); if (wl && wl.release) wl.release().catch(function () {}); if (ov.parentNode) ov.parentNode.removeChild(ov); }
+  function esc(e) { if (e.key === 'Escape') close(); }
+  ov.addEventListener('click', close); document.addEventListener('keydown', esc);
+  document.body.appendChild(ov);
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { wl = l; }).catch(function () {}); } catch (e) {}
+}
 function shareCard() {
   return '<div class="card"><h2>Partager l\'application</h2><p class="small">Envoie ' + esc(NOM) + ' à un ami pour qu\'il l\'essaie : le lien affiche le logo et les fonctionnalités clés.</p>' +
     '<div class="row"><button class="btn grow" data-act="appshare">Partager</button><button class="btn alt" data-act="appcopy">Copier le lien</button></div>' +
-    '<details class="cfg"><summary>Afficher le QR code</summary><div class="qrbox">' + QR.svg(APP_URL) + '</div><p class="small">Ton ami scanne ce code avec l\'appareil photo de son téléphone.</p></details></div>';
+    '<details class="cfg" open><summary>Afficher le QR code</summary><div class="qrbox">' + QR.svg(APP_URL) + '</div><p class="qrcta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5"/></svg>Scanne-moi</p><p class="small">Ton ami scanne ce code avec l\'appareil photo de son téléphone.</p><button class="btn alt" data-act="qrshow">Montrer à un ami</button></details></div>';
 }
 document.addEventListener('click', function (ev) {
   var t = ev.target.closest('[data-act]');
   if (!t) return;
   var a = t.getAttribute('data-act');
-  if (a === 'appcopy') copyText(trText(SHARE_TEXT) + ' ' + APP_URL);
+  if (a === 'qrshow') qrFull();
+  else if (a === 'appcopy') copyText(trText(SHARE_TEXT) + ' ' + APP_URL);
   else if (a === 'appshare') {
     if (navigator.share) navigator.share({ title: NOM, text: trText(SHARE_TEXT), url: APP_URL }).catch(function () {});
     else copyText(trText(SHARE_TEXT) + ' ' + APP_URL);
@@ -3289,10 +3303,12 @@ var QR = (function () {
     }
     return best;
   }
-  /* QR stylisé : points arrondis bleus, repères carrés orange, logo (haltère) au centre, nom en dessous */
+  /* QR stylisé KVES : points arrondis marine, repères marine à cœur vert, emblème (hexagone + haltère) au centre, nom en dessous.
+     Règles de lisibilité respectées : modules sombres sur fond blanc, marge de 4 modules, correction H, repères intacts, emblème ≈ 5 % de la surface.
+     L'animation (faisceau, pulsation) est superposée : les modules ne bougent jamais. */
   function svg(txt) {
     var G = build(txt, true); if (!G) return '';
-    var n = G.length, q = 4, T = n + 2 * q, H = T + 3.4, cx = n / 2, half = n * 0.115, y, x, o = '', blue = '#1d3fb8', or = '#e8590c';
+    var n = G.length, q = 4, T = n + 2 * q, H = T + 3.4, cx = n / 2, half = n * 0.115, y, x, o = '', navy = '#054571', green = '#18B169', deep = '#0B8A4F';
     function fin(r, c) { return (r < 8 && c < 8) || (r < 8 && c >= n - 8) || (r >= n - 8 && c < 8); }
     for (y = 0; y < n; y++) for (x = 0; x < n; x++) {
       if (!G[y][x] || fin(y, x)) continue;
@@ -3302,15 +3318,18 @@ var QR = (function () {
     var f = '';
     [[0, 0], [0, n - 7], [n - 7, 0]].forEach(function (p) {
       var fx = p[1] + q, fy = p[0] + q;
-      f += '<rect x="' + fx + '" y="' + fy + '" width="7" height="7" rx="0.5" fill="' + or + '"/><rect x="' + (fx + 1) + '" y="' + (fy + 1) + '" width="5" height="5" fill="#fff"/><rect x="' + (fx + 2) + '" y="' + (fy + 2) + '" width="3" height="3" rx="0.4" fill="' + blue + '"/>';
+      f += '<rect x="' + fx + '" y="' + fy + '" width="7" height="7" rx="1.2" fill="' + navy + '"/><rect x="' + (fx + 1) + '" y="' + (fy + 1) + '" width="5" height="5" rx="0.7" fill="#fff"/><rect class="qreye" x="' + (fx + 2) + '" y="' + (fy + 2) + '" width="3" height="3" rx="0.8" fill="' + deep + '"/>';
     });
-    var a = cx + q, s = 2 * half;
-    var logo = '<rect x="' + (a - half) + '" y="' + (a - half) + '" width="' + s + '" height="' + s + '" rx="1.3" fill="#0f1a21"/><g stroke-linecap="round" fill="none">' +
-      '<path d="M' + (a - half * 0.5) + ' ' + a + ' L' + (a + half * 0.5) + ' ' + a + '" stroke-width="0.55" stroke="#5b8cff"/>' +
-      '<path d="M' + (a - half * 0.6) + ' ' + (a - half * 0.4) + ' V' + (a + half * 0.4) + ' M' + (a + half * 0.6) + ' ' + (a - half * 0.4) + ' V' + (a + half * 0.4) + '" stroke-width="0.95" stroke="#ff9a4d"/>' +
-      '<path d="M' + (a - half * 0.8) + ' ' + (a - half * 0.22) + ' V' + (a + half * 0.22) + ' M' + (a + half * 0.8) + ' ' + (a - half * 0.22) + ' V' + (a + half * 0.22) + '" stroke-width="0.7" stroke="#5b8cff"/></g>';
-    return '<svg viewBox="0 0 ' + T + ' ' + H + '" shape-rendering="geometricPrecision" role="img" aria-label="QR code du lien de l\'application Coach-Mass-KVES"><rect width="' + T + '" height="' + H + '" rx="2.2" fill="#fff"/><g fill="' + blue + '">' + o + '</g>' + f + logo +
-      '<text x="' + (T / 2) + '" y="' + (T + 1.7) + '" text-anchor="middle" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-weight="700" font-size="1.9" fill="' + blue + '">Coach-Mass-KVES</text></svg>';
+    var a = cx + q, s = 2 * half, r = half * 0.78, k = 0.866 * r, hx = [[a, a - r], [a + k, a - r / 2], [a + k, a + r / 2], [a, a + r], [a - k, a + r / 2], [a - k, a - r / 2]].map(function (p) { return p[0].toFixed(2) + ',' + p[1].toFixed(2); }).join(' ');
+    var logo = '<g class="qrlogo"><rect x="' + (a - half) + '" y="' + (a - half) + '" width="' + s + '" height="' + s + '" rx="1.6" fill="' + navy + '"/>' +
+      '<polygon points="' + hx + '" fill="none" stroke="' + green + '" stroke-width="0.5" stroke-linejoin="round"/><g stroke-linecap="round" fill="none" stroke="#fff">' +
+      '<path d="M' + (a - half * 0.4) + ' ' + a + ' H' + (a + half * 0.4) + '" stroke-width="0.5"/>' +
+      '<path d="M' + (a - half * 0.34) + ' ' + (a - half * 0.34) + ' V' + (a + half * 0.34) + ' M' + (a + half * 0.34) + ' ' + (a - half * 0.34) + ' V' + (a + half * 0.34) + '" stroke-width="0.85"/>' +
+      '<path d="M' + (a - half * 0.52) + ' ' + (a - half * 0.2) + ' V' + (a + half * 0.2) + ' M' + (a + half * 0.52) + ' ' + (a - half * 0.2) + ' V' + (a + half * 0.2) + '" stroke-width="0.6"/></g></g>';
+    var beam = '<defs><linearGradient id="qrg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="' + green + '" stop-opacity="0"/><stop offset="0.5" stop-color="' + green + '" stop-opacity="0.38"/><stop offset="1" stop-color="' + green + '" stop-opacity="0"/></linearGradient><clipPath id="qrc"><rect x="' + q + '" y="' + q + '" width="' + n + '" height="' + n + '"/></clipPath></defs>' +
+      '<g clip-path="url(#qrc)" aria-hidden="true"><rect class="qrbeam" x="' + q + '" y="' + (q - 3) + '" width="' + n + '" height="3" fill="url(#qrg)"/></g>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" class="qrsvg" viewBox="0 0 ' + T + ' ' + H + '" shape-rendering="geometricPrecision" role="img" aria-label="QR code du lien de l\'application Coach-Mass-KVES"><rect width="' + T + '" height="' + H + '" rx="2.2" fill="#fff"/><g fill="' + navy + '">' + o + '</g>' + f + logo + beam +
+      '<text x="' + (T / 2) + '" y="' + (T + 1.7) + '" text-anchor="middle" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-weight="700" font-size="1.9" fill="' + navy + '">Coach-Mass-KVES</text></svg>';
   }
   return { svg: svg, build: build };
 })();

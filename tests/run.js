@@ -376,6 +376,16 @@ function snaps(pg) {
   await pg.click('#nav [data-v=more]');
   var mv = await pg.textContent('#view');
   t('partage : carte et QR code', mv.includes('Partager l\'application') && (await pg.$$('.qrbox svg rect')).length > 300 && (await pg.getAttribute('.qrbox svg', 'viewBox')).split(' ')[2] === '49');
+  /* 19.22 : QR aux couleurs KVES, animation superposée, plein écran « Montrer à un ami » */
+  var qa = await pg.evaluate(function () { var sv = document.querySelector('.qrbox svg'), mods = sv.querySelectorAll('g[fill] rect').length; return { fill: sv.querySelector('g[fill]').getAttribute('fill'), mods: mods, eyes: sv.querySelectorAll('.qreye').length, beam: !!sv.querySelector('.qrbeam'), logo: !!sv.querySelector('.qrlogo'), cta: !!document.querySelector('.qrcta'), anim: getComputedStyle(sv.querySelector('.qrbeam')).animationName }; });
+  t('QR KVES : modules marine, 3 repères à cœur vert, emblème, faisceau animé', qa.fill === '#054571' && qa.mods > 300 && qa.eyes === 3 && qa.beam && qa.logo && qa.cta && qa.anim === 'qrsweep', JSON.stringify(qa));
+  await pg.evaluate(function () { document.getAnimations().forEach(function (a) { a.currentTime = 1500; }); });
+  t('QR KVES : l\'animation ne modifie aucun module', (await pg.evaluate(function () { return document.querySelector('.qrbox svg g[fill]').querySelectorAll('rect').length; })) === qa.mods);
+  await pg.click('[data-act=qrshow]');
+  var qf = await pg.evaluate(function () { var o = document.querySelector('.qrfull'); return !!o && o.querySelectorAll('svg g[fill] rect').length === document.querySelectorAll('.qrbox svg g[fill] rect').length && o.textContent.includes('Scanne-moi'); });
+  t('plein écran « Montrer à un ami » : QR agrandi', qf);
+  await pg.keyboard.press('Escape');
+  t('plein écran : se ferme avec Échap', !(await pg.$('.qrfull')));
   await pg.evaluate(function () { window.__shared = null; navigator.share = function (o) { window.__shared = o; return Promise.resolve(); }; });
   await pg.click('[data-act=appshare]');
   var sh = await pg.evaluate(function () { return window.__shared; });

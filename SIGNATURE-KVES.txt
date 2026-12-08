@@ -1,13 +1,13 @@
-Signature KVES · Coach-Mass-KVES · version 19.21
+Signature KVES · Coach-Mass-KVES · version 19.22
 Empreintes SHA-256 des fichiers publiés. Pour vérifier un fichier : sha256sum <fichier>. Une empreinte différente = fichier modifié.
 
 7b077c346f04b2ff8bb23950adcd9410dec5c72a35a4736ed6234b5c97a8f37d  index.html
-7a61a2290d7a1a155898ba6b57b3009929ff8fe022aa53906761e83c4ccdb4f5  app.js
-b4e7bdc912f5740d846e4623a9daab40e64063bc01190e7b10956e80c1f87286  langues.js
+4ce21fcb9d41e7765431aed1e63a60dc97c9bd1a0bb2a7749791450f2082793d  app.js
+94f320618e996d26d0cae5ddb6ceb8fa08c001835e00f331d27637b50b373fc1  langues.js
 5a7c7c8630feb6267cf30539ff3d6dd9a8b94ed288e02a875450000ab9dbd573  donnees.js
 31c12b6e670c43f715019a7d983f61b53fa9c92153380c05d53903e5892437b5  theme-init.js
-c57774bd799f3d199bb805cb2671065adc49cb017f7809bf1bba91c3e8be5c88  styles.css
-0b8987ea4bc8b7c951de298f0c19b9ceef8356b3a81d7b2a0f24fa35709ed8ea  sw.js
+8af131ca705d9df9dfe89d56ebd93831b1715d710e687bd154403e9a10ca57c4  styles.css
+d8d2cb5f33a52ec73d431f702bbd73250081c7e44d601b06a6e672760a1edce5  sw.js
 c08df9af1e64147ab199f41a915d270dc561b7e49f8a4a0a6e837c39528cf46a  manifest.webmanifest
 81af11f30a72644ee16063ac68f80a2c718d086c15b533d092b7fca753f9ad7f  banner.jpg
 58fe039f79babd99c4d8f311d91c87e81a8ea841281b9d9e99c56e22adac9167  share.jpg

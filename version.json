@@ -1,6 +1,6 @@
 {
- "version": "19.21",
+ "version": "19.22",
  "notes": [
-  "Le logo KVES Services & Tech de l'écran À propos passe en vectoriel (SVG) : net à toutes les tailles et plus léger. Aucune donnée modifiée."
+  "Le QR code de partage prend les couleurs KVES (marine et vert, emblème au centre) avec un faisceau lumineux animé et « Scanne-moi ». Nouveau bouton « Montrer à un ami » : le code en grand, plein écran, écran maintenu allumé."
  ]
 }
