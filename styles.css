@@ -431,3 +431,15 @@ details.card.man { padding-block: 4px; }
   #view { max-width: 920px; margin-inline: auto; }
   .top { max-width: 920px; margin-inline: auto; width: 100%; }
 }
+
+/* V19.15 : figures plus musclées, positions extrêmes en fantôme, flèche de mouvement */
+.fig { stroke-width: 12; }
+.fig.tr { stroke-width: 17; }
+.fig.hl { stroke: var(--c-train); stroke-width: 14; filter: drop-shadow(0 0 3px color-mix(in srgb, var(--c-train) 70%, transparent)); }
+.fig.hl.tr { stroke-width: 20; }
+.fig.hl.bad { stroke: var(--bad); }
+.fig.head { r: 9; }
+.gh { fill: none; stroke: var(--fig); stroke-width: 11; stroke-linecap: round; stroke-linejoin: round; opacity: 0.2; }
+.gh.gh2 { fill: var(--fig); stroke: none; }
+.arr { stroke: var(--c-train); stroke-width: 2.2; stroke-dasharray: 4 3; stroke-linecap: round; opacity: 0.9; }
+.arrh { fill: var(--c-train); }

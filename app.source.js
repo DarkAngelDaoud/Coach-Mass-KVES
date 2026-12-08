@@ -8,7 +8,7 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '19.14';
+var VERSION = '19.15';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
 var NOTES = ['Fin de séance : médaille animée avec confettis et pastille « Nouveau record ! » ; dessins dans les écrans vides (historique, courbes).'];
 var CD = window.CM_DATA;
@@ -382,14 +382,28 @@ function subPoly(Pp, t, f0, f1) {
   out.push(at(x1));
   return out.map(function (q) { return q[0].toFixed(1) + ',' + q[1].toFixed(1); }).join(' ');
 }
+function plen(p) { var d = 0, i; for (i = 1; i < p.length; i++) d += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return d; }
+function trunkIdx(P) { var b = 0, m = -1; P.forEach(function (q, k) { var l = plen(q.a) + plen(q.b); if (l > m) { m = l; b = k; } }); return b; }
+/* flèche : sens du mouvement de la tête, du départ vers l'arrivée */
+function moveArrow(f) {
+  var a = f.a.head, b = f.b.head, dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
+  if (L < 7) return '';
+  var ux = dx / L, uy = dy / L, x0 = a[0] + ux * 12, y0 = a[1] + uy * 12, x1 = b[0] - ux * 12, y1 = b[1] - uy * 12;
+  if (Math.hypot(x1 - x0, y1 - y0) < 4) return '';
+  var px = -uy, py = ux;
+  return '<line class="arr" x1="' + x0.toFixed(1) + '" y1="' + y0.toFixed(1) + '" x2="' + x1.toFixed(1) + '" y2="' + y1.toFixed(1) + '"/><polygon class="arrh" points="' + (x1 + ux * 5).toFixed(1) + ',' + (y1 + uy * 5).toFixed(1) + ' ' + (x1 + px * 3.5).toFixed(1) + ',' + (y1 + py * 3.5).toFixed(1) + ' ' + (x1 - px * 3.5).toFixed(1) + ',' + (y1 - py * 3.5).toFixed(1) + '"/>';
+}
 function animSvg(id, mode, period) {
   var f = FIGS[id], P = prepFig(f);
   var o = '<svg class="anim" viewBox="0 0 200 128" role="img" aria-label="' + esc(f.name || id) + '" data-fig="' + id + '" data-mode="' + mode + '" data-period="' + period + '" data-origin="' + Math.round(performance.now()) + '" data-t="0">';
   o += '<line class="ground" x1="6" y1="101" x2="194" y2="101"/>';
   (f.a.props || []).forEach(function (q) { o += '<polyline class="prop" points="' + pts(q) + '"/>'; });
-  P.forEach(function (q) { o += '<polyline class="fig" points="' + ptsAt(q, 0) + '"/>'; });
-  (f.hl || []).forEach(function (h) { o += '<polyline class="fig hl" data-p="' + h[0] + '" data-a="' + h[1] + '" data-b="' + h[2] + '" points=""/>'; });
-  o += '<circle class="fig head" cx="' + f.a.head[0] + '" cy="' + f.a.head[1] + '" r="8"/>';
+  var tr = trunkIdx(P);
+  P.forEach(function (q) { o += '<polyline class="gh" points="' + ptsAt(q, 0) + '"/><polyline class="gh" points="' + ptsAt(q, 1) + '"/>'; });
+  o += '<circle class="gh gh2" cx="' + f.a.head[0] + '" cy="' + f.a.head[1] + '" r="9"/><circle class="gh gh2" cx="' + f.b.head[0] + '" cy="' + f.b.head[1] + '" r="9"/>' + moveArrow(f);
+  P.forEach(function (q, k) { o += '<polyline class="fig' + (k === tr ? ' tr' : '') + '" points="' + ptsAt(q, 0) + '"/>'; });
+  (f.hl || []).forEach(function (h) { o += '<polyline class="fig hl' + (+h[0] === tr ? ' tr' : '') + '" data-p="' + h[0] + '" data-a="' + h[1] + '" data-b="' + h[2] + '" points=""/>'; });
+  o += '<circle class="fig head" cx="' + f.a.head[0] + '" cy="' + f.a.head[1] + '" r="9"/>';
   o += '<text class="lbl" x="100" y="121" text-anchor="middle">' + esc(f.la) + '</text></svg>';
   return o;
 }

@@ -1,6 +1,6 @@
 {
- "version": "19.14",
+ "version": "19.15",
  "notes": [
-  "Netteté : le logo des écrans d'ouverture et de verrouillage est plus net sur les écrans très haute résolution. Aucune donnée ni fonction modifiée."
+  "Animations des exercices : figures plus musclées et plus lisibles, positions de départ et d'arrivée en fantôme et flèche du mouvement. Aucune donnée ni fonction modifiée."
  ]
 }
