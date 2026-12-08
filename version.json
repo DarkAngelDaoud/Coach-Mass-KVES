@@ -1,6 +1,6 @@
 {
- "version": "19.11",
+ "version": "19.12",
  "notes": [
-  "Accessibilité : titre pour les lecteurs d'écran sur Aujourd'hui, champs et boutons plus faciles à toucher, étiquettes du bas plus lisibles. Aucune donnée ni fonction modifiée."
+  "Mode d'emploi : un bouton « ? » en haut de chaque écran ouvre l'aide de cet écran, et le mode d'emploi complet est dans Plus, en français, anglais, arabe et darija. Aucune donnée ni fonction modifiée."
  ]
 }
