@@ -8,7 +8,7 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '19.16';
+var VERSION = '19.17';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
 var NOTES = ['Fin de séance : médaille animée avec confettis et pastille « Nouveau record ! » ; dessins dans les écrans vides (historique, courbes).'];
 var CD = window.CM_DATA;
@@ -1956,7 +1956,7 @@ function applyTheme() {
   var th = P.theme || 'auto', r = document.documentElement;
   if (th === 'light' || th === 'dark') r.setAttribute('data-theme', th); else r.removeAttribute('data-theme');
   var light = th === 'light' || (th === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
-  document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.removeAttribute('media'); m.setAttribute('content', light ? '#F1F5F9' : '#0B141C'); });
+  document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.removeAttribute('media'); m.setAttribute('content', light ? '#F4F7FA' : '#0B1621'); });
 }
 if (window.matchMedia) {
   try { window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () { if ((P.theme || 'auto') === 'auto') applyTheme(); }); } catch (e) {}

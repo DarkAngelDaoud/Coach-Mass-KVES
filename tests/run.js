@@ -156,9 +156,9 @@ function snaps(pg) {
   var d = await dataOf(pg);
   t('mini compteur : série libre enregistrée', d.sessions.length === 1 && d.sessions[0].free && d.sessions[0].logs[0].reps === 2, d.sessions);
   await pg.click('#nav [data-v=more]'); await pg.click('[data-act=tab][data-v=settings]'); await pg.click('[data-act=theme][data-v=light]');
-  t('thème clair appliqué', await pg.evaluate(function () { return getComputedStyle(document.body).backgroundColor === 'rgb(241, 245, 249)'; }));
+  t('thème clair appliqué', await pg.evaluate(function () { return getComputedStyle(document.body).backgroundColor === 'rgb(244, 247, 250)'; }));
   await pg.click('[data-act=theme][data-v=auto]');
-  t('thème auto suit le système (sombre)', await pg.evaluate(function () { return getComputedStyle(document.body).backgroundColor === 'rgb(11, 20, 28)'; }));
+  t('thème auto suit le système (sombre)', await pg.evaluate(function () { return getComputedStyle(document.body).backgroundColor === 'rgb(11, 22, 33)'; }));
   t('aucune erreur (courses, minuteur, thème)', pg.errs.length === 0, pg.errs);
   await pg.context().close();
 
@@ -259,9 +259,9 @@ function snaps(pg) {
   pg = await newPage(br, { colorScheme: 'dark' }); await pg.goto(url);
   t('barre du bas : 6 icônes', (await pg.$$('#nav button svg')).length === 6);
   await pg.evaluate(function () { window.__coach.setTab('train'); });
-  t('couleur Séance (vert KVES)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('18b169') >= 0; }));
+  t('couleur Séance (vert KVES)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('3dd68c') >= 0; }));
   await pg.evaluate(function () { window.__coach.setTab('meals'); });
-  t('couleur Repas (vert KVES)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('18b169') >= 0; }));
+  t('couleur Repas (vert KVES)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('3dd68c') >= 0; }));
   await pg.evaluate(function () { window.__coach.setTab('train'); });
   await pg.click('[data-ex=pompes] details.cfg >> nth=0 >> summary');
   await pg.click('[data-act=excfg][data-id=pompes][data-k=sets][data-d="-1"]');

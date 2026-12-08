@@ -1,6 +1,6 @@
 {
- "version": "19.16",
+ "version": "19.17",
  "notes": [
-  "Nouveau mannequin de face et de dos, plus musclé, avec les muscles sollicités colorés par groupe (pectoraux, dos, fessiers, cuisses, mollets...). Aucune donnée ni fonction modifiée."
+  "Couleurs : palette commune avec Auto-Manag (bleu marine, vert, fonds clair et sombre identiques) pour que les deux applications KVES se reconnaissent. Aucune donnée ni fonction modifiée."
  ]
 }
