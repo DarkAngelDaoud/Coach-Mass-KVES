@@ -4,7 +4,7 @@
 
 Un coach de poche pour prendre du muscle et du poids à la maison, sans salle de sport, sans compte et sans connexion internet.
 
-Version 19.15 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
+Version 19.16 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
 
 <p align="center">
   <img src="capture-aujourdhui.png" alt="Écran Aujourd'hui" width="23%">
@@ -182,6 +182,7 @@ Chaque fichier source porte la marque `© KVES · Coach-Mass-KVES`, qui apparaî
 | 19.13 | Paysage : écran de verrouillage en deux colonnes sans coupure, contenu centré sur tablette |
 | 19.14 | Netteté : logo des écrans de verrouillage et d'accueil et icône iOS en 512 px (écrans 3x) |
 | 19.15 | Animations : figures plus musclées, positions de départ/arrivée en fantôme, flèche de mouvement |
+| 19.16 | Nouveau mannequin face + dos, plus musclé, muscles colorés par groupe |
 | 19.3 | Sauvegarde : tous les 7 jours, une fenêtre propose de chiffrer le fichier avec une phrase secrète |
 | 19.2 | Fin de séance gratifiante (médaille animée, confettis, record) et dessins dans les écrans vides |
 | 15.0 | Eau : objectif personnalisé et rappel du coach |

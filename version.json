@@ -1,6 +1,6 @@
 {
- "version": "19.15",
+ "version": "19.16",
  "notes": [
-  "Animations des exercices : figures plus musclées et plus lisibles, positions de départ et d'arrivée en fantôme et flèche du mouvement. Aucune donnée ni fonction modifiée."
+  "Nouveau mannequin de face et de dos, plus musclé, avec les muscles sollicités colorés par groupe (pectoraux, dos, fessiers, cuisses, mollets...). Aucune donnée ni fonction modifiée."
  ]
 }

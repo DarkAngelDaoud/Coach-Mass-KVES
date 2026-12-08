@@ -8,7 +8,7 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '19.15';
+var VERSION = '19.16';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
 var NOTES = ['Fin de séance : médaille animée avec confettis et pastille « Nouveau record ! » ; dessins dans les écrans vides (historique, courbes).'];
 var CD = window.CM_DATA;
@@ -461,33 +461,29 @@ function mannequinSvg(mus, view) {
   mus = mus || [];
   var only = view === 'face';
   function on(id) { return mus.indexOf(id) >= 0 ? ' on' : ''; }
-  function el(id, cx, cy, rx, ry, rot) {
-    return '<ellipse class="mu' + on(id) + '" cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '"' + (rot ? ' transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"' : '') + '/>';
+  function m(id, d) { return '<path class="mu' + on(id) + '" d="' + d + '"/>'; }
+  function e(id, cx, cy, rx, ry, rot) { return '<ellipse class="mu' + on(id) + '" cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" transform="rotate(' + rot + ' ' + cx + ' ' + cy + ')"/>'; }
+  function r(id, y) { return '<rect class="mu' + on(id) + '" x="49.5" y="' + y + '" width="4.8" height="7" rx="2"/>'; }
+  /* demi-silhouette gauche (miroir pour la droite) : tronc en V, bras, jambe */
+  var BODY = '<path class="bd" d="M55 24 L49 24 L47 33 C40 33 31 35 28 42 L27 50 C32 62 38 74 41 84 L43 100 L55 100 Z"/>' +
+    '<path class="bd" d="M29 40 C22 44 19 58 19 70 C18 82 17 94 18 106 L25 106 C26 94 28 82 31 70 C33 60 34 50 33 42 Z"/>' +
+    '<path class="bd" d="M41 100 C38 112 38 130 41 146 C42 152 43 156 44 162 C42 172 42 182 44 190 L52 190 C53 180 53 170 53 160 C55 150 56 130 55 100 Z"/>' +
+    '<ellipse class="bd" cx="47" cy="193" rx="9" ry="3.5"/>';
+  var CALF = m('calves', 'M43 154 C41 164 42 176 44 186 L50 186 C52 176 52 164 51 154 C48 150 45 151 43 154 Z');
+  var FACE = e('shoulders', 31, 43, 7.5, 8.5, -15) + m('chest', 'M54 45 C50 43 42 43 37 48 C37 56 44 61 54 60 Z') +
+    r('abs', 62) + r('abs', 70) + r('abs', 78) + r('abs', 86) + e('biceps', 24.5, 58, 5, 11, 6) +
+    m('quads', 'M44 104 C40 118 40 134 43 146 C47 150 53 148 54 140 C55 128 54 114 53 104 Z') + CALF;
+  var BACK = e('shoulders', 31, 43, 7.5, 8.5, -15) + m('back', 'M54 36 C46 36 38 40 35 47 C36 60 42 72 54 78 Z') +
+    m('lowback', 'M54 79 C48 79 44 81 43 84 C43 90 45 95 48 97 L54 97 Z') + e('triceps', 24.5, 58, 5, 11, 6) +
+    m('glutes', 'M54 98 C46 96 40 100 40 108 C41 116 48 118 54 114 Z') + m('hams', 'M43 120 C41 132 42 142 45 150 L53 150 C55 140 54 128 54 120 Z') + CALF;
+  function fig(ox, mu2) {
+    return '<g transform="translate(' + ox + ' 0)"><ellipse class="bd" cx="55" cy="15" rx="9" ry="10"/>' +
+      '<g>' + BODY + mu2 + '</g><g transform="translate(110 0) scale(-1 1)">' + BODY + mu2 + '</g></g>';
   }
-  var s = '<svg class="mq" viewBox="0 0 230 208" role="img" aria-label="Mannequin de face et de profil, muscles sollicités : ' + esc(mus.map(function (m) { return MUSCLE_NAMES[m]; }).join(', ')) + '">';
-  /* vue de face */
-  s += '<circle class="bd" cx="55" cy="16" r="10"/><rect class="bd" x="51" y="25" width="8" height="8" rx="2"/>' +
-    '<path class="bd" d="M38 33 L72 33 L75 60 L66 100 L44 100 L35 60 Z"/>' +
-    '<ellipse class="bd" cx="25" cy="86" rx="4.5" ry="14"/><ellipse class="bd" cx="85" cy="86" rx="4.5" ry="14"/>' +
-    '<rect class="bd" x="42" y="98" width="12" height="62" rx="6"/><rect class="bd" x="56" y="98" width="12" height="62" rx="6"/>' +
-    '<ellipse class="bd" cx="46" cy="190" rx="8" ry="3.5"/><ellipse class="bd" cx="64" cy="190" rx="8" ry="3.5"/>';
-  s += el('shoulders', 34, 40, 8, 7) + el('shoulders', 76, 40, 8, 7) +
-    el('chest', 46, 52, 10, 9) + el('chest', 64, 52, 10, 9) +
-    '<rect class="mu' + on('abs') + '" x="47" y="64" width="16" height="30" rx="5"/>' +
-    el('biceps', 28, 58, 4.5, 12) + el('biceps', 82, 58, 4.5, 12) +
-    el('quads', 47, 124, 8, 22) + el('quads', 63, 124, 8, 22) +
-    el('calves', 46, 168, 5.5, 15) + el('calves', 64, 168, 5.5, 15);
+  var s = '<svg class="mq" viewBox="0 0 230 208" role="img" aria-label="Mannequin de face et de dos, muscles sollicités : ' + esc(mus.map(function (k) { return MUSCLE_NAMES[k]; }).join(', ')) + '">';
+  s += fig(0, FACE);
   if (only) return s.replace('<svg class="mq" viewBox="0 0 230 208"', '<svg class="mq mqf" viewBox="14 0 82 208"') + '<text class="mqt" x="55" y="205" text-anchor="middle">Face</text></svg>';
-  /* vue de profil (regarde à droite) */
-  s += '<circle class="bd" cx="172" cy="16" r="10"/><rect class="bd" x="164" y="25" width="9" height="8" rx="2"/>' +
-    '<path class="bd" d="M148 33 L188 33 L190 62 L186 100 L148 100 L146 60 Z"/>' +
-    '<ellipse class="bd" cx="168" cy="88" rx="5" ry="15"/>' +
-    '<rect class="bd" x="149" y="98" width="38" height="62" rx="12"/><ellipse class="bd" cx="170" cy="190" rx="14" ry="3.5"/>';
-  s += el('back', 154, 52, 4.5, 13) + el('lowback', 154, 84, 4.5, 9) + el('chest', 183, 52, 4, 10) + el('abs', 183, 82, 3.8, 14) +
-    el('shoulders', 168, 40, 7, 8) + el('triceps', 164, 64, 3.5, 11) + el('biceps', 172, 64, 3.5, 11) +
-    el('glutes', 156, 106, 8, 9) + el('hams', 158, 134, 6, 20) + el('quads', 180, 132, 5.5, 18) + el('calves', 163, 170, 6, 14);
-  s += '<text class="mqt" x="55" y="205" text-anchor="middle">Face</text><text class="mqt" x="168" y="205" text-anchor="middle">Profil</text></svg>';
-  return s;
+  return s + fig(113, BACK) + '<text class="mqt" x="55" y="205" text-anchor="middle">Face</text><text class="mqt" x="168" y="205" text-anchor="middle">Dos</text></svg>';
 }
 function muscleNames(mus) { return mus.map(function (m) { return MUSCLE_NAMES[m]; }).join(', '); }
 function mannequinHtml(e) {
