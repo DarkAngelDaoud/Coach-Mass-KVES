@@ -1,6 +1,6 @@
 {
- "version": "19.12",
+ "version": "19.13",
  "notes": [
-  "Mode d'emploi : un bouton « ? » en haut de chaque écran ouvre l'aide de cet écran, et le mode d'emploi complet est dans Plus, en français, anglais, arabe et darija. Aucune donnée ni fonction modifiée."
+  "Paysage : l'écran de verrouillage ne coupe plus le logo quand le téléphone est tenu à l'horizontale, et sur tablette le contenu est centré. Aucune donnée ni fonction modifiée."
  ]
 }

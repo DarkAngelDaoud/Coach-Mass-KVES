@@ -417,3 +417,17 @@ ul.man li { display: grid; gap: 2px; }
 ul.man li b { color: var(--fg); }
 ul.man li span { color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
 details.card.man { padding-block: 4px; }
+
+/* V19.13 : paysage et tablettes */
+.lockscr { overflow-y: auto; justify-content: safe center; }
+@media (orientation: landscape) and (max-height: 520px) {
+  .lockscr { flex-direction: row; gap: 28px; padding: 12px 28px; }
+  .lockbrand { margin: 0; flex: none; }
+  .lockico { width: 72px; height: 72px; border-radius: 18px; }
+  .lockname { font-size: 1.2rem; }
+  .lockcard { max-width: 380px; padding: 14px; gap: 10px; }
+}
+@media (min-width: 900px) {
+  #view { max-width: 920px; margin-inline: auto; }
+  .top { max-width: 920px; margin-inline: auto; width: 100%; }
+}
