@@ -1468,7 +1468,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
       t('20.0 : membres du mannequin en couleur (pas blanc)', /rgb\(79, 134, 247\)/.test(col), col);
       await pg.click('#nav [data-v=meals]'); await pg.waitForTimeout(300);
       var fd = await pg.evaluate(function () { return { rows: document.querySelectorAll('label.meal input[data-act=meal]').length, icons: document.querySelectorAll('label.meal .foods .fi').length, shop: document.querySelectorAll('label.meal > .fi').length }; });
-      t('20.0 : émojis d\'aliments dans les repas et la liste de courses', fd.rows >= 5 && fd.icons >= fd.rows && fd.shop >= 8, fd);
+      t('20.1 : émojis d\'aliments dans les repas et la liste de courses', fd.rows >= 5 && fd.icons >= fd.rows && fd.shop >= 8, fd);
     }
     t('20.0 : aucune erreur ni blocage CSP (' + ill[0] + ')', pg.errs.length === 0, pg.errs);
     await pg.context().close();
