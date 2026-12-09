@@ -1,7 +1,7 @@
 /* © KVES · Coach-Mass-KVES : construit app.js depuis app.source.js et met à jour les empreintes.
-   Préparation (une fois) : npm i --no-save terser@5.51.4
-   Usage : node build.js          (écrit app.js et SIGNATURE-KVES.txt)
-           node build.js --check  (vérifie seulement, sans rien écrire) */
+   Préparation (une fois) : cd tests && npm ci   (terser et Playwright, versions figées dans tests/package-lock.json)
+   Usage : NODE_PATH=tests/node_modules node build.js          (écrit app.js et SIGNATURE-KVES.txt)
+           NODE_PATH=tests/node_modules node build.js --check  (vérifie seulement, sans rien écrire) */
 var fs = require('fs'), path = require('path'), crypto = require('crypto');
 function at(f) { return path.join(__dirname, f); }
 function rd(f) { return fs.readFileSync(at(f), 'utf8'); }
