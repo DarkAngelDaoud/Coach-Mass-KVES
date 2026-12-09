@@ -24,7 +24,7 @@ Ordre de chargement : `theme-init.js` (en-tête) → `avis-config.js` → `langu
 ## Cycle d'une version
 1. Modifier `app.source.js` (et `donnees.js`, `styles.css`, `langues.js` si besoin).
 2. Mettre à jour `VERSION` (app.source.js), `CACHE` (sw.js), `version.json`, `README.md`, `MISE-A-JOUR.txt`.
-3. `npm i --no-save terser@5.51.4` (une fois), puis `node build.js` : écrit `app.js` et recalcule les empreintes de `SIGNATURE-KVES.txt`. `node build.js --check` vérifie sans écrire.
+3. `cd tests && npm ci && cd ..` (une fois : installe terser et Playwright aux versions de `tests/package-lock.json`, suivies par Dependabot), puis `NODE_PATH=tests/node_modules node build.js` : écrit `app.js` et recalcule les empreintes de `SIGNATURE-KVES.txt`. `node build.js --check` vérifie sans écrire (la CI le lance à chaque modification).
 4. `node tests/run.js` : lance un serveur local et pilote Chromium (Playwright). Environ 4 minutes, plus de 400 vérifications.
 5. Signer avec l'outil privé KVES (`SIGNATURE-KVES.sig`), puis publier. Ne jamais publier si le `.sig` ne correspond pas à `SIGNATURE-KVES.txt`.
 

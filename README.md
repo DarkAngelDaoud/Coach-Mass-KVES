@@ -345,7 +345,7 @@ Le projet est une application web statique : du HTML, du CSS et du JavaScript, s
 | `manifest.webmanifest` | Réglages d'installation (nom, icônes, orientation) |
 | `icon-192.png`, `icon-512.png` | Icônes de l'application |
 
-**Modifier le code.** On modifie `app.source.js`, jamais `app.js` directement. Ensuite `node build.js` régénère `app.js` et les empreintes de `SIGNATURE-KVES.txt` (une fois au préalable : `npm i --no-save terser@5.51.4`), puis il faut signer la version avec l'outil privé. Pour vérifier : `node securite.js` puis `node tests/run.js` (Node.js et Playwright requis : `npm i -D playwright`). Le dossier `tests/` n'est pas nécessaire au fonctionnement sur GitHub Pages.
+**Modifier le code.** On modifie `app.source.js`, jamais `app.js` directement. Ensuite `node build.js` régénère `app.js` et les empreintes de `SIGNATURE-KVES.txt` (une fois au préalable : `cd tests && npm ci`, puis lancer `NODE_PATH=tests/node_modules node build.js`), puis il faut signer la version avec l'outil privé. Pour vérifier : `node securite.js` puis `node tests/run.js` (Node.js requis ; Playwright est installé par `cd tests && npm ci`). Le dossier `tests/` n'est pas nécessaire au fonctionnement sur GitHub Pages.
 
 **Publier ou mettre à jour avec GitHub Pages.** Dans le dépôt, *Add file > Upload files* pour envoyer ou remplacer les fichiers, puis *Settings > Pages*, branche `main`, dossier `/ (root)`. Les fichiers sont rechargés depuis le réseau dès qu'il est disponible. Pour forcer le nettoyage de l'ancien cache, change son nom dans `sw.js` (par exemple `coach-masse-v12` devient `coach-masse-v13`).
 
