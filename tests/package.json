@@ -1,0 +1,1 @@
+{"name":"coach-mass-kves-tests","private":true,"version":"1.0.0","description":"Outils de développement uniquement (tests et construction), jamais livrés dans l'application","scripts":{"test":"node run.js"},"devDependencies":{"playwright":"1.65.2","terser":"5.51.4"}}
