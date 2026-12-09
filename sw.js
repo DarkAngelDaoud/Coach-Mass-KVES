@@ -1,5 +1,5 @@
 /* © KVES · Coach-Mass-KVES */
-var CACHE = 'coach-masse-v19-23';
+var CACHE = 'coach-masse-v20-0';
 /* Fichiers indispensables : tout est mis en cache ou rien (pas de mélange d'anciens et de nouveaux fichiers). */
 var FILES = ['./', 'index.html', 'styles.css', 'theme-init.js', 'app.js', 'langues.js', 'donnees.js', 'version.json', 'banner.jpg', 'logo-kves.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 var OPTIONAL = ['avis-config.js', 'SIGNATURE-KVES.txt', 'SIGNATURE-KVES.sig', 'kves-cle-publique.txt'];

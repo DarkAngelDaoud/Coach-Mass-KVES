@@ -1451,6 +1451,29 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   t('ouverture : disparaît seule après environ 3 s', !(await pg.$('.lockscr.intro')));
   await pg.context().close();
 
+  /* 20.0 : illustrations colorées (partenaire, démonstrateurs, mannequin coloré, aliments) */
+  for (var ill of [['masse', 'f', 'Fatou', '#B26A0B'], ['tonif', 'h', 'Ibrahim', '#0B6E78'], ['perte', 'n', 'Awa', '#A3306E'], ['maintien', 'h', 'Moussa', '#9E2A2E']]) {
+    pg = await newPage(br);
+    await pg.addInitScript(function (a) { localStorage.setItem('coach-masse-v1', JSON.stringify({ profile: { onboarded: true, obj: a[0], gender: a[1] } })); }, ill);
+    await pg.goto(url); await pg.waitForSelector('#nav'); await pg.waitForTimeout(300);
+    var bd = await pg.evaluate(function () { var b = document.querySelector('.coach .buddy'); return b ? { av: !!b.querySelector('svg.av'), ob: (b.querySelector('.objb') || {}).className || '' } : null; });
+    t('20.0 : partenaire illustré sur Aujourd\'hui (' + ill[0] + ')', bd && bd.av && bd.ob.indexOf('objb-' + ill[0]) >= 0, bd);
+    var bfill = await pg.evaluate(function () { var r = document.querySelector('.coach .buddy svg.av rect'); return r && r.getAttribute('fill'); });
+    t('20.0 : bon personnage pour ' + ill[0] + '/' + ill[1] + ' (' + ill[2] + ')', bfill === ill[3], bfill);
+    if (ill[0] === 'masse') {
+      await pg.click('#nav [data-v=train]'); await pg.waitForTimeout(300);
+      var ex = await pg.evaluate(function () { var c = document.querySelector('.card.exc[data-ex=pompes]'); return { demo: c.querySelector('.demo .dn').textContent, badges: c.querySelectorAll('.badges .pill').length, cast: c.querySelector('svg.anim').getAttribute('class'), runOk: !!document.querySelector('svg.anim.cast-fatou') }; });
+      t('20.0 : exercice montré par un personnage, 3 pastilles séries/reps/repos, mannequin coloré', ex.demo === 'Yassine' && ex.badges === 3 && /cast-yassine/.test(ex.cast) && ex.runOk, ex);
+      var col = await pg.evaluate(function () { return getComputedStyle(document.querySelector('.card.exc[data-ex=pompes] svg.anim polyline.fig')).stroke; });
+      t('20.0 : membres du mannequin en couleur (pas blanc)', /rgb\(79, 134, 247\)/.test(col), col);
+      await pg.click('#nav [data-v=meals]'); await pg.waitForTimeout(300);
+      var fd = await pg.evaluate(function () { return { rows: document.querySelectorAll('label.meal input[data-act=meal]').length, icons: document.querySelectorAll('label.meal .foods svg.fi').length, shop: document.querySelectorAll('label.meal > svg.fi').length }; });
+      t('20.0 : icônes d\'aliments dans les repas et la liste de courses', fd.rows >= 5 && fd.icons >= fd.rows && fd.shop >= 8, fd);
+    }
+    t('20.0 : aucune erreur ni blocage CSP (' + ill[0] + ')', pg.errs.length === 0, pg.errs);
+    await pg.context().close();
+  }
+
   await br.close(); server.close();
   console.log(ok + ' vérifications réussies, ' + fails + ' échec(s)');
   process.exit(fails ? 1 : 0);
