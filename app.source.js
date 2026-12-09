@@ -8,7 +8,7 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '19.23';
+var VERSION = '20.0';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
 var NOTES = ['Fin de séance : médaille animée avec confettis et pastille « Nouveau record ! » ; dessins dans les écrans vides (historique, courbes).'];
 var CD = window.CM_DATA;
@@ -248,7 +248,7 @@ document.addEventListener('click', function (ev) {
 });
 function slotMeal(s) {
   var ch = slotChoices(s), o = ch[0];
-  var ob = { t: mealT(s), x: ch.length > 1 && o.mx ? o.mx : o.x, k: o.k, p: o.p, slot: s.id };
+  var ob = { t: mealT(s), x: ch.length > 1 && o.mx ? o.mx : o.x, k: o.k, p: o.p, slot: s.id, shop: o.shop };
   return ob;
 }
 /* sous-ensemble de créneaux : tous, sans le smoothie, ou sans smoothie ni collation, selon la cible */
@@ -331,8 +331,93 @@ function figure(d, dx, label, bad) {
   return o;
 }
 function drawEx(e, single) {
-  return '<div class="draw"><svg viewBox="0 0 ' + (single ? 200 : 420) + ' 128" role="img" aria-label="' + esc(e.name) + '">' +
+  return '<div class="draw"><svg class="cast-' + castFor(e.id) + '" viewBox="0 0 ' + (single ? 200 : 420) + ' 128" role="img" aria-label="' + esc(e.name) + '">' +
     figure(e.a, 0, e.la) + (single ? '' : figure(e.b, 220, e.lb, e.bad2)) + '</svg></div>';
+}
+
+/* © KVES · Coach-Mass-KVES */
+/* ====================== illustrations : personnages, démonstrateurs, aliments (20.0) ====================== */
+/* Personnages illustratifs originaux (dessins vectoriels, aucune photo, aucune donnée personnelle).
+   c = couleur du mannequin et du haut, bg = fond de l'avatar, skin = peau, hc = cheveux, hair = coiffure. */
+var CAST = {
+  yassine: { n: 'Yassine', g: 'h', bg: '#2C4FB8', c: '#4F86F7', skin: '#C68A5E', hc: '#2A1A12', hair: 'short', beard: 1 },
+  fatou: { n: 'Fatou', g: 'f', bg: '#B26A0B', c: '#F59E0B', skin: '#7A4A2E', hc: '#1E120C', hair: 'bun' },
+  awa: { n: 'Awa', g: 'f', bg: '#A3306E', c: '#EC4899', skin: '#8A5534', hc: '#24150E', hair: 'curly' },
+  karim: { n: 'Karim', g: 'h', bg: '#7A2E9C', c: '#C062F0', skin: '#D9A273', hc: '#3B2416', hair: 'short', glasses: 1 },
+  salma: { n: 'Salma', g: 'f', bg: '#5A35B5', c: '#8B5CF6', skin: '#E2B48C', hc: '#B79CFF', hair: 'hijab' },
+  ibrahim: { n: 'Ibrahim', g: 'h', bg: '#0B6E78', c: '#14B8C8', skin: '#6B3E26', hc: '#140C08', hair: 'short' },
+  moussa: { n: 'Moussa', g: 'h', bg: '#9E2A2E', c: '#EF4444', skin: '#5C3520', hc: '#120A06', hair: 'short', beard: 1 },
+  nadia: { n: 'Nadia', g: 'f', bg: '#A8452E', c: '#F97316', skin: '#EBC09C', hc: '#4A2A18', hair: 'long' }
+};
+/* partenaire affiché selon l'objectif (et le genre s'il est indiqué) */
+var CAST_OBJ = { masse: ['yassine', 'fatou', 'yassine'], perte: ['karim', 'awa', 'awa'], tonif: ['ibrahim', 'salma', 'salma'], maintien: ['moussa', 'nadia', 'moussa'] };
+function companion() { var o = CAST_OBJ[obj()]; return P.gender === 'h' ? o[0] : P.gender === 'f' ? o[1] : o[2]; }
+/* qui montre quel exercice : fixe, pour retrouver toujours le même visage sur un geste */
+var CAST_EX = { pompes: 'yassine', squats: 'fatou', tirage: 'ibrahim', pike: 'karim', fentes: 'awa', pont: 'salma', mollets: 'nadia', gainage: 'ibrahim' };
+var CAST_ROT = ['salma', 'moussa', 'fatou', 'karim', 'nadia', 'yassine', 'awa', 'ibrahim'];
+function castFor(id) {
+  if (CAST_EX[id]) return CAST_EX[id];
+  var k = Object.keys(FIGS), i = k.indexOf(id);
+  return CAST_ROT[(i < 0 ? 0 : i) % CAST_ROT.length];
+}
+var AVN = 0;
+function avatarSvg(key, cls) {
+  var p = CAST[key] || CAST.yassine, id = 'avc' + (++AVN), s = p.skin, h = p.hc, o;
+  o = '<svg class="av' + (cls ? ' ' + cls : '') + '" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><clipPath id="' + id + '"><circle cx="50" cy="50" r="50"/></clipPath></defs><g clip-path="url(#' + id + ')">';
+  o += '<rect width="100" height="100" fill="' + p.bg + '"/><circle cx="50" cy="50" r="38" fill="#FFFFFF" opacity="0.07"/>';
+  if (p.hair === 'long') o += '<path d="M28 44 C27 24 38 16 50 16 C62 16 73 24 72 44 L74 76 L26 76 Z" fill="' + h + '"/>';
+  if (p.hair === 'curly') o += '<circle cx="50" cy="40" r="26" fill="' + h + '"/>' + [[30, 34], [36, 24], [46, 18], [57, 18], [66, 24], [71, 35], [27, 46], [73, 47]].map(function (c) { return '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="9" fill="' + h + '"/>'; }).join('');
+  if (p.hair === 'hijab') o += '<path d="M18 104 C18 84 26 74 34 70 C26 62 24 52 24 44 C24 27 36 16 50 16 C64 16 76 27 76 44 C76 52 74 62 66 70 C74 74 82 84 82 104 Z" fill="' + h + '"/><path d="M30 70 C40 80 60 80 70 70" fill="none" stroke="#000" stroke-opacity="0.12" stroke-width="3"/>';
+  else o += '<path d="M16 104 C18 82 32 73 50 73 C68 73 82 82 84 104 Z" fill="' + p.c + '"/><path d="M42 73 Q50 80 58 73" fill="none" stroke="#000" stroke-opacity="0.15" stroke-width="2.5"/><rect x="44" y="58" width="12" height="16" rx="5" fill="' + s + '"/>';
+  if (p.hair !== 'hijab') o += '<circle cx="31" cy="47" r="4.5" fill="' + s + '"/><circle cx="69" cy="47" r="4.5" fill="' + s + '"/>';
+  o += '<ellipse cx="50" cy="45" rx="' + (p.hair === 'hijab' ? 16 : 18) + '" ry="' + (p.hair === 'hijab' ? 18 : 20) + '" fill="' + s + '"/>';
+  if (p.hair === 'short' || p.hair === 'long' || p.hair === 'bun') o += '<path d="M31 42 C30 26 39 19 50 19 C61 19 70 26 69 42 C65 33 58 29 50 29 C42 29 35 33 31 42 Z" fill="' + h + '"/>';
+  if (p.hair === 'bun') o += '<circle cx="50" cy="15" r="9" fill="' + h + '"/>';
+  if (p.beard) o += '<path d="M32 46 C33 62 41 67 50 67 C59 67 67 62 68 46 C64 56 58 59 50 59 C42 59 36 56 32 46 Z" fill="' + h + '"/><path d="M43 55 Q50 52 57 55" fill="none" stroke="' + h + '" stroke-width="3" stroke-linecap="round"/>';
+  o += '<circle cx="43" cy="45" r="2.4" fill="#1B1210"/><circle cx="57" cy="45" r="2.4" fill="#1B1210"/>';
+  if (p.glasses) o += '<circle cx="43" cy="45" r="5.5" fill="none" stroke="#1B1210" stroke-width="1.8"/><circle cx="57" cy="45" r="5.5" fill="none" stroke="#1B1210" stroke-width="1.8"/><path d="M48.5 45 H51.5" stroke="#1B1210" stroke-width="1.8"/>';
+  o += '<circle cx="38" cy="52" r="3.2" fill="#FF7A7A" opacity="0.35"/><circle cx="62" cy="52" r="3.2" fill="#FF7A7A" opacity="0.35"/>';
+  if (!p.beard) o += '<path d="M44 53 Q50 58 56 53" fill="none" stroke="#5A2418" stroke-width="2" stroke-linecap="round"/>';
+  return o + '</g></svg>';
+}
+/* pastille d'objectif (flèche haut, bas, étoile, égal), comme dans les présentations KVES */
+var OBJ_ICO = { masse: 'M12 18 V6 M6 11 L12 5 L18 11', perte: 'M12 6 V18 M6 13 L12 19 L18 13', tonif: 'M12 4 L14 10 L20 12 L14 14 L12 20 L10 14 L4 12 L10 10 Z', maintien: 'M6 9 H18 M6 15 H18' };
+function objBadge(o) {
+  return '<span class="objb objb-' + o + '" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="' + OBJ_ICO[o] + '"' + (o === 'tonif' ? ' fill="currentColor"' : ' fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"') + '/></svg></span>';
+}
+function companionHtml() {
+  var k = companion();
+  return '<div class="buddy">' + avatarSvg(k, 'lg') + objBadge(obj()) + '</div>';
+}
+function demoHead(id) {
+  var k = castFor(id);
+  return '<span class="demo">' + avatarSvg(k, 'sm') + '<span class="dn">' + CAST[k].n + '</span></span>';
+}
+/* icônes d'aliments (vectorielles, 24 × 24) */
+var FOOD = {
+  oeufs: '<ellipse cx="12" cy="13" rx="7" ry="8.5" fill="#F7E6C4"/><ellipse cx="10" cy="10" rx="2" ry="3" fill="#FFF" opacity="0.6"/>',
+  pain: '<path d="M3 13 C3 7 8 5 12 5 C16 5 21 7 21 13 L20 19 H4 Z" fill="#D99A4E"/><path d="M8 9 L10 12 M12 8 L14 11 M16 9 L17.5 11.5" stroke="#9C6227" stroke-width="1.6" stroke-linecap="round"/>',
+  lait: '<path d="M7 4 H17 L16 21 H8 Z" fill="#F4F7FA"/><path d="M7.4 9 H16.6" stroke="#6FB4E8" stroke-width="2"/>',
+  cacao: '<path d="M5 8 H16 V17 C16 19 14.5 20 12.5 20 H8.5 C6.5 20 5 19 5 17 Z" fill="#7A4A2E"/><path d="M16 10 C20 10 20 15 16 15" fill="none" stroke="#7A4A2E" stroke-width="2"/><ellipse cx="10.5" cy="8" rx="5.5" ry="1.6" fill="#B07A52"/>',
+  bananes: '<path d="M4 9 C6 17 14 21 20 16 C21 15 20.5 13.5 19 14 C14 16 9 13 6.5 8 C6 6.8 4 7 4 9 Z" fill="#F7D23E"/><path d="M4.5 8 L3.5 6" stroke="#7A5A1A" stroke-width="2" stroke-linecap="round"/>',
+  flocons: '<path d="M3 11 H21 C21 17 17 20 12 20 C7 20 3 17 3 11 Z" fill="#4F86F7"/><ellipse cx="12" cy="11" rx="9" ry="2.6" fill="#E9D3A8"/><circle cx="9" cy="10.5" r="1" fill="#C9A26B"/><circle cx="14" cy="11" r="1" fill="#C9A26B"/>',
+  amlou: '<rect x="6" y="8" width="12" height="13" rx="3" fill="#B5651D"/><rect x="5.5" y="4" width="13" height="4.5" rx="1.5" fill="#3DD68C"/><rect x="8" y="12" width="8" height="5" rx="1" fill="#F4E2C4"/>',
+  miel: '<rect x="6" y="8" width="12" height="13" rx="3" fill="#F2A51A"/><rect x="5.5" y="4" width="13" height="4.5" rx="1.5" fill="#8A5A1A"/><path d="M9 14 L12 12 L15 14 L15 17 L12 19 L9 17 Z" fill="#FFD36B"/>',
+  dattes: '<ellipse cx="9" cy="13" rx="4" ry="6.5" fill="#7B3F1D" transform="rotate(-18 9 13)"/><ellipse cx="15.5" cy="12" rx="4" ry="6.5" fill="#94502A" transform="rotate(14 15.5 12)"/>',
+  fruits: '<circle cx="12" cy="13.5" r="7.5" fill="#FF9F1C"/><path d="M12 6 C13 3.5 16 3 17.5 4 C16 6 14 6.5 12 6 Z" fill="#3DD68C"/><circle cx="9.5" cy="11" r="1.4" fill="#FFF" opacity="0.5"/>',
+  huile: '<path d="M10 3 H14 V7 C17 8.5 17.5 11 17.5 13 V20 H6.5 V13 C6.5 11 7 8.5 10 7 Z" fill="#C8D96F"/><rect x="9.5" y="2" width="5" height="2.5" rx="1" fill="#3B6E2A"/>',
+  yaourts: '<path d="M6 7 H18 L16.5 20 H7.5 Z" fill="#F4F7FA"/><rect x="5" y="5" width="14" height="3" rx="1" fill="#6FB4E8"/><path d="M7 13 H17" stroke="#6FB4E8" stroke-width="1.6"/>',
+  riz: '<path d="M3 12 H21 C21 17.5 17 20 12 20 C7 20 3 17.5 3 12 Z" fill="#14B8C8"/><path d="M5 12 C6 7 18 7 19 12 Z" fill="#FAFAF5"/>',
+  legumes: '<rect x="10.5" y="12" width="3" height="9" rx="1.2" fill="#7FB24A"/><circle cx="8" cy="10" r="4" fill="#3E9B3E"/><circle cx="16" cy="10" r="4" fill="#3E9B3E"/><circle cx="12" cy="7" r="4.5" fill="#4CB04C"/>',
+  poulet: '<path d="M14 4 C19 4 21 9 18.5 12.5 C16.5 15 13 15 11 13.5 L7 17.5 Z" fill="#D98B4A"/><path d="M11 13.5 L6.5 18" stroke="#F4E2C4" stroke-width="2.4" stroke-linecap="round"/><circle cx="5.5" cy="19" r="1.8" fill="#F4E2C4"/><circle cx="4.6" cy="17.6" r="1.5" fill="#F4E2C4"/>',
+  sardines: '<path d="M3 12 C6 7.5 13 7 17 12 C13 17 6 16.5 3 12 Z" fill="#8FB3D9"/><path d="M17 12 L21.5 8.5 V15.5 Z" fill="#6F93BD"/><circle cx="6.5" cy="11.3" r="1" fill="#1B1210"/>',
+  lentilles: '<path d="M3 12 H21 C21 17.5 17 20 12 20 C7 20 3 17.5 3 12 Z" fill="#F59E0B"/><ellipse cx="12" cy="12" rx="9" ry="2.5" fill="#9A4A22"/><circle cx="8" cy="11.5" r="1.1" fill="#C46A3A"/><circle cx="12" cy="12.3" r="1.1" fill="#C46A3A"/><circle cx="15.5" cy="11.5" r="1.1" fill="#C46A3A"/>',
+  pois: '<circle cx="8" cy="10" r="3.6" fill="#E8C98A"/><circle cx="15" cy="9" r="3.6" fill="#DDB874"/><circle cx="11.5" cy="15.5" r="3.6" fill="#E8C98A"/>'
+};
+function foodIco(k) { return FOOD[k] ? '<svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + FOOD[k] + '</svg>' : ''; }
+function foodIcons(shop) {
+  var k = Object.keys(shop || {}).filter(function (x) { return FOOD[x] && x !== 'huile' && x !== 'cacao'; }).slice(0, 4);
+  return k.length ? '<span class="foods" aria-hidden="true">' + k.map(foodIco).join('') + '</span>' : '';
 }
 
 /* © KVES · Coach-Mass-KVES */
@@ -395,7 +480,7 @@ function moveArrow(f) {
 }
 function animSvg(id, mode, period) {
   var f = FIGS[id], P = prepFig(f);
-  var o = '<svg class="anim" viewBox="0 0 200 128" role="img" aria-label="' + esc(f.name || id) + '" data-fig="' + id + '" data-mode="' + mode + '" data-period="' + period + '" data-origin="' + Math.round(performance.now()) + '" data-t="0">';
+  var o = '<svg class="anim cast-' + castFor(id) + '" viewBox="0 0 200 128" role="img" aria-label="' + esc(f.name || id) + '" data-fig="' + id + '" data-mode="' + mode + '" data-period="' + period + '" data-origin="' + Math.round(performance.now()) + '" data-t="0">';
   o += '<line class="ground" x1="6" y1="101" x2="194" y2="101"/>';
   (f.a.props || []).forEach(function (q) { o += '<polyline class="prop" points="' + pts(q) + '"/>'; });
   var tr = trunkIdx(P);
@@ -410,7 +495,7 @@ function animSvg(id, mode, period) {
 /* animation de profil avec muscles qui s'illuminent + mannequin de face à côté */
 function drawBox(id, mode, period) {
   var f = FIGS[id];
-  return '<div class="draw' + (f.mus ? ' dual' : '') + '">' + animSvg(id, mode, period) + (f.mus ? '<div class="mfront">' + mannequinSvg(f.mus, 'face') + '</div>' : '') + '</div>';
+  return '<div class="draw cast-' + castFor(id) + (f.mus ? ' dual' : '') + '">' + animSvg(id, mode, period) + (f.mus ? '<div class="mfront">' + mannequinSvg(f.mus, 'face') + '</div>' : '') + '</div>';
 }
 function animBlock(id) {
   var f = FIGS[id], manual = !!f.timed;
@@ -591,7 +676,7 @@ function viewToday() {
   var go = '';
   if (isTrainDay(new Date().getDay()) && !doneToday()) go = '<button class="btn go" data-act="start">Lancer la séance' + (isLight() ? ' (allégée)' : '') + '</button>';
   else go = '<p class="small">Prochaine séance : ' + nextTrainLabel() + '. Tu peux en lancer une quand même dans l\'onglet Séance.</p>';
-  var h = '<h1 class="sr">Aujourd\'hui</h1>' + heroCard() + chipsRow() + go + '<div class="card coach"><span class="head">Le coach · ' + m[0] + '</span><p class="msg">' + m[1] + '</p></div>';
+  var h = '<h1 class="sr">Aujourd\'hui</h1>' + heroCard() + chipsRow() + go + '<div class="card coach withbuddy">' + companionHtml() + '<div class="cbody"><span class="head">Le coach · ' + m[0] + '</span><p class="msg">' + m[1] + '</p></div></div>';
   h += bkBanner();
   h += deloadCard();
   h += parqCard();
@@ -622,7 +707,9 @@ function riskHtml(e) {
 function exCard(e) {
   var L = lv(e.id), names = levelsFor(e), li = Math.min(L.level, names.length - 1), lock = exLocked(e);
   var tgt = e.timed ? (e.lo + L.off) + '–' + (e.hi + L.off) + ' s' : (e.lo + L.off) + '–' + (e.hi + L.off) + ' reps';
-  var h = '<div class="card' + (lock ? ' locked' : '') + '" data-ex="' + e.id + '"><div class="row"><h3 class="grow">' + esc(names[li]) + '</h3>' + (e.adv ? '<span class="pill">avancé</span>' : '') + '<span class="pill on">' + tgt + '</span></div>' + animBlock(e.id) + '<p class="small">' + esc(e.tip) + '</p>';
+  var cf = exCfg(e);
+  var h = '<div class="card exc' + (lock ? ' locked' : '') + '" data-ex="' + e.id + '"><div class="row">' + demoHead(e.id) + '<h3 class="grow">' + esc(names[li]) + '</h3>' + (e.adv ? '<span class="pill">avancé</span>' : '') + '</div>' + animBlock(e.id) +
+    '<div class="badges"><span class="pill">' + cf.sets + ' séries</span><span class="pill on">' + tgt + '</span><span class="pill"><span>Repos</span> ' + cf.rest + ' s</span></div><p class="small tip">' + esc(e.tip) + '</p>';
   if (e.risk) h += riskHtml(e);
   if (lock) return h + '<p class="small"><b>Réservé aux niveaux avancés.</b> Il se débloque quand tes pompes et tes squats ont bien progressé, ou dans Réglages (Débloquer les exercices avancés).</p>' + '</div>';
   h += '<label class="meal"><input type="checkbox" data-act="extra" data-id="' + e.id + '"' + (selected(e) ? ' checked' : '') + '><span><b>Dans ma séance complète</b><br><span class="small">Décoche pour le retirer (3 exercices minimum). Il reste disponible en « Lancer seul ».</span></span></label>';
@@ -656,7 +743,7 @@ function viewMeals() {
   var l = log(), m = mealsList(), c = l.meals || [];
   var h = '<h1>Repas du jour</h1><p class="small">' + OBJ[obj()] + ' · cible : environ ' + kcalTarget() + ' kcal et ' + protTarget() + ' g de protéines. Coche chaque repas quand tu l\'as fini.</p><div class="card">';
   m.forEach(function (x, i) {
-    h += '<label class="meal"><input type="checkbox" data-act="meal" data-i="' + i + '"' + (c[i] ? ' checked' : '') + '><span><span class="t">' + x.t + '</span><br>' + esc(x.x) + '</span><span class="k">' + mealK(x) + ' kcal<br>' + mealP(x) + ' g</span></label>';
+    h += '<label class="meal"><input type="checkbox" data-act="meal" data-i="' + i + '"' + (c[i] ? ' checked' : '') + '><span><span class="t">' + x.t + '</span>' + foodIcons(x.shop) + '<br>' + esc(x.x) + '</span><span class="k"><b class="kc">' + mealK(x) + '</b> kcal<br>' + mealP(x) + ' g</span></label>';
   });
   if (obj() !== 'masse' || (P.onboarded && Math.abs(mealFactor() - 1) > 0.05)) h += '<p class="small">Portions ajustées à ton objectif (environ ' + Math.round(mealFactor() * 100) + ' % du plan de base) : réduis surtout le riz, le pain, l\'huile et le beurre de cacahuète ou d\'amlou, garde les œufs, le poulet et les légumes. Plancher : ' + kcalFloor() + ' kcal.</p>';
   h += '</div><div class="card"><h2>Variantes</h2><ul class="list"><li><span>Pas de poulet</span><span>4 sardines ou 200 g de lentilles</span></li><li><span>Peu d\'appétit</span><span>Bois le smoothie en plus</span></li><li><span>Budget serré</span><span>Œufs, légumineuses, sardines</span></li></ul></div>';
@@ -2005,7 +2092,7 @@ function shopCard() {
     '<label class="f">Dîner</label>' + shopSeg('shopm5', P.shopM5, [['lentilles', 'Lentilles'], ['pois', 'Pois chiches'], ['mix', 'Alterné']]) + '<div class="shop">';
   L.forEach(function (x) {
     if (done[x[0]]) n++;
-    h += '<label class="meal"><input type="checkbox" data-shop="' + x[0] + '"' + (done[x[0]] ? ' checked' : '') + '><span>' + esc(x[1]) + '</span><span class="k">' + esc(x[2]) + '</span></label>';
+    h += '<label class="meal"><input type="checkbox" data-shop="' + x[0] + '"' + (done[x[0]] ? ' checked' : '') + '>' + foodIco(x[0]) + '<span>' + esc(x[1]) + '</span><span class="k">' + esc(x[2]) + '</span></label>';
   });
   return h + '</div><p class="small">Quantités calculées d\'après tes repas, ton objectif, ton régime et ton budget. Légumes estimés, lentilles et pois chiches comptés secs (60 g secs pour 150 g cuits). Les prix varient : aucun coût n\'est affiché.</p>' +
     '<div class="row"><button class="btn sm grow" data-act="shopcopy">Copier la liste</button><button class="btn alt sm" data-act="shopreset">Tout décocher</button></div></div>';

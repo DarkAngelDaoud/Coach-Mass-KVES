@@ -460,3 +460,43 @@ details.card.man { padding-block: 4px; }
 @keyframes qrpulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
 @keyframes qrbob { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
 @media (prefers-reduced-motion: reduce) { .qrbeam, .qrlogo, .qrcta svg { animation: none; } .qrbeam { display: none; } }
+
+/* 20.0 : illustrations colorées (personnages, mannequin coloré, aliments) */
+.av { display: block; border-radius: 50%; flex: none; }
+.av.sm { width: 34px; height: 34px; }
+.av.lg { width: 64px; height: 64px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 35%, transparent), 0 8px 22px -8px rgba(0,0,0,0.6); }
+.card.coach.withbuddy { flex-direction: row; align-items: center; gap: 14px; }
+.card.coach.withbuddy .cbody { flex: 1; min-width: 0; }
+.buddy { position: relative; flex: none; }
+.objb { position: absolute; right: -6px; top: -6px; width: 24px; height: 24px; border-radius: 8px; display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.35); }
+.objb svg { width: 15px; height: 15px; }
+.objb-masse { background: #4F86F7; } .objb-perte { background: #EC4899; } .objb-tonif { background: #8B5CF6; } .objb-maintien { background: #EF4444; }
+.demo { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; flex: none; }
+.demo .dn { font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); font-weight: 700; }
+.badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin: 8px 0 2px; }
+.badges .pill { border: 1px solid var(--line); padding: 3px 12px; font-weight: 700; color: var(--fg, inherit); }
+.badges .pill.on { border-color: transparent; }
+.tip { text-align: center; }
+.foods { display: inline-flex; gap: 2px; vertical-align: middle; margin-left: 8px; }
+[dir=rtl] .foods { margin-left: 0; margin-right: 8px; }
+.fi { width: 22px; height: 22px; flex: none; }
+label.meal > .fi { width: 24px; height: 24px; margin-top: 2px; }
+.meal .k .kc { color: var(--accent); font-size: 0.95rem; }
+/* mannequin : corps coloré, tête couleur peau, ombre au sol */
+svg[class*="cast-"] .fig { stroke: var(--mc); }
+svg[class*="cast-"] .fig.head { fill: var(--sk); stroke: var(--mc); stroke-width: 2.5; }
+svg[class*="cast-"] .fig.hl { stroke: color-mix(in srgb, var(--mc) 55%, var(--fg)); }
+svg[class*="cast-"] .gh { stroke: var(--mc); opacity: 0.14; }
+svg[class*="cast-"] .gh.gh2 { fill: var(--mc); }
+svg[class*="cast-"] .ground { stroke: color-mix(in srgb, var(--mc) 35%, var(--line)); stroke-width: 3; }
+svg[class*="cast-"] .fig.bad, svg[class*="cast-"] .fig.hl.bad { stroke: var(--bad); }
+svg[class*="cast-"] .fig.head.bad { fill: var(--bad); stroke: var(--bad); }
+.cast-yassine { --mc: #4F86F7; --sk: #C68A5E; }
+.cast-fatou { --mc: #F59E0B; --sk: #7A4A2E; }
+.cast-awa { --mc: #EC4899; --sk: #8A5534; }
+.cast-karim { --mc: #C062F0; --sk: #D9A273; }
+.cast-salma { --mc: #8B5CF6; --sk: #E2B48C; }
+.cast-ibrahim { --mc: #14B8C8; --sk: #6B3E26; }
+.cast-moussa { --mc: #EF4444; --sk: #5C3520; }
+.cast-nadia { --mc: #F97316; --sk: #EBC09C; }
+.draw[class*="cast-"] .mq .mu.on { fill: var(--mc); }

@@ -43,6 +43,14 @@ Un seul objet `D` (profil `D.profile`, `logs` par date, `measures`, `sessions`, 
 ## Séance et animations
 `startSession` ouvre le lecteur de séance (voix, minuteur, métronome, repos). Les exercices (`EX`) et leurs dessins (`FIGS`) sont dans `donnees.js` : deux poses `a`/`b` (polylignes, tête, accessoires, segments `hl` surlignés). `animSvg` interpole les poses ; `mannequinSvg` dessine le mannequin face/dos avec les muscles sollicités (`pulseFront` les fait pulser). Les 11 groupes musculaires sont dans `MUSCLE_NAMES`.
 
+## Illustrations (20.0)
+Section « illustrations » de `app.source.js`, tout en SVG généré, sans image externe (CSP inchangée) :
+- `CAST` : 8 personnages illustratifs originaux (couleur du mannequin `c`, fond `bg`, peau, coiffure). `avatarSvg(clé, 'sm'|'lg')` dessine l'avatar rond.
+- `companion()` : partenaire affiché dans la carte du coach (Aujourd'hui), d'après `CAST_OBJ` (objectif × genre), avec la pastille d'objectif `objBadge` (↑ masse, ↓ perte, ✦ tonification, = maintien).
+- `castFor(id)` : personnage qui montre un exercice (`CAST_EX`, sinon rotation `CAST_ROT`). La classe `cast-<clé>` posée sur le dessin fixe les couleurs CSS `--mc` (corps) et `--sk` (tête) du mannequin et des muscles.
+- `FOOD`, `foodIco(k)`, `foodIcons(shop)` : icônes d'aliments 24 × 24 indexées sur les clés de courses (`SHOPN`) ; les repas transmettent leur `shop` via `slotMeal`.
+Les noms des personnages ne se traduisent pas ; les autres textes ajoutés réutilisent des traductions existantes (« Repos », « {1} séries »).
+
 ## Textes et langues
 La phrase française est la clé. `langues.js` associe chaque phrase à sa traduction (blocs `X`, motifs `PT` avec `{1}`, `{2}`). `trText` traduit à la volée les nœuds de texte du DOM. Ajouter un texte = l'écrire en français dans le code puis ajouter ses 3 traductions ; les tests signalent les oublis.
 
