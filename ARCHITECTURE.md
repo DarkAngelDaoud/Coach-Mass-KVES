@@ -48,7 +48,7 @@ Section « illustrations » de `app.source.js`, tout en SVG généré, sans imag
 - `CAST` : 8 personnages illustratifs originaux (couleur du mannequin `c`, fond `bg`, peau, coiffure). `avatarSvg(clé, 'sm'|'lg')` dessine l'avatar rond.
 - `companion()` : partenaire affiché dans la carte du coach (Aujourd'hui), d'après `CAST_OBJ` (objectif × genre), avec la pastille d'objectif `objBadge` (↑ masse, ↓ perte, ✦ tonification, = maintien).
 - `castFor(id)` : personnage qui montre un exercice (`CAST_EX`, sinon rotation `CAST_ROT`). La classe `cast-<clé>` posée sur le dessin fixe les couleurs CSS `--mc` (corps) et `--sk` (tête) du mannequin et des muscles.
-- `FOOD`, `foodIco(k)`, `foodIcons(shop)` : icônes d'aliments 24 × 24 indexées sur les clés de courses (`SHOPN`) ; les repas transmettent leur `shop` via `slotMeal`.
+- `FOOD`, `foodIco(k)`, `foodIcons(shop)` : émojis d'aliments (rendus par la police d'émojis du téléphone, comme dans les vidéos KVES) indexés sur les clés de courses (`SHOPN`) ; les repas transmettent leur `shop` via `slotMeal`.
 Les noms des personnages ne se traduisent pas ; les autres textes ajoutés réutilisent des traductions existantes (« Repos », « {1} séries »).
 
 ## Textes et langues

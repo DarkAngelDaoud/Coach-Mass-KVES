@@ -8,7 +8,7 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '20.0';
+var VERSION = '20.1';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
 var NOTES = ['Fin de séance : médaille animée avec confettis et pastille « Nouveau record ! » ; dessins dans les écrans vides (historique, courbes).'];
 var CD = window.CM_DATA;
@@ -393,28 +393,10 @@ function demoHead(id) {
   var k = castFor(id);
   return '<span class="demo">' + avatarSvg(k, 'sm') + '<span class="dn">' + CAST[k].n + '</span></span>';
 }
-/* icônes d'aliments (vectorielles, 24 × 24) */
-var FOOD = {
-  oeufs: '<ellipse cx="12" cy="13" rx="7" ry="8.5" fill="#F7E6C4"/><ellipse cx="10" cy="10" rx="2" ry="3" fill="#FFF" opacity="0.6"/>',
-  pain: '<path d="M3 13 C3 7 8 5 12 5 C16 5 21 7 21 13 L20 19 H4 Z" fill="#D99A4E"/><path d="M8 9 L10 12 M12 8 L14 11 M16 9 L17.5 11.5" stroke="#9C6227" stroke-width="1.6" stroke-linecap="round"/>',
-  lait: '<path d="M7 4 H17 L16 21 H8 Z" fill="#F4F7FA"/><path d="M7.4 9 H16.6" stroke="#6FB4E8" stroke-width="2"/>',
-  cacao: '<path d="M5 8 H16 V17 C16 19 14.5 20 12.5 20 H8.5 C6.5 20 5 19 5 17 Z" fill="#7A4A2E"/><path d="M16 10 C20 10 20 15 16 15" fill="none" stroke="#7A4A2E" stroke-width="2"/><ellipse cx="10.5" cy="8" rx="5.5" ry="1.6" fill="#B07A52"/>',
-  bananes: '<path d="M4 9 C6 17 14 21 20 16 C21 15 20.5 13.5 19 14 C14 16 9 13 6.5 8 C6 6.8 4 7 4 9 Z" fill="#F7D23E"/><path d="M4.5 8 L3.5 6" stroke="#7A5A1A" stroke-width="2" stroke-linecap="round"/>',
-  flocons: '<path d="M3 11 H21 C21 17 17 20 12 20 C7 20 3 17 3 11 Z" fill="#4F86F7"/><ellipse cx="12" cy="11" rx="9" ry="2.6" fill="#E9D3A8"/><circle cx="9" cy="10.5" r="1" fill="#C9A26B"/><circle cx="14" cy="11" r="1" fill="#C9A26B"/>',
-  amlou: '<rect x="6" y="8" width="12" height="13" rx="3" fill="#B5651D"/><rect x="5.5" y="4" width="13" height="4.5" rx="1.5" fill="#3DD68C"/><rect x="8" y="12" width="8" height="5" rx="1" fill="#F4E2C4"/>',
-  miel: '<rect x="6" y="8" width="12" height="13" rx="3" fill="#F2A51A"/><rect x="5.5" y="4" width="13" height="4.5" rx="1.5" fill="#8A5A1A"/><path d="M9 14 L12 12 L15 14 L15 17 L12 19 L9 17 Z" fill="#FFD36B"/>',
-  dattes: '<ellipse cx="9" cy="13" rx="4" ry="6.5" fill="#7B3F1D" transform="rotate(-18 9 13)"/><ellipse cx="15.5" cy="12" rx="4" ry="6.5" fill="#94502A" transform="rotate(14 15.5 12)"/>',
-  fruits: '<circle cx="12" cy="13.5" r="7.5" fill="#FF9F1C"/><path d="M12 6 C13 3.5 16 3 17.5 4 C16 6 14 6.5 12 6 Z" fill="#3DD68C"/><circle cx="9.5" cy="11" r="1.4" fill="#FFF" opacity="0.5"/>',
-  huile: '<path d="M10 3 H14 V7 C17 8.5 17.5 11 17.5 13 V20 H6.5 V13 C6.5 11 7 8.5 10 7 Z" fill="#C8D96F"/><rect x="9.5" y="2" width="5" height="2.5" rx="1" fill="#3B6E2A"/>',
-  yaourts: '<path d="M6 7 H18 L16.5 20 H7.5 Z" fill="#F4F7FA"/><rect x="5" y="5" width="14" height="3" rx="1" fill="#6FB4E8"/><path d="M7 13 H17" stroke="#6FB4E8" stroke-width="1.6"/>',
-  riz: '<path d="M3 12 H21 C21 17.5 17 20 12 20 C7 20 3 17.5 3 12 Z" fill="#14B8C8"/><path d="M5 12 C6 7 18 7 19 12 Z" fill="#FAFAF5"/>',
-  legumes: '<rect x="10.5" y="12" width="3" height="9" rx="1.2" fill="#7FB24A"/><circle cx="8" cy="10" r="4" fill="#3E9B3E"/><circle cx="16" cy="10" r="4" fill="#3E9B3E"/><circle cx="12" cy="7" r="4.5" fill="#4CB04C"/>',
-  poulet: '<path d="M14 4 C19 4 21 9 18.5 12.5 C16.5 15 13 15 11 13.5 L7 17.5 Z" fill="#D98B4A"/><path d="M11 13.5 L6.5 18" stroke="#F4E2C4" stroke-width="2.4" stroke-linecap="round"/><circle cx="5.5" cy="19" r="1.8" fill="#F4E2C4"/><circle cx="4.6" cy="17.6" r="1.5" fill="#F4E2C4"/>',
-  sardines: '<path d="M3 12 C6 7.5 13 7 17 12 C13 17 6 16.5 3 12 Z" fill="#8FB3D9"/><path d="M17 12 L21.5 8.5 V15.5 Z" fill="#6F93BD"/><circle cx="6.5" cy="11.3" r="1" fill="#1B1210"/>',
-  lentilles: '<path d="M3 12 H21 C21 17.5 17 20 12 20 C7 20 3 17.5 3 12 Z" fill="#F59E0B"/><ellipse cx="12" cy="12" rx="9" ry="2.5" fill="#9A4A22"/><circle cx="8" cy="11.5" r="1.1" fill="#C46A3A"/><circle cx="12" cy="12.3" r="1.1" fill="#C46A3A"/><circle cx="15.5" cy="11.5" r="1.1" fill="#C46A3A"/>',
-  pois: '<circle cx="8" cy="10" r="3.6" fill="#E8C98A"/><circle cx="15" cy="9" r="3.6" fill="#DDB874"/><circle cx="11.5" cy="15.5" r="3.6" fill="#E8C98A"/>'
-};
-function foodIco(k) { return FOOD[k] ? '<svg class="fi" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' + FOOD[k] + '</svg>' : ''; }
+/* icônes d'aliments : émojis, comme dans les présentations KVES (rendu par la police d'émojis du téléphone) */
+var FOOD = { oeufs: '🥚', pain: '🫓', lait: '🥛', cacao: '🍫', bananes: '🍌', flocons: '🥣', amlou: '🥜', miel: '🍯', dattes: '🌰', fruits: '🍊',
+  huile: '🫒', yaourts: '🥛', riz: '🍚', legumes: '🥦', poulet: '🍗', sardines: '🐟', lentilles: '🫘', pois: '🧆' };
+function foodIco(k) { return FOOD[k] ? '<span class="fi" aria-hidden="true">' + FOOD[k] + '</span>' : ''; }
 function foodIcons(shop) {
   var k = Object.keys(shop || {}).filter(function (x) { return FOOD[x] && x !== 'huile' && x !== 'cacao'; }).slice(0, 4);
   return k.length ? '<span class="foods" aria-hidden="true">' + k.map(foodIco).join('') + '</span>' : '';

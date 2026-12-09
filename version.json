@@ -1,8 +1,6 @@
 {
- "version": "20.0",
+ "version": "20.1",
  "notes": [
-  "Plus de couleurs : un partenaire illustré t'accompagne sur l'écran Aujourd'hui, selon ton objectif.",
-  "Chaque exercice est montré par un personnage, avec un mannequin coloré et des pastilles séries, répétitions et repos.",
-  "Les repas et la liste de courses ont maintenant des icônes d'aliments."
+  "Les aliments des repas et de la liste de courses s'affichent maintenant en émojis (œufs, pain, poulet, légumes…), comme dans les vidéos KVES."
  ]
 }
