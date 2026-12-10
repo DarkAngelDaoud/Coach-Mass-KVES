@@ -8,7 +8,7 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '20.1';
+var VERSION = '20.2';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
 var NOTES = ['Fin de séance : médaille animée avec confettis et pastille « Nouveau record ! » ; dessins dans les écrans vides (historique, courbes).'];
 var CD = window.CM_DATA;
@@ -1846,7 +1846,7 @@ function viewMore() {
     '<div class="card"><h2>Comment le programme s\'adapte</h2><p class="small">Ce qui change selon ton objectif, et ce qui reste fixe.</p><button class="btn alt" data-act="tab" data-v="adapt">Lire</button></div>' +
     '<div class="card"><h2>Boîte à avis</h2><p class="small">Une idée, un problème, un merci ? Ton avis est chiffré sur ton téléphone avant l\'envoi : seul le propriétaire de l\'application peut le lire.</p><button class="btn" data-act="tab" data-v="avis">Donner mon avis</button></div>' +
     shareCard() +
-    '<div class="card"><h2>À propos</h2><img class="banner" src="banner.jpg" alt="' + NOM + '" width="1200" height="593"><img class="klogo" src="logo-kves.svg" alt="KVES Services &amp; Tech" width="4800" height="1688"><p class="small">Une application de KVES Services &amp; Tech.</p><p class="small" id="sigstat" role="status">' + SIG_MSG[SIG.s] + '</p><p class="small" id="sigfp" hidden><span>Empreinte de la clé KVES :</span> <code id="sigfpv"></code></p><p class="small">' + NOM + ' · version ' + VERSION + ' · © ' + AUTEUR + '. Tes données restent sur ton téléphone.</p><p class="small" id="copyr">© 2026 Ernest Stéphane VONDO (KVES Services &amp; Tech). Tous droits réservés.</p><button class="btn alt sm back" data-act="tab" data-v="owner">Espace propriétaire</button></div>' +
+    '<div class="card"><h2>À propos</h2><img class="banner" src="banner.jpg" alt="' + NOM + '" width="1200" height="593"><img class="klogo" src="logo-kves.svg" alt="KVES Services &amp; Tech" width="4800" height="1688"><p class="small">Une application de KVES Services &amp; Tech.</p><p class="small" id="sigstat" role="status">' + SIG_MSG[SIG.s] + '</p><p class="small" id="sigfp" hidden><span>Empreinte de la clé KVES :</span> <code id="sigfpv"></code></p><p class="small">' + NOM + ' · version ' + VERSION + ' · © ' + AUTEUR + '. Tes données restent sur ton téléphone.</p><p class="small" id="copyr">© 2026 Ernest Stéphane VONDO (KVES Services &amp; Tech). Tous droits réservés.</p><button class="btn alt sm" data-act="vitrine">Découvrir KVES (site de présentation)</button><button class="btn alt sm back" data-act="tab" data-v="owner">Espace propriétaire</button></div>' +
     '<div class="card"><h2>Légal</h2><div class="links"><button class="linkrow" data-act="tab" data-v="sante">Avertissement santé</button><button class="linkrow" data-act="tab" data-v="confid">Politique de confidentialité</button><button class="linkrow" data-act="tab" data-v="cond">Conditions d\'utilisation</button></div></div>';
 }
 function avItem(it, i) {
@@ -3249,6 +3249,7 @@ document.addEventListener('click', function (ev) {
 /* © KVES · Coach-Mass-KVES */
 /* ====================== partager l'application : message, lien, QR code ====================== */
 var APP_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/';
+var VITRINE_URL = 'https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/?ref=app';   /* 20.2 : lien vers le site de présentation, ?ref=app compté par le tableau de bord */
 var SHARE_TEXT = NOM + ' : ton coach de musculation à la maison. Séances guidées à la voix, repas adaptés à ton objectif, suivi du poids et des mensurations. Sans matériel, hors ligne, 100 % privé.';
 /* plein écran « Montrer à un ami » : QR agrandi sur fond marine, écran maintenu allumé, touche pour fermer */
 function qrFull() {
@@ -3273,6 +3274,7 @@ document.addEventListener('click', function (ev) {
   if (!t) return;
   var a = t.getAttribute('data-act');
   if (a === 'qrshow') qrFull();
+  else if (a === 'vitrine') window.open(VITRINE_URL, '_blank', 'noopener');
   else if (a === 'appcopy') copyText(trText(SHARE_TEXT) + ' ' + APP_URL);
   else if (a === 'appshare') {
     if (navigator.share) navigator.share({ title: NOM, text: trText(SHARE_TEXT), url: APP_URL }).catch(function () {});

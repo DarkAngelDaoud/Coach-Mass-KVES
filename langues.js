@@ -1297,4 +1297,9 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
   if (X.ma) { X.ma["Scanne-moi"] = "Scanni"; X.ma["Montrer à un ami"] = "Werri l sahbek"; X.ma["Touche pour fermer"] = "Dreb bach tsedd"; }
   Object.keys(X).forEach(function (l) { if (LANG_DATA[l]) Object.keys(X[l]).forEach(function (k) { if (!(k in LANG_DATA[l].w)) LANG_DATA[l].w[k] = X[l][k]; }); });
 })();
+/* 20.2 : lien vers la vitrine */
+(function(){
+  var X = {"en": {"Découvrir KVES (site de présentation)": "Discover KVES (showcase site)"}, "ar": {"Découvrir KVES (site de présentation)": "اكتشف KVES (موقع العرض)"}, "ma": {"Découvrir KVES (site de présentation)": "Kchef KVES (site dyal t-ta3rif)"}};
+  Object.keys(X).forEach(function (l) { if (LANG_DATA[l]) Object.keys(X[l]).forEach(function (k) { if (!(k in LANG_DATA[l].w)) LANG_DATA[l].w[k] = X[l][k]; }); });
+})();
 };

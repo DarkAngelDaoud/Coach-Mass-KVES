@@ -390,6 +390,10 @@ function snaps(pg) {
   await pg.click('[data-act=appshare]');
   var sh = await pg.evaluate(function () { return window.__shared; });
   t('partage : lien court et message en français', sh && sh.url === 'https://darkangeldaoud.github.io/Coach-Mass-KVES/' && /séances guidées/i.test(sh.text) && /hors ligne/.test(sh.text), sh);
+  await pg.evaluate(function () { window.__opened = null; window.__open0 = window.open; window.open = function (u, n, f) { window.__opened = [u, n, f]; return null; }; });
+  await pg.click('[data-act=vitrine]');
+  var vo = await pg.evaluate(function () { var o = window.__opened; window.open = window.__open0; return o; });
+  t('à propos : « Découvrir KVES » ouvre la vitrine dans un nouvel onglet', vo && vo[0] === 'https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/?ref=app' && vo[1] === '_blank' && /noopener/.test(vo[2]), vo);
   var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   t('aperçu du lien : balises Open Graph', /og:title/.test(html) && /og:description/.test(html) && /og:image" content="https:\/\/darkangeldaoud\.github\.io\/Coach-Mass-KVES\/share\.jpg/.test(html) && /twitter:card/.test(html));
   var jpg = fs.readFileSync(path.join(root, 'share.jpg'));
