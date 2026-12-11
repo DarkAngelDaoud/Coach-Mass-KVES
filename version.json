@@ -1,6 +1,8 @@
 {
- "version": "20.2",
+ "version": "20.3",
  "notes": [
-  "Nouveau dans Plus > À propos : le bouton « Découvrir KVES » ouvre le site de présentation de l'application."
+  "Tes données sont mieux protégées : copie automatique avant chaque mise à jour, et bouton « Forcer la mise à jour » dans À propos (plus besoin de désinstaller).",
+  "Nouveau dans Réglages : « Synchroniser mes appareils » fusionne tes séances du téléphone et de l'ordinateur sans rien perdre.",
+  "Sur ordinateur : copie automatique de tes données dans un fichier de ton choix (Drive, OneDrive…)."
  ]
 }

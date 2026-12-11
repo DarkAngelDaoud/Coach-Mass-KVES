@@ -216,6 +216,9 @@ function snaps(pg) {
   await pg.evaluate(function () { var D = window.__coach.D(); D.sessions = []; localStorage.setItem('coach-masse-v1', JSON.stringify(D)); });
   await pg.reload();
   await pg.setInputFiles('#importFile', fpath); await pg.waitForTimeout(600);
+  /* 20.3 : avec des données déjà présentes, l'import propose de fusionner ou de remplacer */
+  if (await pg.$('[data-act=impmerge]')) await pg.click('[data-act=impmerge]');
+  await pg.waitForTimeout(400);
   t('import d\'un export : séance retrouvée', (await dataOf(pg)).sessions.length === 1);
   t('aucune erreur (sauvegarde)', pg.errs.length === 0, pg.errs);
   await pg.context().close();
@@ -769,11 +772,11 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   /* 17.5 : numéro de format des données */
   pg = await newPage(br); await pg.goto(url); await pg.waitForSelector('#nav');
   var d75 = await pg.evaluate(function () { return window.__coach.D(); });
-  t('format : les données portent le numéro 1', d75.schema === 1, d75.schema);
+  t('format : les données portent le numéro 2', d75.schema === 2, d75.schema);
   await pg.evaluate(function () { localStorage.setItem('coach-masse-v1', JSON.stringify({ profile: { w0: 77 }, logs: {}, sessions: [], measures: [] })); });
   await pg.reload(); await pg.waitForSelector('#nav');
   var d76 = await dataOf(pg);
-  t('format : anciennes données sans numéro migrées sans perte', d76.schema === 1 && d76.profile.w0 === 77, [d76.schema, d76.profile.w0]);
+  t('format : anciennes données sans numéro migrées sans perte', d76.schema === 2 && d76.profile.w0 === 77, [d76.schema, d76.profile.w0]);
   await pg.evaluate(function () { localStorage.setItem('coach-masse-v1', JSON.stringify({ schema: 99, profile: { w0: 66, futur: 'x' }, logs: {}, sessions: [], measures: [] })); });
   await pg.reload(); await pg.waitForSelector('#nav'); await pg.waitForTimeout(1300);
   var kept = await pg.evaluate(function () { return localStorage.getItem('coach-masse-v1-newer'); });

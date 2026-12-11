@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '20.2';
+var VERSION = '20.3';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Fin de séance : médaille animée avec confettis et pastille « Nouveau record ! » ; dessins dans les écrans vides (historique, courbes).'];
+var NOTES = ['Tes données sont mieux protégées : copie automatique avant chaque mise à jour, et bouton « Forcer la mise à jour » dans À propos (plus besoin de désinstaller).', 'Nouveau dans Réglages : « Synchroniser mes appareils » fusionne tes séances du téléphone et de l\'ordinateur sans rien perdre, et « Importer » propose de fusionner.', 'Sur ordinateur : copie automatique de tes données dans un fichier de ton choix (Drive, OneDrive…).'];
 var CD = window.CM_DATA;
 if (!CD) { document.body.textContent = 'Fichier donnees.js introuvable : recharge la page ou réinstalle l\'application.'; return; }
 var STRETCH = CD.STRETCH, WARM = CD.WARM, EX = CD.EX, LEGS = CD.LEGS, FIG = CD.FIG, FIGS = CD.FIGS, MEALS = CD.MEALS, EXTRA = CD.EXTRA, BASE_KCAL = CD.BASE_KCAL, SHOPN = CD.SHOPN, SHOP_ORDER = CD.SHOP_ORDER, SLOTS = CD.SLOTS, EXTRA_OPTS = CD.EXTRA_OPTS, ZONES = CD.ZONES, MUSCLE_NAMES = CD.MUSCLE_NAMES, META = CD.META, HL = CD.HL, RISK = CD.RISK;
@@ -27,8 +27,10 @@ function today() { return dstr(new Date()); }
 function dnum(s) { return Math.round(new Date(s + 'T00:00:00').getTime() / 864e5); }
 
 /* version du format des données : à augmenter quand la forme de D change, avec une étape dans MIGR */
-var SCHEMA = 1;
-var MIGR = { 0: function (o) { return o; } }; /* 0 -> 1 : anciennes données sans numéro, rien à convertir */
+var SCHEMA = 2;
+/* 0 -> 1 : anciennes données sans numéro, rien à convertir. 1 -> 2 (20.3) : identifiants de séance et dates de modification (meta),
+   ajoutés par normalize sans rien retirer : la fusion entre appareils s'en sert. */
+var MIGR = { 0: function (o) { return o; }, 1: function (o) { return o; } };
 function schemaOf(o) { return o && typeof o === 'object' && typeof o.schema === 'number' && isFinite(o.schema) ? Math.floor(o.schema) : 0; }
 function migrate(o) {
   var v = schemaOf(o);
@@ -39,10 +41,27 @@ function defaults() {
   return {
     schema: SCHEMA,
     profile: { start: today(), w0: 75, goal: 80, height: 179, age: 41, days: [1, 3, 5], tempo: 3, voice: true, voiceFr: false, tabac: false, absSkip: '', ignUpd: '', lvlDone: '', tabacFrom: '', phExp: '', deloadUntil: '', vib: true,
-      count: true, auto: true, restBonus: 15, sound: true, rotate: false, metro: true, warn10: true, vol: 7, hasBar: false, cigs: false, kcalAdj: 0, lastAdj: '', bkLast: '', bkEvery: 7, vibLevel: 2, exCfg: {}, seenVersion: '', gender: 'n', obj: 'masse', onboarded: false, healthOk: false, early: false, rmWater: false, rmLe: '', mt1: '', mt2: '', mt3: '', mt4: '', mt5: '', deloadOn: '', deloadLast: 0, deloadSkip: 0, parq: '', parqDate: '', extras: [], sessOff: [], advOn: false, avisName: '', avisEmail: '', theme: 'auto', rmOn: false, rmW: '07:30', rmM: '22:00', rmLw: '', rmLm: '', lang: 'fr', noEgg: false, noMilk: false, noNuts: false, noGluten: false, veg: false, budget: 'normal', shopDays: 7, shopM3: 'mix', shopM5: 'mix', shopDone: {} },
-    logs: {}, measures: [], sessions: [], levels: {}, avis: { sent: [], inbox: [] }
+      count: true, auto: true, restBonus: 15, sound: true, rotate: false, metro: true, warn10: true, vol: 7, hasBar: false, cigs: false, kcalAdj: 0, lastAdj: '', bkLast: '', syncLast: '', bkEvery: 7, vibLevel: 2, exCfg: {}, seenVersion: '', gender: 'n', obj: 'masse', onboarded: false, healthOk: false, early: false, rmWater: false, rmLe: '', mt1: '', mt2: '', mt3: '', mt4: '', mt5: '', deloadOn: '', deloadLast: 0, deloadSkip: 0, parq: '', parqDate: '', extras: [], sessOff: [], advOn: false, avisName: '', avisEmail: '', theme: 'auto', rmOn: false, rmW: '07:30', rmM: '22:00', rmLw: '', rmLm: '', lang: 'fr', noEgg: false, noMilk: false, noNuts: false, noGluten: false, veg: false, budget: 'normal', shopDays: 7, shopM3: 'mix', shopM5: 'mix', shopDone: {} },
+    logs: {}, measures: [], sessions: [], levels: {}, avis: { sent: [], inbox: [] }, meta: cleanMeta(null)
   };
 }
+/* 20.3 : dates de modification (ms) par élément, pour fusionner deux appareils sans perte.
+   s : séances (par identifiant), del : séances supprimées, l : champs du suivi par jour, p : profil, lv : niveaux. 0 = date inconnue (données d'avant 20.3). */
+function cleanTimes(o, cap) {
+  var r = {};
+  if (o && typeof o === 'object' && !Array.isArray(o)) Object.keys(o).slice(0, cap).forEach(function (k) { var v = numOr(o[k], null); if (v !== null && v >= 0 && KEY_RE.test(k) && k !== '__proto__') r[k] = v; });
+  return r;
+}
+function cleanMeta(m) {
+  m = m && typeof m === 'object' && !Array.isArray(m) ? m : {};
+  var l = {}, ml = m.l && typeof m.l === 'object' && !Array.isArray(m.l) ? m.l : {};
+  Object.keys(ml).slice(0, 5000).forEach(function (d) { if (DATE_RE.test(d)) l[d] = cleanTimes(ml[d], 60); });
+  return { s: cleanTimes(m.s, 6000), del: cleanTimes(m.del, 6000), l: l, p: cleanTimes(m.p, 200), lv: cleanTimes(m.lv, 300) };
+}
+/* identifiant stable d'une séance d'avant 20.3 : calculé sur son contenu, donc le même sur deux appareils qui ont la même séance */
+function h32(s, h) { for (var i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); }
+function sessHash(s) { var j = JSON.stringify([s.date, s.min, s.sets, s.logs || [], !!s.free, !!s.quick, !!s.partial]); return 'h' + h32(j, 2166136261) + h32(j, 5381); }
+var UID_RE = /^[A-Za-z0-9_-]{4,40}$/;
 /* nettoyage strict des données lues (stockage local, sauvegarde importée) : types forcés, clés sûres, tailles limitées */
 var DATE_RE = /^\d{4}-\d{2}-\d{2}$/, KEY_RE = /^[A-Za-z0-9_.:-]{1,60}$/;
 function numOr(v, dflt) { if (typeof v === 'string' && v.trim() !== '') v = Number(v); return typeof v === 'number' && isFinite(v) ? v : dflt; }
@@ -95,24 +114,30 @@ function normalize(o) {
   var sessions = [];
   (Array.isArray(o.sessions) ? o.sessions : []).slice(0, 5000).forEach(function (s) {
     if (!s || typeof s !== 'object' || !DATE_RE.test(s.date)) return;
-    r = cleanV(s, 1); r.date = s.date; r.min = numOr(s.min, 0); r.sets = numOr(s.sets, 0); r.rpe = Math.max(0, Math.min(5, Math.round(numOr(s.rpe, 0)))); sessions.push(r);
+    r = cleanV(s, 1); r.date = s.date; r.min = numOr(s.min, 0); r.sets = numOr(s.sets, 0); r.rpe = Math.max(0, Math.min(5, Math.round(numOr(s.rpe, 0))));
+    if (typeof r.uid !== 'string' || !UID_RE.test(r.uid)) r.uid = sessHash(r);
+    sessions.push(r);
   });
+  var seenU = {};
+  sessions.forEach(function (x) { var u = x.uid, n = 2; while (seenU[x.uid]) x.uid = u.slice(0, 36) + '-' + n++; seenU[x.uid] = 1; });
   var levels = {}, lv0 = o.levels && typeof o.levels === 'object' && !Array.isArray(o.levels) ? o.levels : {};
   Object.keys(lv0).slice(0, 200).forEach(function (id) { if (KEY_RE.test(id) && id !== '__proto__' && lv0[id] && typeof lv0[id] === 'object') levels[id] = { level: numOr(lv0[id].level, 0), off: numOr(lv0[id].off, 0) }; });
   var av = o.avis && typeof o.avis === 'object' ? o.avis : {};
   return { schema: SCHEMA, profile: cleanProfile(o.profile, d.profile), logs: logs, measures: measures, sessions: sessions, levels: levels,
-    avis: { sent: Array.isArray(av.sent) ? cleanV(av.sent, 2, 20000) : [], inbox: Array.isArray(av.inbox) ? cleanV(av.inbox, 2, 20000) : [] } };
+    avis: { sent: Array.isArray(av.sent) ? cleanV(av.sent, 2, 20000) : [], inbox: Array.isArray(av.inbox) ? cleanV(av.inbox, 2, 20000) : [] }, meta: cleanMeta(o.meta) };
 }
 var D;
-var NEWER = false, STORE_EMPTY = false;
+var NEWER = false, STORE_EMPTY = false, RAW_MIG = null, WTOK = null, SNAP = null;
 try {
+  WTOK = localStorage.getItem(KEY + '-w');
   var rawD = JSON.parse(localStorage.getItem(KEY) || 'null');
   STORE_EMPTY = rawD === null;
   if (schemaOf(rawD) > SCHEMA) { NEWER = true; if (!localStorage.getItem(KEY + '-newer')) localStorage.setItem(KEY + '-newer', localStorage.getItem(KEY)); }
   D = normalize(rawD);
-  if (rawD && !NEWER && schemaOf(rawD) < SCHEMA) localStorage.setItem(KEY, JSON.stringify(D));
+  if (rawD && !NEWER && schemaOf(rawD) < SCHEMA) { RAW_MIG = localStorage.getItem(KEY); localStorage.setItem(KEY, JSON.stringify(D)); }
 } catch (e) { D = defaults(); try { window.__cmCorrupt = localStorage.getItem(KEY); } catch (e2) {} }
 var P = D.profile;
+SNAP = snapOf(D);
 function applyRotate() {
   try {
     var so = window.screen && window.screen.orientation;
@@ -130,7 +155,87 @@ function saveFlag(ok) {
   var k = document.createElement('button'); k.className = 'btn sm'; k.setAttribute('data-act', 'bkexport'); k.textContent = trText('Sauvegarder maintenant');
   b.appendChild(t); b.appendChild(k); document.body.appendChild(b);
 }
-function save() { safeSoon(); var ok = true; try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { ok = false; } try { saveFlag(ok); } catch (e) {} try { syncRemind(); } catch (e) {} }
+/* 20.3 : avant d'écrire, on note ce qui a changé (stamp) ; si une autre fenêtre a écrit entre-temps (jeton KEY-w différent),
+   on fusionne ses données au lieu de les écraser. */
+function save() {
+  safeSoon(); var ok = true;
+  try { stamp(); } catch (e) {}
+  try {
+    var tk = localStorage.getItem(KEY + '-w');
+    if (tk !== null && tk !== WTOK) { var o = JSON.parse(localStorage.getItem(KEY) || 'null'); if (o && schemaOf(o) <= SCHEMA) mergeInto(D, o); }
+  } catch (e) {}
+  try { localStorage.setItem(KEY, JSON.stringify(D)); WTOK = b64u(rnd(9)); localStorage.setItem(KEY + '-w', WTOK); } catch (e) { ok = false; }
+  try { saveFlag(ok); } catch (e) {} try { syncRemind(); } catch (e) {} try { fsSoon(); } catch (e) {}
+}
+/* empreinte de chaque élément au dernier enregistrement, pour repérer ce qui change */
+function snapOf(d) {
+  var s = { d: d, p: {}, l: {}, s: {}, lv: {} };
+  Object.keys(d.profile).forEach(function (k) { s.p[k] = JSON.stringify(d.profile[k]); });
+  Object.keys(d.logs).forEach(function (dk) { var o = {}, g = d.logs[dk]; Object.keys(g).forEach(function (f) { o[f] = JSON.stringify(g[f]); }); s.l[dk] = o; });
+  d.sessions.forEach(function (x) { if (x.uid) s.s[x.uid] = JSON.stringify(x); });
+  Object.keys(d.levels).forEach(function (k) { s.lv[k] = JSON.stringify(d.levels[k]); });
+  return s;
+}
+function stamp() {
+  if (!D.meta) D.meta = cleanMeta(null);
+  var m = D.meta, now = Date.now(), seen = {}, k;
+  D.sessions.forEach(function (x) { if (!x.uid || seen[x.uid]) x.uid = 'u' + b64u(rnd(9)); seen[x.uid] = 1; });
+  /* données entièrement remplacées (import, restauration, effacement) : nouveau point de départ, sans marquer de suppressions */
+  if (!SNAP || SNAP.d !== D) { SNAP = snapOf(D); return; }
+  var old = SNAP, cur = snapOf(D);
+  for (k in cur.p) if (old.p[k] !== cur.p[k]) m.p[k] = now;
+  Object.keys(cur.l).forEach(function (dk) { var o = old.l[dk] || {}; for (var f in cur.l[dk]) if (o[f] !== cur.l[dk][f]) (m.l[dk] = m.l[dk] || {})[f] = now; });
+  for (k in cur.s) if (old.s[k] !== cur.s[k]) { m.s[k] = now; delete m.del[k]; }
+  for (k in old.s) if (!(k in cur.s)) { m.del[k] = now; delete m.s[k]; }
+  for (k in cur.lv) if (old.lv[k] !== cur.lv[k]) m.lv[k] = now;
+  SNAP = cur;
+}
+/* fusion sans perte de src dans dst (modifié sur place) : chaque élément garde sa version la plus récente.
+   Séances : réunion par identifiant (une suppression plus récente l'emporte) ; suivi du jour et profil : champ par champ ;
+   mesures et avis : réunion. Rend le nombre d'éléments ajoutés ou mis à jour. */
+var NOSYNC = { seenVersion: 1, ignUpd: 1, bkLast: 1, syncLast: 1 };
+function mergeInto(dst, src) {
+  src = normalize(src);
+  if (!dst.meta) dst.meta = cleanMeta(null);
+  var a = dst.meta, b = src.meta, out = { s: 0, d: 0, m: 0 }, idx = {}, k;
+  function tm(x) { return x || 0; }
+  dst.sessions.forEach(function (x, i) { idx[x.uid] = i; });
+  Object.keys(b.del).forEach(function (u) {
+    if (tm(a.del[u]) < b.del[u]) a.del[u] = b.del[u];
+    if (u in idx && tm(a.s[u]) < b.del[u]) { dst.sessions[idx[u]] = null; delete a.s[u]; out.s++; }
+  });
+  src.sessions.forEach(function (x) {
+    var u = x.uid, t = tm(b.s[u]);
+    if (a.del[u] && a.del[u] >= t) return;
+    if (!(u in idx)) { dst.sessions.push(x); idx[u] = dst.sessions.length - 1; a.s[u] = t; out.s++; return; }
+    var y = dst.sessions[idx[u]];
+    if (y && t > tm(a.s[u])) { Object.keys(y).forEach(function (q) { delete y[q]; }); Object.keys(x).forEach(function (q) { y[q] = x[q]; }); a.s[u] = t; out.s++; }
+  });
+  dst.sessions = dst.sessions.filter(Boolean);
+  dst.sessions.sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
+  Object.keys(src.logs).forEach(function (dk) {
+    var g = src.logs[dk], h = dst.logs[dk] || (dst.logs[dk] = {}), bt = b.l[dk] || {}, at = a.l[dk] || {}, ch = false;
+    Object.keys(g).forEach(function (f) { if (!(f in h) || tm(bt[f]) > tm(at[f])) { if (JSON.stringify(h[f]) !== JSON.stringify(g[f])) ch = true; h[f] = g[f]; at[f] = tm(bt[f]); } });
+    if (Object.keys(at).length) a.l[dk] = at;
+    if (!Object.keys(h).length) delete dst.logs[dk];
+    if (ch) out.d++;
+  });
+  var mk = {};
+  dst.measures.forEach(function (x) { mk[JSON.stringify(x)] = 1; });
+  src.measures.forEach(function (x) { var j = JSON.stringify(x); if (!mk[j]) { mk[j] = 1; dst.measures.push(x); out.m++; } });
+  dst.measures.sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : 0; });
+  Object.keys(src.levels).forEach(function (id) {
+    var x = src.levels[id], y = dst.levels[id], t = tm(b.lv[id]), u = tm(a.lv[id]);
+    if (!y || t > u || (t === u && x.level > y.level)) { dst.levels[id] = x; a.lv[id] = Math.max(t, u); }
+  });
+  for (k in src.profile) if (!NOSYNC[k] && k in dst.profile && tm(b.p[k]) > tm(a.p[k])) { dst.profile[k] = src.profile[k]; a.p[k] = b.p[k]; }
+  ['sent', 'inbox'].forEach(function (q) {
+    var have = {}; dst.avis[q].forEach(function (x) { have[JSON.stringify(x)] = 1; });
+    src.avis[q].forEach(function (x) { if (!have[JSON.stringify(x)]) dst.avis[q].push(x); });
+  });
+  if (dst === D) SNAP = snapOf(D);
+  return out;
+}
 
 function log(d) { return D.logs[d || today()] || (D.logs[d || today()] = {}); }
 function lv(id) { return D.levels[id] || (D.levels[id] = { level: 0, off: 0 }); }
@@ -1040,7 +1145,7 @@ function settingsRaw() {
   h += rmCard();
   h += '<div class="card"><h2>Langue</h2>' + shopSeg('lang', lang(), Object.keys(LANGS).map(function (k) { return [k, LANGS[k]]; })) + '</div>';
   h += '<div class="card"><h2>Affichage</h2>' + themeCard() + tog('rotate', 'Forcer la rotation de l\'écran', 'À activer si l\'application reste bloquée en portrait. Elle suit alors le capteur du téléphone.') + '</div>';
-  h += bkCard();
+  h += bkCard() + syncCard() + fsCard();
   h += '<div class="card"><h2>Données</h2><button class="btn bad sm" data-act="reset">' + (resetArmed ? 'Confirmer : tout effacer' : 'Effacer toutes les données') + '</button><p class="small">Version ' + VERSION + '</p></div>';
   return h;
 }
@@ -1822,7 +1927,7 @@ function viewSante() { return viewLegal('sante'); }
 function viewConfid() { return viewLegal('confid'); }
 function viewCond() { return viewLegal('cond'); }
 function viewAdapt() { return viewLegal('adapt'); }
-var MAN = [{"k": ["start"], "t": "Première utilisation", "p": "Au premier lancement, l'application te pose quelques questions pour calibrer le programme.", "b": [["Profil", "Genre, âge (18 ans minimum), taille, poids actuel et objectif : prise de masse, perte de poids, tonification ou maintien. Les calories et les conseils s'adaptent."], ["Questionnaire de santé", "7 questions pour savoir si un avis médical est utile avant de commencer. Tu peux le faire depuis Aujourd'hui."], ["Niveau de départ", "Dis ce que tu sais déjà faire (pompes, squats…) : les premières séances sont adaptées. Tu peux le régler plus tard dans Plus."]]}, {"k": ["today"], "t": "Aujourd'hui", "p": "Ton tableau de bord du jour : poids, objectif, séance, eau et repas.", "b": [["Anneau de poids", "Elle montre ton poids actuel, ton objectif et ce qu'il reste à gagner ou à perdre."], ["Lancer la séance", "Lance la séance du jour. Si aucune séance n'est prévue, la prochaine date est indiquée."], ["Pastilles", "Séances de la semaine, série de semaines, eau et repas du jour en pourcentage."], ["Bilan du jour", "Note ton poids à jeun, ton sommeil, tes pas et ton énergie de 1 à 5."], ["Eau", "« + 250 ml » ajoute un verre ; « − 250 » corrige une erreur."], ["Repas validés", "Coche tes repas dans l'onglet Repas : la jauge se remplit."]]}, {"k": ["train"], "t": "Séance", "p": "Tous les exercices du programme, avec le lancement de la séance.", "b": [["Lancer la séance", "Séance complète guidée à la voix : échauffement, séries, repos et étirements."], ["Séance express", "Environ 15 minutes, 2 séries par exercice, sans montée de niveau."], ["Cartes d'exercice", "Chaque carte donne le niveau, les répétitions visées, les précautions et une animation. Décoche « Dans ma séance complète » pour retirer un exercice."], ["Animer et curseur", "« Animer » joue le mouvement ; le curseur le décompose étape par étape."], ["Lancer seul", "Fait un seul exercice, avec ses propres réglages."]]}, {"k": ["run"], "t": "Pendant la séance", "p": "Les boutons de l'écran de séance.", "b": [["Commencer", "Lance l'exercice. Un compte à rebours te laisse le temps de te placer."], ["Terminé ou Arrêter ici", "Valide la série. Sur un exercice chronométré, arrête quand tu ne peux plus tenir."], ["Passer", "Saute l'exercice ou le repos en cours."], ["Pause", "Met la séance en pause sans rien perdre."], ["J'ai mal", "Arrête et respire. Tu peux passer l'exercice, terminer la séance ou reprendre. Ne force jamais à travers une douleur vive."], ["Quitter", "Ferme la séance ; ce qui est déjà fait est conservé."]]}, {"k": ["meals"], "t": "Repas", "p": "Les repas adaptés à ton objectif et à tes calories, et la liste de courses.", "b": [["Repas du jour", "Coche chaque repas mangé : ta jauge de calories se met à jour."], ["Variantes", "Choisis la version du plat : Poulet, Sardines ou Alterné ; Lentilles ou Pois chiches."], ["Régime et budget", "Normal ou Serré (moins de viande) pour le budget. Les exclusions (œuf, lait, noix, gluten, végétarien) se règlent dans ton profil."], ["Liste de courses", "Sur 3, 7 ou 14 jours. « Copier la liste » l'envoie vers tes notes ; « Tout décocher » la remet à zéro."]]}, {"k": ["track"], "t": "Suivi", "p": "Tes chiffres et tes progrès dans le temps.", "b": [["Bilan de la semaine", "Un résumé à copier ou à partager en image."], ["Évolution du poids", "La courbe sur 4 semaines, 8 semaines, 6 mois ou tout l'historique."], ["Performance par séance", "Choisis Total ou un exercice pour voir sa progression."], ["Mensurations", "Saisis tes mesures puis « Enregistrer » pour suivre l'évolution."], ["Photos de progression", "Elles restent sur ton téléphone, jamais envoyées."]]}, {"k": ["history"], "t": "Historique", "p": "Retrouve tes séances passées et ton suivi, du plus récent au plus ancien.", "b": []}, {"k": ["more"], "t": "Plus", "p": "Tout ce qui n'est pas dans les onglets principaux.", "b": [["Réglages", "Jours de séance, voix, sons, rappels, langue, affichage et données."], ["Lecteur de musique", "Écoute la musique de ton téléphone (MP3, M4A). Rien n'est copié ni envoyé."], ["Verrouillage par mot de passe", "Cache l'application à l'ouverture. Voir la section Mot de passe."], ["Boîte à avis", "Ton avis est chiffré avant l'envoi ; tu choisis toi-même comment l'envoyer."], ["Sources et limites", "D'où viennent les repères du programme, et les précautions à connaître."], ["Partager et À propos", "Partage le lien ou le QR code ; À propos donne la version et les mentions KVES."]]}, {"k": ["settings"], "t": "Réglages", "p": "Les réglages se sauvegardent tout seuls.", "b": [["Jours de séance", "Touche les jours où tu veux t'entraîner."], ["Coach et signaux", "Voix Normale, Forte ou Très forte, avec « Tester la voix » et « Tester la vibration ». Choisis les sons : fin de série, de repos, alerte 10 s."], ["Profil et objectif", "Modifie ton profil, ton poids visé et refais le questionnaire de santé."], ["Heures des repas et rappels", "Règle les heures des repas et active les rappels (eau, repas, séance, sauvegarde) si ton téléphone les autorise."], ["Langue et affichage", "Français, English, العربية ou Darija ; thème clair, sombre ou automatique."], ["Données", "Exporter, importer et effacer tes données. Voir la section Sauvegarde."]]}, {"k": ["backup"], "t": "Sauvegarde et données", "p": "Tes données restent uniquement sur ton téléphone. Si tu changes de téléphone ou effaces le navigateur, elles sont perdues sans sauvegarde.", "b": [["Exporter", "Crée un fichier de sauvegarde que tu gardes où tu veux."], ["Exporter chiffré", "Même chose, protégée par une phrase secrète que toi seul connais."], ["Importer", "Remet tes données depuis un fichier de sauvegarde."], ["Copies automatiques", "L'application garde quelques copies sur ce téléphone. Ce n'est pas une vraie sauvegarde : exporte aussi un fichier."], ["Stockage non protégé", "Si cet avertissement apparaît, installe l'application (menu ⋮ puis « Installer l'application ») et exporte une sauvegarde."]]}, {"k": ["lock"], "t": "Mot de passe", "p": "Un mot de passe de 6 à 32 caractères (lettres et chiffres) cache l'application à l'ouverture et après une minute d'absence.", "b": [["Ce que c'est", "Un verrou d'écran : il cache l'application mais ne chiffre pas les données."], ["Trop d'essais", "Après 5 erreurs, il faut attendre 30 secondes."], ["Mot de passe oublié", "La seule issue est d'effacer toutes les données de l'application : exporte donc une sauvegarde avant."]]}, {"k": ["install"], "t": "Installer, hors ligne, mises à jour", "p": "Coach-Mass est une application web installable.", "b": [["Installer", "Dans le navigateur, ouvre le menu ⋮ puis « Installer l'application » : une icône apparaît sur ton écran d'accueil."], ["Hors ligne", "Une fois chargée, l'application fonctionne sans Internet."], ["Mises à jour", "Une nouvelle version s'installe seulement quand tu l'acceptes. La version actuelle est dans À propos."]]}, {"k": ["help"], "t": "Si quelque chose ne va pas", "p": "Les cas les plus fréquents.", "b": [["Message « stockage plein »", "Exporte une sauvegarde tout de suite, puis libère de la place sur ton téléphone."], ["Pas de voix", "Vérifie le volume du téléphone, puis Réglages > Coach > « Tester la voix »."], ["L'écran ne se met pas à jour", "Ferme complètement l'application et rouvre-la : la mise à jour proposée s'installe."], ["Un problème, une idée", "Utilise la Boîte à avis dans Plus : ton message est chiffré."]]}];
+var MAN = [{"k": ["start"], "t": "Première utilisation", "p": "Au premier lancement, l'application te pose quelques questions pour calibrer le programme.", "b": [["Profil", "Genre, âge (18 ans minimum), taille, poids actuel et objectif : prise de masse, perte de poids, tonification ou maintien. Les calories et les conseils s'adaptent."], ["Questionnaire de santé", "7 questions pour savoir si un avis médical est utile avant de commencer. Tu peux le faire depuis Aujourd'hui."], ["Niveau de départ", "Dis ce que tu sais déjà faire (pompes, squats…) : les premières séances sont adaptées. Tu peux le régler plus tard dans Plus."]]}, {"k": ["today"], "t": "Aujourd'hui", "p": "Ton tableau de bord du jour : poids, objectif, séance, eau et repas.", "b": [["Anneau de poids", "Elle montre ton poids actuel, ton objectif et ce qu'il reste à gagner ou à perdre."], ["Lancer la séance", "Lance la séance du jour. Si aucune séance n'est prévue, la prochaine date est indiquée."], ["Pastilles", "Séances de la semaine, série de semaines, eau et repas du jour en pourcentage."], ["Bilan du jour", "Note ton poids à jeun, ton sommeil, tes pas et ton énergie de 1 à 5."], ["Eau", "« + 250 ml » ajoute un verre ; « − 250 » corrige une erreur."], ["Repas validés", "Coche tes repas dans l'onglet Repas : la jauge se remplit."]]}, {"k": ["train"], "t": "Séance", "p": "Tous les exercices du programme, avec le lancement de la séance.", "b": [["Lancer la séance", "Séance complète guidée à la voix : échauffement, séries, repos et étirements."], ["Séance express", "Environ 15 minutes, 2 séries par exercice, sans montée de niveau."], ["Cartes d'exercice", "Chaque carte donne le niveau, les répétitions visées, les précautions et une animation. Décoche « Dans ma séance complète » pour retirer un exercice."], ["Animer et curseur", "« Animer » joue le mouvement ; le curseur le décompose étape par étape."], ["Lancer seul", "Fait un seul exercice, avec ses propres réglages."]]}, {"k": ["run"], "t": "Pendant la séance", "p": "Les boutons de l'écran de séance.", "b": [["Commencer", "Lance l'exercice. Un compte à rebours te laisse le temps de te placer."], ["Terminé ou Arrêter ici", "Valide la série. Sur un exercice chronométré, arrête quand tu ne peux plus tenir."], ["Passer", "Saute l'exercice ou le repos en cours."], ["Pause", "Met la séance en pause sans rien perdre."], ["J'ai mal", "Arrête et respire. Tu peux passer l'exercice, terminer la séance ou reprendre. Ne force jamais à travers une douleur vive."], ["Quitter", "Ferme la séance ; ce qui est déjà fait est conservé."]]}, {"k": ["meals"], "t": "Repas", "p": "Les repas adaptés à ton objectif et à tes calories, et la liste de courses.", "b": [["Repas du jour", "Coche chaque repas mangé : ta jauge de calories se met à jour."], ["Variantes", "Choisis la version du plat : Poulet, Sardines ou Alterné ; Lentilles ou Pois chiches."], ["Régime et budget", "Normal ou Serré (moins de viande) pour le budget. Les exclusions (œuf, lait, noix, gluten, végétarien) se règlent dans ton profil."], ["Liste de courses", "Sur 3, 7 ou 14 jours. « Copier la liste » l'envoie vers tes notes ; « Tout décocher » la remet à zéro."]]}, {"k": ["track"], "t": "Suivi", "p": "Tes chiffres et tes progrès dans le temps.", "b": [["Bilan de la semaine", "Un résumé à copier ou à partager en image."], ["Évolution du poids", "La courbe sur 4 semaines, 8 semaines, 6 mois ou tout l'historique."], ["Performance par séance", "Choisis Total ou un exercice pour voir sa progression."], ["Mensurations", "Saisis tes mesures puis « Enregistrer » pour suivre l'évolution."], ["Photos de progression", "Elles restent sur ton téléphone, jamais envoyées."]]}, {"k": ["history"], "t": "Historique", "p": "Retrouve tes séances passées et ton suivi, du plus récent au plus ancien.", "b": []}, {"k": ["more"], "t": "Plus", "p": "Tout ce qui n'est pas dans les onglets principaux.", "b": [["Réglages", "Jours de séance, voix, sons, rappels, langue, affichage et données."], ["Lecteur de musique", "Écoute la musique de ton téléphone (MP3, M4A). Rien n'est copié ni envoyé."], ["Verrouillage par mot de passe", "Cache l'application à l'ouverture. Voir la section Mot de passe."], ["Boîte à avis", "Ton avis est chiffré avant l'envoi ; tu choisis toi-même comment l'envoyer."], ["Sources et limites", "D'où viennent les repères du programme, et les précautions à connaître."], ["Partager et À propos", "Partage le lien ou le QR code ; À propos donne la version et les mentions KVES."]]}, {"k": ["settings"], "t": "Réglages", "p": "Les réglages se sauvegardent tout seuls.", "b": [["Jours de séance", "Touche les jours où tu veux t'entraîner."], ["Coach et signaux", "Voix Normale, Forte ou Très forte, avec « Tester la voix » et « Tester la vibration ». Choisis les sons : fin de série, de repos, alerte 10 s."], ["Profil et objectif", "Modifie ton profil, ton poids visé et refais le questionnaire de santé."], ["Heures des repas et rappels", "Règle les heures des repas et active les rappels (eau, repas, séance, sauvegarde) si ton téléphone les autorise."], ["Langue et affichage", "Français, English, العربية ou Darija ; thème clair, sombre ou automatique."], ["Données", "Exporter, importer et effacer tes données. Voir la section Sauvegarde."]]}, {"k": ["backup"], "t": "Sauvegarde et données", "p": "Tes données restent uniquement sur ton téléphone. Si tu changes de téléphone ou effaces le navigateur, elles sont perdues sans sauvegarde.", "b": [["Exporter", "Crée un fichier de sauvegarde que tu gardes où tu veux."], ["Exporter chiffré", "Même chose, protégée par une phrase secrète que toi seul connais."], ["Importer", "Remet tes données depuis un fichier de sauvegarde."], ["Synchroniser mes appareils", "« Envoyer mes données » sur un appareil, « Recevoir et fusionner » sur l'autre : les séances des deux appareils sont gardées."], ["Copie automatique dans un fichier", "Sur ordinateur, l'appli écrit toute seule tes données dans un fichier de ton choix, qui survit à tout."], ["Copies automatiques", "L'application garde quelques copies sur ce téléphone. Ce n'est pas une vraie sauvegarde : exporte aussi un fichier."], ["Stockage non protégé", "Si cet avertissement apparaît, installe l'application (menu ⋮ puis « Installer l'application ») et exporte une sauvegarde."]]}, {"k": ["lock"], "t": "Mot de passe", "p": "Un mot de passe de 6 à 32 caractères (lettres et chiffres) cache l'application à l'ouverture et après une minute d'absence.", "b": [["Ce que c'est", "Un verrou d'écran : il cache l'application mais ne chiffre pas les données."], ["Trop d'essais", "Après 5 erreurs, il faut attendre 30 secondes."], ["Mot de passe oublié", "La seule issue est d'effacer toutes les données de l'application : exporte donc une sauvegarde avant."]]}, {"k": ["install"], "t": "Installer, hors ligne, mises à jour", "p": "Coach-Mass est une application web installable.", "b": [["Installer", "Dans le navigateur, ouvre le menu ⋮ puis « Installer l'application » : une icône apparaît sur ton écran d'accueil."], ["Hors ligne", "Une fois chargée, l'application fonctionne sans Internet."], ["Mises à jour", "Une nouvelle version s'installe seulement quand tu l'acceptes. La version actuelle est dans À propos."], ["Forcer la mise à jour", "Dans À propos. Ne désinstalle jamais l'appli et n'efface pas les données du site pour la mettre à jour : tu perdrais tout."]]}, {"k": ["help"], "t": "Si quelque chose ne va pas", "p": "Les cas les plus fréquents.", "b": [["Message « stockage plein »", "Exporte une sauvegarde tout de suite, puis libère de la place sur ton téléphone."], ["Pas de voix", "Vérifie le volume du téléphone, puis Réglages > Coach > « Tester la voix »."], ["L'écran ne se met pas à jour", "Ferme complètement l'application et rouvre-la : la mise à jour proposée s'installe."], ["Un problème, une idée", "Utilise la Boîte à avis dans Plus : ton message est chiffré."]]}];
 
 var helpFrom = 'today';
 var HELPMAP = { avis: 'more', sources: 'more', adapt: 'more', sante: 'more', confid: 'more', cond: 'more', player: 'more', owner: 'more' };
@@ -1846,7 +1951,7 @@ function viewMore() {
     '<div class="card"><h2>Comment le programme s\'adapte</h2><p class="small">Ce qui change selon ton objectif, et ce qui reste fixe.</p><button class="btn alt" data-act="tab" data-v="adapt">Lire</button></div>' +
     '<div class="card"><h2>Boîte à avis</h2><p class="small">Une idée, un problème, un merci ? Ton avis est chiffré sur ton téléphone avant l\'envoi : seul le propriétaire de l\'application peut le lire.</p><button class="btn" data-act="tab" data-v="avis">Donner mon avis</button></div>' +
     shareCard() +
-    '<div class="card"><h2>À propos</h2><img class="banner" src="banner.jpg" alt="' + NOM + '" width="1200" height="593"><img class="klogo" src="logo-kves.svg" alt="KVES Services &amp; Tech" width="4800" height="1688"><p class="small">Une application de KVES Services &amp; Tech.</p><p class="small" id="sigstat" role="status">' + SIG_MSG[SIG.s] + '</p><p class="small" id="sigfp" hidden><span>Empreinte de la clé KVES :</span> <code id="sigfpv"></code></p><p class="small">' + NOM + ' · version ' + VERSION + ' · © ' + AUTEUR + '. Tes données restent sur ton téléphone.</p><p class="small" id="copyr">© 2026 Ernest Stéphane VONDO (KVES Services &amp; Tech). Tous droits réservés.</p><button class="btn alt sm" data-act="vitrine">Découvrir KVES (site de présentation)</button><button class="btn alt sm back" data-act="tab" data-v="owner">Espace propriétaire</button></div>' +
+    '<div class="card"><h2>À propos</h2><img class="banner" src="banner.jpg" alt="' + NOM + '" width="1200" height="593"><img class="klogo" src="logo-kves.svg" alt="KVES Services &amp; Tech" width="4800" height="1688"><p class="small">Une application de KVES Services &amp; Tech.</p><p class="small" id="sigstat" role="status">' + SIG_MSG[SIG.s] + '</p><p class="small" id="sigfp" hidden><span>Empreinte de la clé KVES :</span> <code id="sigfpv"></code></p><p class="small">' + NOM + ' · version ' + VERSION + ' · © ' + AUTEUR + '. Tes données restent sur ton téléphone.</p><p class="small" id="copyr">© 2026 Ernest Stéphane VONDO (KVES Services &amp; Tech). Tous droits réservés.</p><button class="btn alt sm" data-act="forceupd">Forcer la mise à jour</button><p class="small">Pour mettre à jour, n\'efface jamais les données du site et ne désinstalle pas l\'appli : utilise ce bouton. Tes données restent.</p><button class="btn alt sm" data-act="vitrine">Découvrir KVES (site de présentation)</button><button class="btn alt sm back" data-act="tab" data-v="owner">Espace propriétaire</button></div>' +
     '<div class="card"><h2>Légal</h2><div class="links"><button class="linkrow" data-act="tab" data-v="sante">Avertissement santé</button><button class="linkrow" data-act="tab" data-v="confid">Politique de confidentialité</button><button class="linkrow" data-act="tab" data-v="cond">Conditions d\'utilisation</button></div></div>';
 }
 function avItem(it, i) {
@@ -2307,7 +2412,7 @@ function hasData(d) {
 }
 function bkPrune() {
   return bkAll().then(function (all) {
-    var keep = { auto: 7, avant: 4, corrompu: 2 }, n = {}, del = [];
+    var keep = { auto: 7, avant: 4, maj: 3, corrompu: 2 }, n = {}, del = [];
     all.forEach(function (r) { n[r.kind] = (n[r.kind] || 0) + 1; if (n[r.kind] > (keep[r.kind] || 4)) del.push(r.id); });
     return Promise.all(del.map(function (id) { return bkTx('readwrite', function (s) { return s.delete(id); }); }));
   });
@@ -2316,7 +2421,7 @@ function bkPrune() {
 function bkSnap(kind, id, json) {
   json = json || JSON.stringify(D);
   var d; try { d = JSON.parse(json); } catch (e) { if (kind !== 'corrompu') return Promise.resolve(); d = {}; }
-  if (kind === 'auto' && !hasData(d)) return Promise.resolve();
+  if ((kind === 'auto' || kind === 'maj') && !hasData(d)) return Promise.resolve();
   var rec = { id: id, kind: kind, at: new Date().toISOString(), sessions: (d.sessions || []).length, days: Object.keys(d.logs || {}).filter(function (k) { return d.logs[k] && Object.keys(d.logs[k]).length; }).length, json: json };
   return bkTx('readwrite', function (s) { return s.put(rec); }).then(bkPrune).then(bkRefresh).catch(function () {});
 }
@@ -2330,6 +2435,11 @@ if (window.__cmCorrupt) {
   try { localStorage.setItem(KEY + '-corrompu', window.__cmCorrupt); } catch (e) {}
   bkSnap('corrompu', 'corrompu-' + Date.now(), window.__cmCorrupt);
 }
+
+/* 20.3 : données d'une ancienne version converties au démarrage : la version d'origine est gardée telle quelle */
+if (RAW_MIG) { bkSnap('maj', 'avant-maj-' + Date.now(), RAW_MIG); RAW_MIG = null; }
+/* copie de sécurité juste avant d'installer une mise à jour */
+function preUpdSnap() { return Promise.all([safePut(), bkSnap('maj', 'avant-maj-' + Date.now())]).catch(function () {}); }
 
 /* validation d'un fichier importé */
 function validData(o) {
@@ -2391,18 +2501,30 @@ function encImportGo() {
   var pw = $('#encp').value;
   encUnpack(ENCIMP, pw).then(function (o) { ENCIMP = null; closeModal(); (ENCCB || importObj)(o); ENCCB = null; }).catch(function () { encMsg('Phrase secrète incorrecte, ou fichier abîmé.'); });
 }
+/* 20.3 : un fichier reçu est fusionné (rien n'est perdu) ou, au choix, remplace tout. IMPMODE : 'merge' (Recevoir) ou 'ask' (Importer). */
+var IMPMODE = 'ask', IMPO = null;
 function importObj(o) {
   try {
     if (o && o.coachMasse && o.data) o = o.data;
     if (schemaOf(o) > SCHEMA) { toast('Cette sauvegarde vient d\'une version plus récente de l\'appli : mets l\'appli à jour d\'abord.'); return; }
     if (!validData(o)) throw 0;
-    applyData(o, 'avant-import'); toast('Sauvegarde importée.');
+    if (IMPMODE === 'merge' || !hasData(D)) { if (hasData(D)) mergeGo(o); else { applyData(o, 'avant-import'); toast('Sauvegarde importée.'); } return; }
+    IMPO = o;
+    modal('<h2>Importer ce fichier</h2><p class="small">Fusionner garde tes données actuelles et ajoute celles du fichier : aucune séance n\'est perdue. Remplacer efface tes données actuelles (une copie est gardée dans les copies automatiques).</p><button class="btn go" data-act="impmerge">Fusionner avec mes données (conseillé)</button><button class="btn alt" data-act="impreplace">Remplacer mes données</button><button class="btn alt" data-act="impcancel">Annuler</button>');
   } catch (e) { toast('Fichier invalide : rien n\'a été modifié.'); }
 }
+function mergeGo(o) {
+  bkSnap('avant', 'avant-fusion-' + Date.now());
+  var r;
+  try { r = mergeInto(D, o); } catch (e) { toast('Fichier invalide : rien n\'a été modifié.'); return; }
+  P.syncLast = new Date().toISOString(); save(); applyTheme(); render();
+  modal('<h2>Fusion terminée</h2><p>Tes données et celles du fichier sont réunies. Rien n\'a été effacé.</p><ul class="list"><li><span>Séances ajoutées ou mises à jour</span> <b>' + r.s + '</b></li><li><span>Jours de suivi mis à jour</span> <b>' + r.d + '</b></li><li><span>Mesures ajoutées</span> <b>' + r.m + '</b></li></ul><button class="btn" data-act="modalclose">Compris</button>');
+}
+var EXPK = 'sauvegarde';
 function exportData(pass) {
-  var plain = JSON.stringify({ app: NOM, auteur: AUTEUR, coachMasse: VERSION, exportedAt: new Date().toISOString(), data: D });
-  if (pass) { encAskMark(); encPack(plain, pass).then(function (x) { exportRun(x, 'coach-mass-kves-sauvegarde-chiffree-' + today() + '.json'); }).catch(function () { toast('Export impossible sur cet appareil.'); }); return; }
-  exportRun(plain, 'coach-mass-kves-sauvegarde-' + today() + '.json');
+  var plain = JSON.stringify({ app: NOM, auteur: AUTEUR, coachMasse: VERSION, exportedAt: new Date().toISOString(), data: D }), k = EXPK;
+  if (pass) { encAskMark(); encPack(plain, pass).then(function (x) { exportRun(x, 'coach-mass-kves-' + k + '-chiffree-' + today() + '.json'); }).catch(function () { toast('Export impossible sur cet appareil.'); }); return; }
+  exportRun(plain, 'coach-mass-kves-' + k + '-' + today() + '.json');
 }
 function exportRun(txt, name) {
   var file = null;
@@ -2442,7 +2564,7 @@ function bkCard() {
   if (BK_LIST === false) h += '<p class="small">Indisponibles dans ce navigateur.</p>';
   else if (!BK_LIST || !BK_LIST.length) h += '<p class="small">Aucune pour le moment. Une copie est faite chaque jour d\'utilisation.</p>';
   else {
-    var NAMES = { auto: 'Copie du jour', avant: 'Avant une action', corrompu: 'Données abîmées' };
+    var NAMES = { auto: 'Copie du jour', avant: 'Avant une action', maj: 'Avant une mise à jour', corrompu: 'Données abîmées' };
     h += '<ul class="list">' + BK_LIST.map(function (r) {
       return '<li><span>' + esc((NAMES[r.kind] || r.kind) + ' · ' + r.at.slice(0, 10) + ' ' + r.at.slice(11, 16)) + '<br><span class="small">' + r.sessions + ' séances, ' + r.days + ' jours de suivi</span></span><button class="btn alt sm" data-act="bkrestore" data-id="' + esc(r.id) + '">' + (BK_ARM === r.id ? 'Confirmer' : 'Restaurer') + '</button></li>';
     }).join('') + '</ul><p class="small">Ces copies restent dans Chrome : elles disparaissent si tu effaces les données du site. Elles protègent d\'une erreur, pas d\'un téléphone perdu.</p>';
@@ -2454,7 +2576,18 @@ document.addEventListener('click', function (ev) {
   var t = ev.target.closest('[data-act]');
   if (!t) return;
   var a = t.getAttribute('data-act');
-  if (a === 'bkexport') { if (!t.closest('#savefail') && pinOk() && encAskDue()) bkAsk(); else exportData(); return; }
+  if (a === 'bkexport' || a === 'syncsend') { EXPK = a === 'syncsend' ? 'synchro' : 'sauvegarde'; if (!t.closest('#savefail') && pinOk() && (a === 'syncsend' || encAskDue())) bkAsk(); else exportData(); return; }
+  if (a === 'syncget') { IMPMODE = 'merge'; $('#importFile').click(); return; }
+  if (a === 'impmerge') { closeModal(); if (IMPO) mergeGo(IMPO); IMPO = null; return; }
+  if (a === 'impreplace') { closeModal(); if (IMPO) { applyData(IMPO, 'avant-import'); toast('Sauvegarde importée.'); } IMPO = null; return; }
+  if (a === 'impcancel') { IMPO = null; closeModal(); return; }
+  if (a === 'fsset') { fsSetOpen(); return; }
+  if (a === 'fsplain') { fsPick(''); return; }
+  if (a === 'fsenc') { fsEncOpen(); return; }
+  if (a === 'fsencgo') { fsEncGo(); return; }
+  if (a === 'fsperm') { fsPerm(); return; }
+  if (a === 'fsoff') { fsOff(); return; }
+  if (a === 'forceupd') { forceUpd(); return; }
   if (a === 'bkenc') { closeModal(); encExportOpen('data'); return; }
   if (a === 'bkplain') { closeModal(); exportData(); return; }
   if (a === 'bkevery') { P.bkEvery = +t.getAttribute('data-v'); save(); render(); return; }
@@ -2483,7 +2616,7 @@ $('#importFile').addEventListener('change', function (ev) {
   r.readAsText(f);
   ev.target.value = '';
 });
-document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') bkAuto(); });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { bkAuto(); if (FS.st === 'ok') { clearTimeout(FS.t); fsWrite(); } } });
 setTimeout(bkAuto, 2500);
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(function (p) { PERSIST = p; if (tab === 'settings') render(); }); } catch (e) {}
 
@@ -2594,7 +2727,7 @@ document.addEventListener('click', function (ev) {
   }
   if (a === 'testvoice') { say('Je suis ton coach. Pas d\'excuses. On commence.'); beep(880, 150); vib([150]); return; }
   if (a === 'export') { exportData(); return; }
-  if (a === 'import') { $('#importFile').click(); return; }
+  if (a === 'import') { IMPMODE = 'ask'; $('#importFile').click(); return; }
   if (a === 'reset') {
     if (!resetArmed) { resetArmed = true; render(); return; }
     bkSnap('avant', 'avant-reset-' + Date.now()); safeWipe(); phWipe(); D = defaults(); P = D.profile; save(); applyTheme(); resetArmed = false; render(); return;
@@ -2894,6 +3027,142 @@ function persistCard() {
   if (PERSIST !== false || standalone) return '';
   return '<div class="card"><h2>Stockage non protégé</h2><p class="small">Ton navigateur peut effacer les données de ce site. Installe l\'application (menu ⋮ puis « Installer l\'application ») et pense à exporter une sauvegarde.</p></div>';
 }
+/* ====================== 20.3 : synchronisation entre appareils, copie automatique dans un fichier, mise à jour forcée ====================== */
+function syncCard() {
+  var l = P.syncLast ? P.syncLast.slice(0, 10) + ' ' + P.syncLast.slice(11, 16) : '';
+  return '<div class="card"><h2>Synchroniser mes appareils</h2><p class="small">Pour t\'entraîner sur ton téléphone et ton ordinateur sans rien perdre. Sans compte ni serveur : tu transportes toi-même le fichier (Drive, WhatsApp à toi-même, câble).</p>' +
+    '<p class="small">1. Sur l\'appareil où tu viens de noter quelque chose : « Envoyer mes données ».</p><p class="small">2. Sur l\'autre appareil : « Recevoir et fusionner », puis choisis le fichier.</p>' +
+    '<div class="row"><button class="btn sm grow" data-act="syncsend">Envoyer mes données</button><button class="btn alt sm" data-act="syncget">Recevoir et fusionner</button></div>' +
+    '<p class="small">Les deux appareils gardent toutes leurs séances. Pour un même jour, la saisie la plus récente l\'emporte.</p>' +
+    (l ? '<p class="small"><span>Dernière fusion :</span> <b>' + esc(l) + '</b></p>' : '') + '</div>';
+}
+/* Copie automatique dans un fichier (ordinateur, Chrome ou Edge) : la personne choisit le fichier une fois ;
+   ensuite l'appli y écrit après chaque changement. Le fichier est hors du navigateur : il survit à un effacement des données du site.
+   Le lien vers le fichier et la clé de chiffrement (non exportable) sont gardés dans IndexedDB. */
+var FS = { db: null, h: null, k: null, st: '', last: '', t: 0 };
+function fsOk() { return typeof window.showSaveFilePicker === 'function' && !!window.indexedDB; }
+function fsDb() {
+  if (!FS.db) FS.db = new Promise(function (res, rej) {
+    try { var q = indexedDB.open('coach-masse-fichier', 1); q.onupgradeneeded = function () { q.result.createObjectStore('kv'); }; q.onsuccess = function () { res(q.result); }; q.onerror = function () { rej(q.error); }; } catch (e) { rej(e); }
+  });
+  return FS.db;
+}
+function fsKv(mode, fn) {
+  return fsDb().then(function (db) { return new Promise(function (res, rej) { var tx = db.transaction('kv', mode), r = fn(tx.objectStore('kv')); tx.oncomplete = function () { res(r && r.result); }; tx.onerror = tx.onabort = function () { rej(tx.error); }; }); });
+}
+function fsGet(k) { return fsKv('readonly', function (st) { return st.get(k); }); }
+function fsPut(k, v) { return fsKv('readwrite', function (st) { return st.put(v, k); }); }
+function fsLoad() {
+  if (!fsOk()) return;
+  Promise.all([fsGet('h'), fsGet('k'), fsGet('last')]).then(function (a) {
+    FS.h = a[0] || null; FS.k = a[1] || null; FS.last = a[2] || '';
+    if (!FS.h) return;
+    return FS.h.queryPermission({ mode: 'readwrite' }).then(function (p) { FS.st = p === 'granted' ? 'ok' : 'perm'; if (p === 'granted') fsSoon(); if (tab === 'settings') render(); });
+  }).catch(function () {});
+}
+function fsSoon() { if (!FS || !FS.h || FS.st !== 'ok') return; clearTimeout(FS.t); FS.t = setTimeout(fsWrite, 3000); }
+function fsWrite() {
+  if (!FS.h || FS.st !== 'ok' || !hasData(D)) return Promise.resolve();
+  var plain = JSON.stringify({ app: NOM, auteur: AUTEUR, coachMasse: VERSION, exportedAt: new Date().toISOString(), auto: true, data: D }), k = FS.k;
+  var p = k ? subtle().encrypt({ name: 'AES-GCM', iv: (k.iv = rnd(12)) }, k.key, new TextEncoder().encode(plain)).then(function (ct) {
+    return JSON.stringify({ app: NOM, auteur: AUTEUR, coachMasseEnc: 1, kdf: 'PBKDF2-SHA256', it: k.it, salt: k.salt, iv: b64u(k.iv), ct: b64u(new Uint8Array(ct)) });
+  }) : Promise.resolve(plain);
+  return p.then(function (txt) { return FS.h.createWritable().then(function (w) { return w.write(txt).then(function () { return w.close(); }); }); }).then(function () {
+    FS.last = new Date().toISOString(); fsPut('last', FS.last).catch(function () {});
+  }).catch(function (e) { FS.st = e && (e.name === 'NotAllowedError' || e.name === 'SecurityError') ? 'perm' : 'err'; if (tab === 'settings') render(); });
+}
+function fsCard() {
+  if (!fsOk()) return '';
+  var h = '<div class="card"><h2>Copie automatique dans un fichier</h2><p class="small">Sur ordinateur, l\'appli écrit toute seule tes données dans un fichier que tu choisis, par exemple dans ton dossier Google Drive ou OneDrive. Ce fichier survit à tout, même si les données du navigateur sont effacées. Ton téléphone peut le recevoir avec « Recevoir et fusionner ».</p>';
+  if (!FS.h) return h + '<button class="btn sm" data-act="fsset">Choisir le fichier</button></div>';
+  h += '<p class="small"><span>Fichier :</span> <b>' + esc(FS.h.name || '') + '</b>' + (FS.k ? ' · <span>chiffré</span>' : '') + '</p>';
+  if (FS.st === 'ok') h += '<p class="small"><span>Dernière écriture :</span> <b>' + esc(FS.last ? FS.last.slice(0, 10) + ' ' + FS.last.slice(11, 16) : '…') + '</b></p>';
+  else if (FS.st === 'perm') h += '<p class="small">Le navigateur demande ton accord pour continuer à écrire dans ce fichier.</p><button class="btn sm" data-act="fsperm">Autoriser</button> ';
+  else if (FS.st === 'err') h += '<p class="small">Écriture impossible : le fichier a peut-être été déplacé.</p><button class="btn sm" data-act="fsset">Choisir un autre fichier</button> ';
+  return h + '<button class="btn alt sm" data-act="fsoff">Arrêter la copie automatique</button></div>';
+}
+function fsSetOpen() {
+  if (!pinOk()) { fsPick(''); return; }
+  modal('<h2>Copie automatique</h2><p class="small">Chiffrer le fichier le rend illisible sans ta phrase secrète, même s\'il est dans ton Drive. Tu la saisiras pour le recevoir sur un autre appareil.</p><button class="btn" data-act="fsenc">Chiffrer avec une phrase secrète</button> <button class="btn alt" data-act="fsplain">Continuer sans chiffrer</button>');
+}
+function fsEncOpen() {
+  modal('<h2>Copie automatique chiffrée</h2><p class="small">Si tu oublies cette phrase secrète, personne ne pourra lire le fichier.</p><label class="f">Phrase secrète (8 caractères minimum)<input type="password" autocomplete="new-password" id="enc1"></label><label class="f">Répète-la<input type="password" autocomplete="new-password" id="enc2"></label><p class="small" id="encmsg" role="alert"></p><button class="btn" data-act="fsencgo">Choisir le fichier</button> <button class="btn alt" data-act="modalclose">Annuler</button>');
+}
+function fsEncGo() {
+  var a = $('#enc1').value, b = $('#enc2').value;
+  if (a.length < 8) { encMsg('La phrase secrète doit faire au moins 8 caractères.'); return; }
+  if (a !== b) { encMsg('Les deux phrases ne correspondent pas.'); return; }
+  fsPick(a);
+}
+function fsPick(pass) {
+  var handle;
+  /* le choix du fichier doit suivre directement le toucher : on l'ouvre avant de calculer la clé */
+  window.showSaveFilePicker({ suggestedName: 'coach-mass-kves-copie-auto.json', types: [{ description: 'Coach-Mass-KVES', accept: { 'application/json': ['.json'] } }] }).then(function (h) {
+    handle = h;
+    if (!pass) return null;
+    var salt = rnd(16), it = 250000;
+    return encKey(pass, salt, it).then(function (key) { return { key: key, salt: b64u(salt), it: it }; });
+  }).then(function (k) {
+    FS.h = handle; FS.k = k; FS.st = 'ok';
+    return Promise.all([fsPut('h', handle), fsPut('k', k)]);
+  }).then(function () { closeModal(); return fsWrite(); }).then(function () { render(); if (FS.st === 'ok') toast('Copie automatique activée.'); }).catch(function (e) {
+    if (e && e.name === 'AbortError') return;
+    toast('Copie automatique impossible dans ce navigateur.');
+  });
+}
+function fsPerm() {
+  if (!FS.h) return;
+  FS.h.requestPermission({ mode: 'readwrite' }).then(function (p) { FS.st = p === 'granted' ? 'ok' : 'perm'; if (p === 'granted') return fsWrite(); }).then(function () { render(); }).catch(function () {});
+}
+function fsOff() { FS.h = null; FS.k = null; FS.st = ''; FS.last = ''; Promise.all([fsPut('h', null), fsPut('k', null)]).catch(function () {}); render(); }
+fsLoad();
+
+/* une autre fenêtre de l'appli a enregistré : on fusionne ses données (rien n'est écrasé) */
+window.addEventListener('storage', function (e) {
+  if (e.key !== KEY || !e.newValue) return;
+  try {
+    var o = JSON.parse(e.newValue);
+    if (!o || schemaOf(o) > SCHEMA) return;
+    WTOK = localStorage.getItem(KEY + '-w');
+    mergeInto(D, o);
+    var ae = document.activeElement;
+    if (!R && !(ae && /^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName))) render();
+  } catch (x) {}
+});
+
+/* Forcer la mise à jour : demande la dernière version au site et l'installe, sans toucher aux données.
+   Remplace les gestes dangereux (désinstaller, effacer les données du site) qui, eux, effacent tout. */
+var FORCING = false;
+function waitWaiting(reg, ms) {
+  return new Promise(function (res) {
+    var t0 = Date.now();
+    (function chk() {
+      if (reg.waiting) return res(reg.waiting);
+      if (Date.now() - t0 > ms || (!reg.installing && Date.now() - t0 > 4000)) return res(null);
+      setTimeout(chk, 400);
+    })();
+  });
+}
+function forceUpd() {
+  if (FORCING) return;
+  if (!navigator.serviceWorker) { window.location.reload(); return; }
+  FORCING = true; toast('Recherche d\'une nouvelle version…');
+  fetch('version.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (o) {
+    if (!o || !o.version) { toast('Pas de connexion : réessaie quand tu es en ligne.'); return; }
+    if (o.version === VERSION) { toast('Tu as déjà la dernière version.'); return; }
+    return navigator.serviceWorker.getRegistration().then(function (reg) {
+      if (!reg) { window.location.reload(); return; }
+      return reg.update().catch(function () {}).then(function () { return waitWaiting(reg, 60000); }).then(function (w) {
+        if (!w) {
+          modal('<h2>Mise à jour pas encore prête</h2><p>La nouvelle version est en ligne mais ne s\'est pas installée (fichier manquant ou connexion coupée). Tes données ne sont pas touchées. Réessaie dans quelques minutes.</p><button class="btn" data-act="modalclose">Compris</button>');
+          return;
+        }
+        return preUpdSnap().then(function () { ACCEPT = true; w.postMessage({ type: 'skip' }); toast('Mise à jour en cours…'); });
+      });
+    });
+  }).then(function () { FORCING = false; }, function () { FORCING = false; });
+}
+
 function modal(h) {
   var m = $('#modal');
   if (m.hidden) modal._prev = document.activeElement;
@@ -2925,6 +3194,7 @@ function updStep2() {
 function offerUpdate() {
   if (!PEND) return;
   if (PEND.v && PEND.v === VERSION) { try { PEND.w.postMessage({ type: 'skip' }); } catch (e) {} PEND = null; return; }
+  if (FORCING) return;
   if (PEND.v && P.ignUpd === PEND.v) { if (tab === 'more') render(); return; }
   if (R) { toast('Nouvelle version disponible : voir dans Plus.'); return; }
   updStep1();
@@ -2983,7 +3253,7 @@ document.addEventListener('click', function (ev) {
   else if (a === 'pinoffgo') pinOffGo();
   else if (a === 'updopen') updStep1();
   else if (a === 'updnext') updStep2();
-  else if (a === 'updgo') { if (PEND && PEND.w) { ACCEPT = true; try { PEND.w.postMessage({ type: 'skip' }); } catch (e) { window.location.reload(); } toast('Mise à jour en cours…'); } else closeModal(); }
+  else if (a === 'updgo') { if (PEND && PEND.w) { var pw = PEND.w; ACCEPT = true; toast('Mise à jour en cours…'); preUpdSnap().then(function () { try { pw.postMessage({ type: 'skip' }); } catch (e) { window.location.reload(); } }); } else closeModal(); }
   else if (a === 'updignore') { if (PEND) { P.ignUpd = PEND.v || '?'; save(); } closeModal(); toast('Mise à jour ignorée. Tu pourras la faire depuis Plus.'); render(); }
 });
 /* © KVES · Coach-Mass-KVES */

@@ -22,7 +22,10 @@ Etapes sur Android (Chrome, "Version pour ordinateur") :
  6. Plus > A propos doit afficher : version 12.1.1.1.1.
  7. Plus > Reglages > Sauvegarde > Sauvegarder maintenant, puis envoie le fichier sur Drive ou WhatsApp.
  8. Plus > Reglages > Coach > Tester la vibration. Si rien ne vibre, mets l'intensite sur Tres forte.
-Si la version reste ancienne : desinstalle l'application, rouvre l'adresse dans Chrome, reinstalle.
+Si la version reste ancienne : Plus > A propos > Forcer la mise a jour (depuis la 20.3).
+NE JAMAIS desinstaller l'application ni "Effacer les donnees" du site pour forcer une mise a jour :
+cela efface toutes les donnees (copies automatiques comprises), et aussi celles d'Auto-Manag-KVES,
+publiee a la meme adresse darkangeldaoud.github.io.
 Le nom et l'icone de l'ecran d'accueil Android ne changent parfois qu'apres quelques heures ou une reinstallation.
 Les dossiers src/ et tests/ et le fichier build.js (dans l'archive "complet") servent au developpement : facultatifs sur GitHub.
 Sur telephone, GitHub ne permet pas d'envoyer un dossier : envoie seulement les fichiers de la racine.
@@ -354,3 +357,17 @@ Version 20.2 : Plus > A propos contient un bouton "Decouvrir KVES (site de prese
 Version 19.22 : QR code de partage aux couleurs KVES (marine + vert, embleme hexagone + haltère au centre, correction H, marge de 4 modules), faisceau lumineux anime au-dessus du code, « Scanne-moi » et bouton « Montrer a un ami » en plein ecran (ecran maintenu allume). Les modules ne bougent jamais : le code reste scannable. Aucune donnee modifiee.
 Version 19.21 : logo KVES Services & Tech en vectoriel (SVG), net a toutes les tailles et plus leger (132 Ko au lieu de 509 Ko). Aucune donnee modifiee.
 Version 19.20 : nettete. Logo KVES Services & Tech (1800 px) et banniere de l ecran A propos (2400 px) en haute definition, icones (192, 512, maskable) redessinees en vectoriel, meme dessin. Aucune donnee ni fonction modifiee.
+
+--- Version 20.3 : protection des donnees et synchronisation ---
+ - Cause des pertes : desinstaller/reinstaller ou effacer les donnees du site (conseille autrefois ici) efface tout,
+   copies internes comprises ; deux fenetres ouvertes pouvaient aussi s'ecraser.
+ - Copie automatique avant chaque mise a jour (et version d'origine gardee lors d'une conversion des donnees).
+ - Plus > A propos > Forcer la mise a jour : installe la derniere version sans toucher aux donnees ;
+   explique si elle n'est pas encore prete (fichier manquant sur le site).
+ - Deux fenetres ouvertes : celle qui enregistre fusionne d'abord ce que l'autre a ecrit (plus d'ecrasement).
+ - Reglages > Synchroniser mes appareils : Envoyer mes donnees / Recevoir et fusionner (fichier chiffre au choix).
+   Fusion sans perte : seances reunies, suivi du jour champ par champ (le plus recent gagne), suppressions suivies.
+ - Importer propose Fusionner (conseille) ou Remplacer.
+ - Ordinateur (Chrome/Edge) : copie automatique dans un fichier choisi une fois (Drive, OneDrive...), chiffree au choix.
+ - Format des donnees 2 : identifiant par seance et dates de modification (ajoutes sans rien retirer).
+

@@ -4,7 +4,7 @@
 
 Un coach de poche pour prendre du muscle et du poids à la maison, sans salle de sport, sans compte et sans connexion internet.
 
-Version 20.2 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
+Version 20.3 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
 
 <p align="center">
   <img src="capture-aujourdhui.png" alt="Écran Aujourd'hui" width="23%">
@@ -188,6 +188,7 @@ Chaque fichier source porte la marque `© KVES · Coach-Mass-KVES`, qui apparaî
 | 19.19 | ARCHITECTURE.md + test automatique anti-boucle d'affichage |
 | 20.1 | Aliments en émojis (comme dans les vidéos KVES) dans les repas et la liste de courses |
 | 20.2 | Bouton « Découvrir KVES » dans Plus > À propos : ouvre le site de présentation (vitrine) |
+| 20.3 | Protection des données : copie avant chaque mise à jour, bouton « Forcer la mise à jour », fusion entre fenêtres ouvertes ; synchronisation téléphone/ordinateur par fichier (chiffré au choix) avec fusion sans perte ; copie automatique dans un fichier sur ordinateur |
 | 20.0 | Illustrations colorées : partenaire illustré selon l'objectif (8 personnages originaux), exercices montrés par un personnage avec mannequin coloré et pastilles séries/reps/repos, icônes d'aliments dans les repas et la liste de courses |
 | 19.23 | Animation d'ouverture plus lente (3 s au lieu de 1,5 s), touche pour passer |
 | 19.22 | QR code aux couleurs KVES (marine + vert, emblème au centre), animation « Scanne-moi » et plein écran « Montrer à un ami » |
@@ -315,6 +316,9 @@ Une idée, un problème, un merci ? Va dans **Plus > Donner mon avis**.
 - **Les données du suivi stockées dans le téléphone ne sont pas chiffrées par l'application.** Elles sont protégées par le verrouillage de ton téléphone. Les avis sont toujours chiffrés. Les sauvegardes et les photos exportées peuvent l'être, au choix (*Exporter chiffré*, voir ci-dessous).
 - **Sauvegarde en fichier.** *Plus > Réglages > Sauvegarde > Sauvegarder maintenant* crée un fichier et te propose de l'envoyer (Drive, WhatsApp, e-mail) ou de le télécharger. L'application te le rappelle tous les 7 jours par défaut (réglable). C'est la seule protection contre un téléphone perdu ou réinitialisé. Le fichier normal est lisible en clair : garde-le en lieu sûr, ou choisis **Exporter chiffré** (phrase secrète de 8 caractères minimum). Si tu oublies cette phrase, personne ne pourra récupérer la sauvegarde.
 - **Copies automatiques.** Une copie du jour est gardée dans Chrome (7 jours), ainsi qu'une copie avant chaque import, restauration ou effacement, et une copie des données si elles sont un jour abîmées. Elles protègent d'une erreur, pas d'un effacement des données de Chrome. *Réglages > Sauvegarde > Restaurer* les remet en place. L'import refuse un fichier invalide sans rien modifier.
+- **Mettre à jour sans risque (20.3).** N'efface jamais les données du site et ne désinstalle pas l'application pour la mettre à jour : ces gestes effacent tout, copies automatiques comprises (et aussi les données des autres applications KVES publiées à la même adresse). Utilise *Plus > À propos > Forcer la mise à jour*. Une copie est faite automatiquement avant chaque mise à jour.
+- **Synchroniser deux appareils (20.3).** *Réglages > Synchroniser mes appareils* : « Envoyer mes données » sur l'appareil utilisé, « Recevoir et fusionner » sur l'autre. Sans compte ni serveur, le fichier passe par le moyen de ton choix (Drive, WhatsApp à toi-même, câble), chiffré si tu veux. La fusion garde les séances des deux appareils ; pour un même jour, chaque saisie (poids, eau, repas…) garde sa version la plus récente ; une séance supprimée l'est aussi sur l'autre appareil. *Importer* propose désormais de fusionner ou de remplacer.
+- **Copie automatique dans un fichier (20.3, ordinateur avec Chrome ou Edge).** Tu choisis une fois un fichier (par exemple dans ton dossier Drive ou OneDrive) ; l'application y écrit après chaque changement, chiffré si tu veux. Ce fichier est hors du navigateur : il survit à un effacement complet. Le téléphone le reçoit avec « Recevoir et fusionner ».
 - **La clé du propriétaire** (boîte à avis) se sauvegarde à part, dans *Plus > Espace propriétaire*.
 - **Effacement.** *Réglages > Données > Effacer toutes les données*. Vider les données de Chrome efface aussi tout : exporte avant.
 - **Hors ligne.** Après la première ouverture, l'application fonctionne sans internet. Quand tu as internet, elle se met à jour toute seule. La version affichée dans *Plus > À propos* permet de vérifier.

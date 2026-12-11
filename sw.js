@@ -1,5 +1,5 @@
 /* © KVES · Coach-Mass-KVES */
-var CACHE = 'coach-masse-v20-2';
+var CACHE = 'coach-masse-v20-3';
 /* Fichiers indispensables : tout est mis en cache ou rien (pas de mélange d'anciens et de nouveaux fichiers). */
 var FILES = ['./', 'index.html', 'styles.css', 'theme-init.js', 'app.js', 'langues.js', 'donnees.js', 'version.json', 'banner.jpg', 'logo-kves.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 var OPTIONAL = ['avis-config.js', 'SIGNATURE-KVES.txt', 'SIGNATURE-KVES.sig', 'kves-cle-publique.txt'];
@@ -26,6 +26,8 @@ self.addEventListener('message', function (e) {
 self.addEventListener('fetch', function (e) {
   var u = new URL(e.request.url);
   if (e.request.method !== 'GET' || u.origin !== self.location.origin || /\/sw\.js$/.test(u.pathname)) return;
+  /* « Forcer la mise à jour » demande version.json sans cache : on laisse passer vers le réseau */
+  if (e.request.cache === 'no-store') return;
   e.respondWith(caches.open(CACHE).then(function (c) {
     return c.match(e.request, { ignoreSearch: true }).then(function (r) {
       if (r) return r;
