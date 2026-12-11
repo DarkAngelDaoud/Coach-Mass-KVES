@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '20.4';
+var VERSION = '20.5';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Tes données sont mieux protégées : copie automatique avant chaque mise à jour, et bouton « Forcer la mise à jour » dans À propos (plus besoin de désinstaller).', 'Nouveau dans Réglages : « Synchroniser mes appareils » fusionne tes séances du téléphone et de l\'ordinateur sans rien perdre, et « Importer » propose de fusionner.', 'Sur ordinateur : copie automatique de tes données dans un fichier de ton choix (Drive, OneDrive…).'];
+var NOTES = ['Profil plus simple : une case vide est signalée en rouge, et les exemples (ex. 175) ne ressemblent plus à une valeur saisie.', 'Si ton objectif est trop éloigné, le message te donne maintenant les poids à viser.', 'Prise de masse possible au-delà de 100 kg, et logo KVES plus léger.'];
 var CD = window.CM_DATA;
 if (!CD) { document.body.textContent = 'Fichier donnees.js introuvable : recharge la page ou réinstalle l\'application.'; return; }
 var STRETCH = CD.STRETCH, WARM = CD.WARM, EX = CD.EX, LEGS = CD.LEGS, FIG = CD.FIG, FIGS = CD.FIGS, MEALS = CD.MEALS, EXTRA = CD.EXTRA, BASE_KCAL = CD.BASE_KCAL, SHOPN = CD.SHOPN, SHOP_ORDER = CD.SHOP_ORDER, SLOTS = CD.SLOTS, EXTRA_OPTS = CD.EXTRA_OPTS, ZONES = CD.ZONES, MUSCLE_NAMES = CD.MUSCLE_NAMES, META = CD.META, HL = CD.HL, RISK = CD.RISK;
@@ -3580,8 +3580,10 @@ function showParq() {
 }
 function goalCheck(o, h, w, goal) {
   if (!(h > 0 && w > 0 && goal > 0)) return '';
-  if (o === 'masse' && goal / Math.pow(h / 100, 2) > 27) return 'Ce poids visé est trop élevé pour ta taille (IMC au-dessus de 27). Choisis un objectif plus bas ou parle à un médecin.';
-  if (Math.abs(goal - w) / w > 0.15) return 'Objectif trop éloigné (plus de 15 % de ton poids actuel). Fixe une première étape plus proche : tu pourras la relever ensuite.';
+  /* 20.5 : prise de masse : objectif limité à un IMC de 27, ou à +5 % du poids actuel si on est déjà au-dessus (avant : bloqué dès ~88 kg pour 1,80 m) */
+  if (o === 'masse') { var gmax = Math.floor(Math.max(27 * Math.pow(h / 100, 2), w * 1.05) * 2) / 2; if (goal > gmax) return trText('Ce poids visé est trop élevé pour ta taille. Vise au plus {1} kg pour commencer : tu pourras le relever ensuite.').replace('{1}', fmt(gmax)); }
+  /* 20.5 : le message donne la limite à saisir (15 % du poids actuel) */
+  if (Math.abs(goal - w) / w > 0.15) return trText('Objectif trop éloigné (plus de 15 % de ton poids actuel). Pour commencer, vise entre {1} et {2} kg : tu pourras le changer ensuite.').replace('{1}', fmt(Math.ceil(w * 0.85 * 2) / 2)).replace('{2}', fmt(Math.floor(w * 1.15 * 2) / 2));
   return '';
 }
 function parqCard() {
@@ -3616,10 +3618,10 @@ function showOnboarding() {
   var h = '<div class="onb"><h2>Ton profil</h2><p class="small">Pour adapter les calories et les conseils. Tout reste sur ton téléphone. Application réservée aux personnes de 18 ans et plus.</p>' +
     '<label class="f">Genre</label>' + segHtml('obg', OB.gender, GEN) +
     '<label class="f">Objectif</label>' + segHtml('obo', OB.obj, OBJ) +
-    '<div class="grid2"><label class="f">Âge<input type="number" inputmode="numeric" id="ob_age" value="' + v(P.age) + '" placeholder="25"></label>' +
-    '<label class="f">Taille (cm)<input type="number" inputmode="numeric" id="ob_h" value="' + v(P.height) + '" placeholder="175"></label>' +
-    '<label class="f">Poids actuel (kg)<input type="number" inputmode="decimal" step="0.1" id="ob_w" value="' + v(fmt(currentWeight()).replace(',', '.')) + '" placeholder="70"></label>' +
-    '<label class="f">Poids visé (kg)<input type="number" inputmode="decimal" step="0.5" id="ob_goal" value="' + v(P.goal) + '" placeholder="75"></label></div>' +
+    '<div class="grid2"><label class="f">Âge<input type="number" inputmode="numeric" id="ob_age" value="' + v(P.age) + '" placeholder="ex. 25"></label>' +
+    '<label class="f">Taille (cm)<input type="number" inputmode="numeric" id="ob_h" value="' + v(P.height) + '" placeholder="ex. 175"></label>' +
+    '<label class="f">Poids actuel (kg)<input type="number" inputmode="decimal" step="0.1" id="ob_w" value="' + v(fmt(currentWeight()).replace(',', '.')) + '" placeholder="ex. 70"></label>' +
+    '<label class="f">Poids visé (kg)<input type="number" inputmode="decimal" step="0.5" id="ob_goal" value="' + v(P.goal) + '" placeholder="ex. 75"></label></div>' +
     '<details class="cfg"><summary>Mensurations (facultatif, en cm)</summary><div class="grid2">' + MKEYS.map(function (k) { return '<label class="f">' + MLAB[k] + '<input type="number" inputmode="decimal" step="0.5" id="ob_m_' + k + '"></label>'; }).join('') + '</div></details>' +
     '<p class="small">Repères généraux, pas un avis médical. En cas de maladie, de traitement, de grossesse ou de doute, parle à un médecin avant de changer ton alimentation ou ton sport.</p>' +
     (P.healthOk ? '' : '<label class="meal"><input type="checkbox" id="ob_health"><span>J\'ai lu l\'avertissement santé et les conditions d\'utilisation (Plus > Légal).</span></label>') +
@@ -3629,22 +3631,27 @@ function showOnboarding() {
   modal(h);
 }
 function obErr(t) { var n = $('#obErr'); if (n) { n.textContent = t; n.hidden = !t; if (t) n.scrollIntoView({ block: 'nearest' }); } return false; }
+/* 20.5 : champ vide ou hors limites : message clair et curseur placé dans le champ concerné */
+function obErrAt(id, t) { var n = $('#' + id); obErr(t); if (n) { n.classList.add('inbad'); n.setAttribute('aria-invalid', 'true'); try { n.focus(); } catch (e) {} } return false; }
 function num(id) { var n = $('#' + id); return n ? parseFloat((n.value || '').replace(',', '.')) : NaN; }
 function saveOnboarding() {
   var age = num('ob_age'), h = num('ob_h'), w = num('ob_w'), goal = num('ob_goal'), o = OB.obj;
-  if (!(age >= 1)) return obErr('Indique ton âge.');
+  document.querySelectorAll('.onb .inbad').forEach(function (n) { n.classList.remove('inbad'); n.removeAttribute('aria-invalid'); });
+  if (!(age >= 1)) return obErrAt('ob_age', 'Indique ton âge.');
   if (age < 18) return obErr('Cette application est réservée aux personnes de 18 ans et plus. Reviens à tes 18 ans ou demande conseil à un professionnel.');
   if (age > 99) return obErr('Âge invalide.');
-  if (!(h >= 120 && h <= 230)) return obErr('Taille invalide (entre 120 et 230 cm).');
-  if (!(w >= 35 && w <= 250)) return obErr('Poids actuel invalide (entre 35 et 250 kg).');
+  if (isNaN(h)) return obErrAt('ob_h', 'Indique ta taille (en cm).');
+  if (!(h >= 120 && h <= 230)) return obErrAt('ob_h', 'Taille invalide (entre 120 et 230 cm).');
+  if (isNaN(w)) return obErrAt('ob_w', 'Indique ton poids actuel (en kg).');
+  if (!(w >= 35 && w <= 250)) return obErrAt('ob_w', 'Poids actuel invalide (entre 35 et 250 kg).');
   if (o === 'tonif' || o === 'maintien') { if (!(goal >= 35 && goal <= 250)) goal = w; }
-  if (!(goal >= 35 && goal <= 250)) return obErr('Indique ton poids visé.');
+  if (!(goal >= 35 && goal <= 250)) return obErrAt('ob_goal', 'Indique ton poids visé.');
   if (o === 'masse' && goal <= w) return obErr('Pour une prise de masse, ton poids visé doit être supérieur à ton poids actuel.');
   if (o === 'perte' && goal >= w) return obErr('Pour perdre du poids, ton poids visé doit être inférieur à ton poids actuel.');
   var imc = goal / Math.pow(h / 100, 2);
   if (o === 'perte' && imc < 18.5) return obErr('Ce poids visé est trop bas pour ta taille (IMC sous 18,5). Choisis un objectif plus haut ou parle à un médecin.');
   if (!P.healthOk) { var hc = $('#ob_health'); if (!hc || !hc.checked) return obErr('Coche la case pour confirmer que tu as lu l\'avertissement santé.'); }
-  var gc = goalCheck(o, h, w, goal); if (gc) return obErr(gc);
+  var gc = goalCheck(o, h, w, goal); if (gc) return obErrAt('ob_goal', gc);
   var fresh = !userHasData(), changed = obj() !== o;
   P.gender = OB.gender; P.obj = o; P.age = Math.round(age); P.height = Math.round(h); P.goal = goal; P.onboarded = true; P.healthOk = true;
   if (fresh) { P.w0 = w; P.start = today(); }

@@ -1,8 +1,8 @@
 {
- "version": "20.4",
+ "version": "20.5",
  "notes": [
-  "Le mot de passe de l'appli chiffre maintenant tes données sur le téléphone (séances, suivi, photos, copies de secours) : sans lui, elles sont illisibles.",
-  "Si tu avais déjà un mot de passe, tes données sont chiffrées automatiquement à la prochaine ouverture.",
-  "Mot de passe oublié = données effacées : garde une sauvegarde à jour."
+  "Profil plus simple : une case vide est signalée en rouge, et les exemples (ex. 175) ne ressemblent plus à une valeur saisie.",
+  "Si ton objectif est trop éloigné, le message te donne maintenant les poids à viser.",
+  "Prise de masse possible au-delà de 100 kg, et logo KVES plus léger."
  ]
 }

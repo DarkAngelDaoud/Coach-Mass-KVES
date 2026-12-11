@@ -49,6 +49,9 @@ p { margin: 0; }
 label.f { display: flex; flex-direction: column; gap: 4px; font-size: 0.8rem; color: var(--muted); }
 input[type="number"], input[type="text"] { font: inherit; font-size: 1.05rem; color: var(--fg); background: var(--surface2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; width: 100%; min-height: 46px; }
 input:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+/* 20.5 : une indication (ex. 175) ne doit pas ressembler à une valeur saisie ; champ à corriger en rouge */
+input::placeholder { color: var(--muted); opacity: 0.6; font-style: italic; }
+input.inbad { border: 2px solid #E5484D; }
 .seg { display: flex; gap: 6px; }
 .seg button { flex: 1; min-height: 46px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface2); color: var(--fg); font: inherit; font-weight: 700; }
 .seg button.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }

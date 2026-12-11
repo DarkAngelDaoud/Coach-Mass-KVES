@@ -383,3 +383,14 @@ Version 19.20 : nettete. Logo KVES Services & Tech (1800 px) et banniere de l ec
  - Ordinateur (Chrome/Edge) : copie automatique dans un fichier choisi une fois (Drive, OneDrive...), chiffree au choix.
  - Format des donnees 2 : identifiant par seance et dates de modification (ajoutes sans rien retirer).
 
+
+--- Version 20.5 : profil debloque au-dela de 100 kg, logo allege ---
+ - Bug signale ("bloque a 100 kg et plus, la taille aussi") : la case Taille etait vide, l'exemple gris
+   "175" ressemblait a une valeur. Exemples maintenant ecrits "ex. 175" en italique ; une case vide
+   donne "Indique ta taille" (ou ton poids), case en rouge et curseur dedans.
+ - Objectif a plus de 15 % du poids actuel : regle gardee (choix du 11/12) ; le message donne les
+   limites (ex. 118 kg -> entre 100,5 et 135,5 kg).
+ - Prise de masse : limite IMC 27 ou +5 % du poids actuel (avant : impossible au-dessus de ~88 kg
+   pour 1,80 m, meme en changeant la taille).
+ - logo-kves.svg : 132 Ko -> 38 Ko, meme dessin (coordonnees relatives arrondies).
+ - Chiffrement de la 20.4 inchange. Aucune donnee modifiee.

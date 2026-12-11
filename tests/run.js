@@ -912,6 +912,29 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   await pg.click('[data-act=lockforgot]'); await pg.waitForTimeout(500);
   t('verrou : code oublié efface le code et déverrouille', !(await pg.isVisible('#lockpin')) && (await pg.evaluate(function () { return localStorage.getItem('coach-masse-pin-v1'); })) === null);
   await pg.context().close();
+  /* 20.5 : profil : taille vide (l'indication « ex. 175 » n'est pas une valeur) et prise de masse au-delà de 100 kg */
+  async function obTry(o, h, w, g) {
+    var q = await newPage(br, { onb: true }); await q.goto(url); await q.waitForSelector('#ob_age');
+    await q.click('[data-act=obo][data-v=' + o + ']'); await q.fill('#ob_age', '34');
+    if (h) await q.fill('#ob_h', String(h)); await q.fill('#ob_w', String(w)); await q.fill('#ob_goal', String(g));
+    var c = await q.$('#ob_health'); if (c) await c.check();
+    await q.click('[data-act=obsave]'); await q.waitForTimeout(250);
+    var r = await q.evaluate(function () { var n = document.querySelector('#obErr'), a = document.activeElement; return { err: n && !n.hidden ? n.textContent : '', focus: a ? a.id : '', ph: document.querySelector('#ob_h') ? document.querySelector('#ob_h').placeholder : '', w0: window.__coach.D().profile.w0 }; });
+    await q.context().close(); return r;
+  }
+  var ob1 = await obTry('perte', 0, 118, 100);
+  t('profil : indication de taille marquée « ex. » (pas une valeur)', /^ex\. /.test(ob1.ph), ob1.ph);
+  t('profil : taille vide : message clair et curseur dans le champ Taille', /Indique ta taille/.test(ob1.err) && ob1.focus === 'ob_h', ob1);
+  var ob2 = await obTry('perte', 175, 118, 101);
+  t('profil : perte de poids à 118 kg acceptée', ob2.err === '' && ob2.w0 === 118, ob2);
+  var ob2b = await obTry('perte', 175, 118, 100);
+  t('profil : objectif à plus de 15 % : le message donne les limites à saisir', /entre 100,5 et 135,5 kg/.test(ob2b.err) && ob2b.focus === 'ob_goal', ob2b);
+  var ob3 = await obTry('masse', 180, 105, 110);
+  t('profil : prise de masse à 105 kg acceptée (+5 %)', ob3.err === '' && ob3.w0 === 105, ob3);
+  var ob4 = await obTry('masse', 180, 105, 118);
+  t('profil : prise de masse trop haute : le message donne le poids maximal', /au plus 110,0 kg/.test(ob4.err) && ob4.focus === 'ob_goal', ob4);
+  var ob5 = await obTry('masse', 180, 70, 80);
+  t('profil : prise de masse ordinaire toujours acceptée', ob5.err === '', ob5);
   /* 17.2 : illustrations des étirements */
   pg = await newPage(br); await pg.goto(url); await pg.waitForSelector('#nav');
   await pg.click('#nav [data-v=train]'); await pg.click('[data-act=start]');
