@@ -17,6 +17,7 @@ Merci de ne pas publier la faille avant qu'elle soit corrigée. Précise : la ve
 - Politique de sécurité de contenu (CSP) stricte et nettoyage des données importées depuis une sauvegarde.
 
 ## Limites connues
-- Les données stockées dans le téléphone ne sont pas chiffrées par l'application (elles dépendent du verrouillage de l'appareil). Le code PIN verrouille l'écran de l'application mais ne chiffre pas ces données.
+- Sans mot de passe, les données stockées dans le téléphone ne sont pas chiffrées par l'application (elles dépendent du verrouillage de l'appareil). Avec un mot de passe (depuis la 20.4), elles sont chiffrées : PBKDF2-SHA256 600 000 itérations, AES-256-GCM (données, copie de sécurité, copies automatiques, photos). Le nombre de séances et de jours de chaque copie automatique reste lisible, pour la liste des copies.
+- La clé des données reste en mémoire tant que l'application est ouverte, même quand l'écran se verrouille après une minute d'absence.
 - Les sauvegardes et les exports de photos peuvent être chiffrés (Réglages > Sauvegarde > Exporter chiffré : PBKDF2-SHA256, AES-256-GCM), mais restent en clair si tu choisis l'export normal. Phrase secrète oubliée = fichier irrécupérable.
 - L'identité de l'expéditeur d'un avis n'est pas vérifiée.

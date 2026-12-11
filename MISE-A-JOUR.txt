@@ -358,6 +358,18 @@ Version 19.22 : QR code de partage aux couleurs KVES (marine + vert, embleme hex
 Version 19.21 : logo KVES Services & Tech en vectoriel (SVG), net a toutes les tailles et plus leger (132 Ko au lieu de 509 Ko). Aucune donnee modifiee.
 Version 19.20 : nettete. Logo KVES Services & Tech (1800 px) et banniere de l ecran A propos (2400 px) en haute definition, icones (192, 512, maskable) redessinees en vectoriel, meme dessin. Aucune donnee ni fonction modifiee.
 
+--- Version 20.4 : donnees chiffrees avec le mot de passe ---
+ - Le mot de passe de l'appli (Reglages > Verrouillage par mot de passe) chiffre maintenant les donnees sur l'appareil,
+   comme Auto-Manag : PBKDF2-SHA256 600 000 iterations -> cle qui protege une cle de donnees AES-256-GCM.
+ - Chiffres : donnees (localStorage), copie de securite (cache), copies automatiques (IndexedDB), photos de progression.
+   Chaque copie chiffree porte la cle protegee : une copie retrouvee seule s'ouvre avec le mot de passe.
+ - Sans mot de passe : rien ne change (donnees en clair, protegees par le verrouillage du telephone).
+ - Migration : un mot de passe deja actif est converti a la premiere ouverture, toutes les copies sont rechiffrees.
+   Retirer le mot de passe remet tout en clair.
+ - Mot de passe oublie = donnees effacees (comme avant). Garder une sauvegarde a jour.
+ - Non chiffres par cette option : sauvegardes exportees et copie automatique dans un fichier (chiffrement au choix, deja propose).
+ - Nouveau fichier : aucun. Fichiers modifies : app.js, langues.js, sw.js, version.json, index.html inchange.
+
 --- Version 20.3 : protection des donnees et synchronisation ---
  - Cause des pertes : desinstaller/reinstaller ou effacer les donnees du site (conseille autrefois ici) efface tout,
    copies internes comprises ; deux fenetres ouvertes pouvaient aussi s'ecraser.

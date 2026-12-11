@@ -1,8 +1,8 @@
 {
- "version": "20.3",
+ "version": "20.4",
  "notes": [
-  "Tes données sont mieux protégées : copie automatique avant chaque mise à jour, et bouton « Forcer la mise à jour » dans À propos (plus besoin de désinstaller).",
-  "Nouveau dans Réglages : « Synchroniser mes appareils » fusionne tes séances du téléphone et de l'ordinateur sans rien perdre.",
-  "Sur ordinateur : copie automatique de tes données dans un fichier de ton choix (Drive, OneDrive…)."
+  "Le mot de passe de l'appli chiffre maintenant tes données sur le téléphone (séances, suivi, photos, copies de secours) : sans lui, elles sont illisibles.",
+  "Si tu avais déjà un mot de passe, tes données sont chiffrées automatiquement à la prochaine ouverture.",
+  "Mot de passe oublié = données effacées : garde une sauvegarde à jour."
  ]
 }
