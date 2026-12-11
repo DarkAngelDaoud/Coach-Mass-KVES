@@ -484,6 +484,80 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   await pl.reload(); await pl.waitForSelector('#lockpin');
   await pl.fill('#lockpin', '4821'); await pl.keyboard.press('Enter'); await pl.waitForTimeout(700);
   t('verrou : un ancien code numérique (4821) déverrouille toujours', !(await pl.isVisible('#lockpin')));
+  /* 20.4 : l'ancien verrou est converti en coffre chiffré au premier déverrouillage */
+  await pl.waitForTimeout(1500);
+  var lg20 = await pl.evaluate(function () { return [JSON.parse(localStorage.getItem('coach-masse-pin-v1')), localStorage.getItem('coach-masse-v1')]; });
+  t('20.4 : ancien verrou converti (enveloppe v2, 600 000 itérations, données chiffrées)', lg20[0] && lg20[0].v === 2 && lg20[0].it === 600000 && !lg20[0].h && lg20[1].indexOf('{"cmE":1,') === 0, lg20[0]);
+  /* 20.4 : le mot de passe chiffre les données, les copies et les photos */
+  var cz = await newPage(br); await cz.goto(url); await cz.waitForSelector('#nav');
+  await cz.evaluate(function () {
+    var D = window.__coach.D(), d = (new Date()).toISOString().slice(0, 10);
+    D.profile.name = 'ZebreSecret'; D.logs[d] = { weight: 77.7 };
+    D.sessions.push({ date: d, min: 30, sets: 9, rpe: 3 }, { date: d, min: 20, sets: 6, rpe: 2 }); window.__coach.save();
+    /* une photo en clair avant d'activer le mot de passe */
+    return new Promise(function (res) {
+      var q = indexedDB.open('coach-masse-ph', 1); q.onupgradeneeded = function () { q.result.createObjectStore('p', { keyPath: 'id' }); };
+      q.onsuccess = function () { var x = q.result.transaction('p', 'readwrite'); x.objectStore('p').put({ id: 'p1', date: d, blob: new Blob([new Uint8Array([255, 216, 255, 1, 2, 3])], { type: 'image/jpeg' }) }); x.oncomplete = function () { q.result.close(); res(); }; };
+    });
+  });
+  /* copie automatique (quitter l'appli) avant d'activer le mot de passe */
+  await cz.evaluate(function () { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.visibilityState; });
+  await cz.waitForTimeout(800);
+  await cz.click('#nav [data-v=more]');
+  t('20.4 : la carte du mot de passe annonce le chiffrement', /chiffre aussi tes données/.test(await cz.textContent('#view')));
+  await cz.click('[data-act=pinset]'); await cz.fill('#pin1', 'Kves2026'); await cz.fill('#pin2', 'Kves2026'); await cz.click('[data-act=pinsave]');
+  await cz.waitForTimeout(3500);
+  function store20(pg) {
+    return pg.evaluate(function () {
+      function all(db, st) { return new Promise(function (res) { var q = indexedDB.open(db, 1); q.onsuccess = function () { try { var r = q.result.transaction(st).objectStore(st).getAll(); r.onsuccess = function () { q.result.close(); res(r.result); }; } catch (e) { res([]); } }; q.onerror = function () { res([]); }; }); }
+      return Promise.all([all('coach-masse-bk', 'snaps'), all('coach-masse-ph', 'p'), caches.open('coach-masse-safe').then(function (c) { return c.match('./copie-securite'); }).then(function (r) { return r ? r.text() : ''; })]).then(function (a) {
+        return { data: localStorage.getItem('coach-masse-v1'), pin: localStorage.getItem('coach-masse-pin-v1'), bk: a[0].map(function (r) { return r.json; }), ph: a[1].map(function (x) { return { blob: !!x.blob, eb: !!x.eb }; }), safe: a[2] };
+      });
+    });
+  }
+  var s20 = await store20(cz);
+  t('20.4 : données chiffrées dans le stockage (aucun texte en clair)', s20.data.indexOf('{"cmE":1,') === 0 && s20.data.indexOf('ZebreSecret') < 0 && s20.data.indexOf('77.7') < 0, s20.data.slice(0, 60));
+  t('20.4 : copies automatiques chiffrées', s20.bk.length > 0 && s20.bk.every(function (j) { return j.indexOf('{"cmE":1,') === 0; }), s20.bk.map(function (j) { return j.slice(0, 20); }));
+  t('20.4 : copie de sécurité chiffrée', s20.safe.indexOf('ZebreSecret') < 0 && s20.safe.indexOf('"enc":') > 0 && s20.safe.indexOf('"data":') < 0, s20.safe.slice(0, 80));
+  t('20.4 : photos chiffrées', s20.ph.length === 1 && s20.ph[0].eb && !s20.ph[0].blob, s20.ph);
+  t('20.4 : mot de passe non stocké (enveloppe seule)', s20.pin.indexOf('Kves2026') < 0 && JSON.parse(s20.pin).v === 2);
+  await cz.reload(); await cz.waitForSelector('#lockpin'); await cz.waitForTimeout(1500);
+  var lk20 = await cz.evaluate(function () { return [window.__coach.D().sessions.length, localStorage.getItem('coach-masse-v1').indexOf('{"cmE":1,')]; });
+  t('20.4 : verrouillé, rien n\'est déchiffré ni écrasé', lk20[0] === 0 && lk20[1] === 0, lk20);
+  await cz.fill('#lockpin', 'Kves2025'); await cz.click('[data-act=lockgo]'); await cz.waitForTimeout(1500);
+  t('20.4 : mauvais mot de passe refusé, données intactes', await cz.isVisible('#lockpin') && (await cz.evaluate(function () { return localStorage.getItem('coach-masse-v1').indexOf('{"cmE":1,') === 0 && window.__coach.D().sessions.length === 0; })));
+  await cz.fill('#lockpin', 'Kves2026'); await cz.click('[data-act=lockgo]'); await cz.waitForTimeout(2000);
+  var op20 = await cz.evaluate(function () { var D = window.__coach.D(); return [D.sessions.length, D.profile.name]; });
+  t('20.4 : bon mot de passe : données déchiffrées', !(await cz.isVisible('#lockpin')) && op20[0] === 2 && op20[1] === 'ZebreSecret', op20);
+  await cz.evaluate(function () { var D = window.__coach.D(); D.sessions.push({ date: D.sessions[0].date, min: 10, sets: 3, rpe: 1 }); window.__coach.save(); });
+  await cz.waitForTimeout(800);
+  t('20.4 : photo chiffrée relue après déverrouillage', (await cz.evaluate(function () { return new Promise(function (res) { var q = indexedDB.open('coach-masse-ph', 1); q.onsuccess = function () { var r = q.result.transaction('p').objectStore('p').getAll(); r.onsuccess = function () { q.result.close(); res(r.result.length); }; }; }); })) === 1 && (await cz.evaluate(function () { window.__coach.setTab('track'); return new Promise(function (res) { setTimeout(function () { res(document.querySelectorAll('img[src^="blob:"]').length); }, 1200); }); })) >= 1);
+  await cz.reload(); await cz.waitForSelector('#lockpin'); await cz.fill('#lockpin', 'Kves2026'); await cz.keyboard.press('Enter'); await cz.waitForTimeout(2000);
+  t('20.4 : modification enregistrée chiffrée puis relue', (await cz.evaluate(function () { return window.__coach.D().sessions.length; })) === 3 && (await cz.evaluate(function () { return localStorage.getItem('coach-masse-v1').indexOf('{"cmE":1,'); })) === 0);
+  await cz.click('#nav [data-v=more]'); await cz.click('[data-act=pinoff]');
+  await cz.fill('#pin1', 'Kves2026'); await cz.click('[data-act=pinoffgo]'); await cz.waitForTimeout(3000);
+  s20 = await store20(cz);
+  var pl20 = null; try { pl20 = JSON.parse(s20.data); } catch (e) {}
+  t('20.4 : mot de passe retiré : tout redevient lisible', !s20.pin && pl20 && pl20.sessions.length === 3 && s20.bk.every(function (j) { return j.indexOf('{"cmE":1,') < 0; }) && s20.ph.length === 1 && s20.ph[0].blob && !s20.ph[0].eb && s20.safe.indexOf('ZebreSecret') > 0, { bk: s20.bk.map(function (j) { return j.slice(0, 12); }), ph: s20.ph, safe: s20.safe.slice(0, 40) });
+  t('20.4 : aucune erreur', cz.errs.length === 0, cz.errs);
+  await cz.context().close();
+  /* 20.4 : copie chiffrée retrouvée après perte du stockage local : le mot de passe la rouvre */
+  var rz = await newPage(br, { onb: true }); await rz.goto(url); await rz.waitForSelector('#nav');
+  await rz.evaluate(function () { var D = window.__coach.D(), d = (new Date()).toISOString().slice(0, 10); D.profile.onboarded = true; D.sessions.push({ date: d, min: 30, sets: 9, rpe: 3 }); window.__coach.save(); });
+  await rz.evaluate(function () { if (document.querySelector('#modal') && !document.querySelector('#modal').hidden) document.querySelector('#modal').hidden = true; });
+  await rz.click('#nav [data-v=more]');
+  await rz.click('[data-act=pinset]'); await rz.fill('#pin1', 'Kves2026'); await rz.fill('#pin2', 'Kves2026'); await rz.click('[data-act=pinsave]');
+  await rz.waitForTimeout(3500);
+  await rz.evaluate(function () { localStorage.removeItem('coach-masse-v1'); localStorage.removeItem('coach-masse-v1-w'); localStorage.removeItem('coach-masse-pin-v1'); });
+  await rz.reload(); await rz.waitForSelector('#nav'); await rz.waitForSelector('[data-act=rcgo]', { timeout: 8000 });
+  await rz.click('[data-act=rcgo]'); await rz.waitForSelector('[data-act=rcpass]');
+  await rz.fill('#pin1', 'mauvais1'); await rz.click('[data-act=rcpass]'); await rz.waitForTimeout(1500);
+  t('20.4 : copie chiffrée : mauvais mot de passe refusé', /incorrect/.test(await rz.textContent('#pinmsg')));
+  await rz.fill('#pin1', 'Kves2026'); await rz.click('[data-act=rcpass]'); await rz.waitForTimeout(2500);
+  var rc20 = await rz.evaluate(function () { return [window.__coach.D().sessions.length, (JSON.parse(localStorage.getItem('coach-masse-pin-v1') || '{}')).v, localStorage.getItem('coach-masse-v1').indexOf('{"cmE":1,')]; });
+  t('20.4 : copie chiffrée restaurée, mot de passe remis en place', rc20[0] === 1 && rc20[1] === 2 && rc20[2] === 0, rc20);
+  t('20.4 : restauration sans erreur', rz.errs.length === 0, rz.errs);
+  await rz.context().close();
   await pl.context().close();
   /* 18.8 : carte principale à jauge */
   var pa = await newPage(br); await pa.goto(url); await pa.waitForSelector('#nav');
@@ -819,7 +893,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   t('verrou : codes différents refusés', /ne correspondent pas/.test(await pg.textContent('#pinmsg')));
   await pg.fill('#pin2', 'Kves2026'); await pg.click('[data-act=pinsave]'); await pg.waitForTimeout(600);
   var rec = await pg.evaluate(function () { return localStorage.getItem('coach-masse-pin-v1'); });
-  t('verrou : code enregistré sous forme d\'empreinte (pas en clair)', !!rec && rec.indexOf('4821') < 0 && /"h":/.test(rec), rec);
+  t('verrou : mot de passe jamais stocké en clair (20.4 : clé enveloppée seulement)', !!rec && rec.indexOf('4821') < 0 && rec.indexOf('Kves2026') < 0 && /"v":2/.test(rec) && /"k":/.test(rec), rec);
   await pg.reload(); await pg.waitForSelector('#lockpin');
   t('verrou : écran de verrouillage à l\'ouverture', await pg.isVisible('#lockpin'));
   await pg.fill('#lockpin', '0000'); await pg.click('[data-act=lockgo]'); await pg.waitForTimeout(600);
