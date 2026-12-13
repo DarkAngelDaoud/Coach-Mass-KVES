@@ -130,7 +130,7 @@ var D;
 var NEWER = false, STORE_EMPTY = false, RAW_MIG = null, WTOK = null, SNAP = null;
 /* 20.4 : données chiffrées (mot de passe actif). VK = clé des données (AES-256-GCM, non exportable), VW = clé enveloppée par le mot de passe,
    ENC_RAW = données chiffrées pas encore ouvertes (écran verrouillé) : tant qu'il est rempli, rien n'est écrit. */
-var VK = null, VW = null, ENC_RAW = null, VQ = Promise.resolve(), V_IT = 600000, ENV_PRE = '{"cmE":1,';
+var VK = null, VW = null, ENC_RAW = null, ENC_DEV = false, DK_P = null, VQ = Promise.resolve(), V_IT = 600000, ENV_PRE = '{"cmE":1,', ENV_DEV = '{"cmE":2,';
 /* lit le texte des données (en clair) : stored = ce qui est réellement dans le stockage (gardé tel quel pour les copies « version plus récente ») */
 function loadRaw(txt, stored) {
   var rawD = JSON.parse(txt || 'null');
@@ -142,7 +142,7 @@ function loadRaw(txt, stored) {
 try {
   WTOK = localStorage.getItem(KEY + '-w');
   var rawS = localStorage.getItem(KEY);
-  if (isEnv(rawS)) { ENC_RAW = rawS; D = defaults(); } else loadRaw(rawS, rawS);
+  if (isEnv(rawS)) { ENC_RAW = rawS; ENC_DEV = isDevEnv(rawS); D = defaults(); } else loadRaw(rawS, rawS);
 } catch (e) { D = defaults(); try { window.__cmCorrupt = localStorage.getItem(KEY); } catch (e2) {} }
 var P = D.profile;
 SNAP = snapOf(D);
@@ -2850,8 +2850,39 @@ function pinCheck(pin) { var r = pinRec(); if (!r) return Promise.resolve(true);
    Le mot de passe (PBKDF2-SHA256, 600 000 itérations) protège une clé aléatoire de 256 bits (« enveloppe » w),
    et cette clé chiffre en AES-256-GCM : les données (localStorage), la copie de sécurité (cache), les copies automatiques (IndexedDB) et les photos.
    Chaque texte chiffré porte l'enveloppe : une copie retrouvée seule reste ouvrable avec le mot de passe. */
-function isEnv(s) { return typeof s === 'string' && s.slice(0, ENV_PRE.length) === ENV_PRE; }
-function vEnvOf(s) { var o = JSON.parse(s); if (!o || o.cmE !== 1 || !o.w || typeof o.iv !== 'string' || typeof o.ct !== 'string') throw new Error('format'); return o; }
+function isPassEnv(s) { return typeof s === 'string' && s.slice(0, ENV_PRE.length) === ENV_PRE; }
+function isDevEnv(s) { return typeof s === 'string' && s.slice(0, ENV_DEV.length) === ENV_DEV; }
+function isEnv(s) { return isPassEnv(s) || isDevEnv(s); }
+function vEnvOf(s) { var o = JSON.parse(s); if (!o || (o.cmE !== 1 && o.cmE !== 2) || (o.cmE === 1 && !o.w) || typeof o.iv !== 'string' || typeof o.ct !== 'string') throw new Error('format'); return o; }
+function dkGet() {
+  if (DK_P) return DK_P;
+  if (!pinOk() || !window.indexedDB) return Promise.reject(new Error('indispo'));
+  DK_P = new Promise(function (res, rej) {
+    try {
+      var q = indexedDB.open('coach-masse-dk', 1);
+      q.onupgradeneeded = function () { if (!q.result.objectStoreNames.contains('k')) q.result.createObjectStore('k'); };
+      q.onsuccess = function () { res(q.result); };
+      q.onerror = function () { rej(q.error); };
+    } catch (e) { rej(e); }
+  }).then(function (db) {
+    return new Promise(function (res, rej) {
+      var tx = db.transaction('k', 'readonly'), req = tx.objectStore('k').get('dk');
+      req.onsuccess = function () { res(req.result || null); };
+      req.onerror = function () { rej(req.error); };
+    }).then(function (key) {
+      if (key) return key;
+      return subtle().generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']).then(function (nk) {
+        return new Promise(function (res, rej) {
+          var tx = db.transaction('k', 'readwrite'), req = tx.objectStore('k').put(nk, 'dk');
+          tx.oncomplete = function () { res(nk); };
+          tx.onerror = function () { rej(tx.error); };
+          req.onerror = function () { rej(req.error); };
+        });
+      });
+    });
+  }).catch(function (e) { DK_P = null; throw e; });
+  return DK_P;
+}
 function vRec(w) { return { v: 2, s: w.s, it: w.it, iv: w.iv, k: w.k }; }
 function vKek(pass, salt, it) {
   return subtle().importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']).then(function (k) {
@@ -2866,6 +2897,7 @@ function vUnwrap(pass, w) {
 function vEnc(txt) {
   var iv = rnd(12), w = VW;
   return subtle().encrypt({ name: 'AES-GCM', iv: iv }, VK, new TextEncoder().encode(txt)).then(function (ct) {
+    if (!w) return ENV_DEV + '"iv":"' + b64u(iv) + '","ct":"' + b64u(new Uint8Array(ct)) + '"}';
     return ENV_PRE + '"w":' + JSON.stringify({ s: w.s, it: w.it, iv: w.iv, k: w.k }) + ',"iv":"' + b64u(iv) + '","ct":"' + b64u(new Uint8Array(ct)) + '"}';
   });
 }
@@ -2878,37 +2910,44 @@ function vText(s) { if (typeof s !== 'string') return Promise.reject(new Error('
 /* écriture des données : en clair sans mot de passe ; sinon chiffrée, dans l'ordre des enregistrements */
 function storeWrite(json) {
   WTOK = b64u(rnd(9)); var tok = WTOK;
-  if (!VK) { localStorage.setItem(KEY, json); localStorage.setItem(KEY + '-w', tok); return; }
+  if (!VK && (pinRec() || !pinOk() || !window.indexedDB)) { localStorage.setItem(KEY, json); localStorage.setItem(KEY + '-w', tok); return; }
   VQ = VQ.then(function () {
-    var r = pinRec();
-    /* mot de passe changé ou retiré ailleurs (autre fenêtre) : on n'écrit pas avec une clé périmée */
-    if (!r || r.k !== VW.k) { location.reload(); return; }
-    return vEnc(json).then(function (e) { localStorage.setItem(KEY, e); localStorage.setItem(KEY + '-w', tok); });
+    var p = VK ? Promise.resolve() : dkGet().then(function (k) { if (!VK) VK = k; });
+    return p.then(function () {
+      var r = pinRec();
+      /* mot de passe activé, changé ou retiré ailleurs (autre fenêtre) : on n'écrit pas avec une clé périmée */
+      if (VW && (!r || r.k !== VW.k)) { location.reload(); return; }
+      if (!VW && r) { location.reload(); return; }
+      return vEnc(json).then(function (e) { localStorage.setItem(KEY, e); localStorage.setItem(KEY + '-w', tok); });
+    });
   }).catch(function () { try { saveFlag(false); } catch (e) {} });
 }
 /* activer : nouvelle clé de données, enveloppée par le mot de passe, puis tout est réécrit chiffré */
 function vStart(pass) {
-  var raw = rnd(32), salt = rnd(16), iv = rnd(12);
+  var raw = rnd(32), salt = rnd(16), iv = rnd(12), old = VK;
   return vKek(pass, salt, V_IT).then(function (kek) { return subtle().encrypt({ name: 'AES-GCM', iv: iv }, kek, raw); }).then(function (k) {
     VW = { s: b64u(salt), it: V_IT, iv: b64u(iv), k: b64u(new Uint8Array(k)) };
     return subtle().importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
   }).then(function (key) {
     raw.fill(0); VK = key;
     localStorage.setItem(PIN_KEY, JSON.stringify(vRec(VW)));
-    return vReseal(null);
+    return vReseal(old);
   });
 }
 /* retirer : tout est réécrit en clair */
 function vStop() {
-  var old = VK; VK = null; VW = null;
+  var old = VK;
   try { localStorage.removeItem(PIN_KEY); } catch (e) {}
-  return vReseal(old);
+  return (pinOk() && window.indexedDB ? dkGet().catch(function () { return null; }) : Promise.resolve(null)).then(function (key) {
+    VK = key || null; VW = null;
+    return vReseal(old);
+  });
 }
 /* réécrit chaque copie avec l'état actuel (VK : chiffré ; sinon en clair). old = clé précédente pour relire les copies chiffrées. */
-function vReseal(old) {
+function vReseal(old, skipMain) {
   function plain(s) { return isEnv(s) ? (old ? vDec(s, old) : Promise.reject(new Error('cle'))) : Promise.resolve(s); }
   function conv(s) { return plain(s).then(function (t) { return VK ? vEnc(t) : t; }); }
-  storeWrite(JSON.stringify(D));
+  if (!skipMain) storeWrite(JSON.stringify(D));
   var jobs = [VQ, safePut()];
   [KEY + '-newer'].forEach(function (k) { var v = localStorage.getItem(k); if (v) jobs.push(conv(v).then(function (x) { localStorage.setItem(k, x); }).catch(function () {})); });
   jobs.push(bkAll().then(function (a) {
@@ -2923,6 +2962,26 @@ function vReseal(old) {
   return Promise.all(jobs);
 }
 /* déverrouiller : vérifie le mot de passe ; à l'ouverture, déchiffre les données ; un ancien verrou est converti en coffre chiffré */
+function dkBoot() {
+  return dkGet().then(function (key) {
+    if (ENC_RAW && ENC_DEV) {
+      var stored = ENC_RAW;
+      return vDec(stored, key).then(function (txt) {
+        VK = key; VW = null; ENC_RAW = null; ENC_DEV = false;
+        try { loadRaw(txt, stored); } catch (e) { bkSnap('corrompu', 'corrompu-' + Date.now(), stored); D = defaults(); }
+        P = D.profile; SNAP = snapOf(D); vAfter();
+        return vReseal(key, true);
+      }, function () {
+        try { localStorage.setItem(KEY + '-corrompu', stored); } catch (e) {}
+        VK = key; VW = null; ENC_RAW = null; ENC_DEV = false; D = defaults(); P = D.profile; SNAP = snapOf(D); vAfter();
+      });
+    }
+    if (!VK && !pinRec()) {
+      VK = key; VW = null;
+      return vReseal(null, STORE_EMPTY);
+    }
+  }).catch(function () {});
+}
 function vOpen(pass) {
   var r = pinRec(); if (!r) return Promise.resolve(true);
   if (r.v !== 2) return pinCheck(pass).then(function (ok) { if (ok) return vStart(pass).then(function () { return true; }, function () { return true; }); return false; });
@@ -3150,7 +3209,7 @@ function recoverCheck() {
 }
 function recoverGo() {
   /* 20.4 : copie chiffrée et mot de passe effacé avec les données : on le redemande, puis il redevient actif */
-  if (isEnv(RC.json) && !VK) {
+  if (isPassEnv(RC.json) && !VW) {
     modal('<h2>Copie chiffrée</h2><p class="small">Cette copie est protégée par ton mot de passe.</p><label class="f">Mot de passe<input type="password" autocomplete="off" autocapitalize="none" maxlength="32" id="pin1"></label><p class="small" id="pinmsg" role="alert"></p><button class="btn go" data-act="rcpass">Restaurer cette copie</button> <button class="btn alt" data-act="rcno">Non, repartir de zéro</button>');
     return;
   }
@@ -3268,7 +3327,7 @@ window.addEventListener('storage', function (e) {
   /* 20.4 : mot de passe activé ou retiré dans une autre fenêtre : on recharge pour repartir du bon état (verrouillé ou non) */
   if (e.key === PIN_KEY) { if (!ENC_RAW) location.reload(); return; }
   if (e.key !== KEY || !e.newValue || ENC_RAW) return;
-  if (isEnv(e.newValue) !== !!VK) { location.reload(); return; }
+  if (isEnv(e.newValue) !== !!VK || isPassEnv(e.newValue) !== !!VW) { location.reload(); return; }
   (VK ? vDec(e.newValue, VK) : Promise.resolve(e.newValue)).then(function (txt) {
     var o = JSON.parse(txt);
     if (!o || schemaOf(o) > SCHEMA) return;
@@ -3906,12 +3965,16 @@ applyRotate();
 render();
 requestAnimationFrame(frame);
 /* données chiffrées mais verrou absent (retrait interrompu dans une autre fenêtre) : l'enveloppe des données remet le verrou en place */
-if (ENC_RAW && !pinRec()) { try { localStorage.setItem(PIN_KEY, JSON.stringify(vRec(vEnvOf(ENC_RAW).w))); } catch (e) {} }
+if (ENC_RAW && !ENC_DEV && !pinRec()) { try { localStorage.setItem(PIN_KEY, JSON.stringify(vRec(vEnvOf(ENC_RAW).w))); } catch (e) {} }
 lockShow(); introShow();
 if (NEWER) setTimeout(function () { toast('Tes données viennent d\'une version plus récente : une copie a été gardée à part.'); }, 900);
-if (ENC_RAW) { /* données chiffrées : la suite du démarrage attend le mot de passe (vAfter) */ }
-else if (STORE_EMPTY) setTimeout(function () { recoverCheck().then(function (found) { if (found) return; if (needOnboarding()) showOnboarding(); else setTimeout(checkUpdate, 400); }); }, 300);
-else if (needOnboarding()) setTimeout(showOnboarding, 300); else setTimeout(checkUpdate, 700);
+if (ENC_RAW && !ENC_DEV) { /* données chiffrées : la suite du démarrage attend le mot de passe (vAfter) */ }
+else if (ENC_DEV) { if (!pinRec() && pinOk() && window.indexedDB) dkBoot(); }
+else {
+  if (!pinRec() && pinOk() && window.indexedDB) dkBoot();
+  if (STORE_EMPTY) setTimeout(function () { recoverCheck().then(function (found) { if (found) return; if (needOnboarding()) showOnboarding(); else setTimeout(checkUpdate, 400); }); }, 300);
+  else if (needOnboarding()) setTimeout(showOnboarding, 300); else setTimeout(checkUpdate, 700);
+}
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').then(watchReg).catch(function () {}); }); }
 window.__coach = { D: function () { return D; }, save: save, startSession: startSession, render: render, setTab: function (t) { tab = t; render(); },
   /* calculs du coaching exposés pour les tests automatiques (lecture seule, aucun effet sur l'écran) */
