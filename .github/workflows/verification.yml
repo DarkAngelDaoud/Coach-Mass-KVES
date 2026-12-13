@@ -17,6 +17,8 @@ jobs:
         with:
           node-version: 22
       - run: node securite.js
+      - name: Vérifier la signature KVES (.sig)
+        run: node outils/verifier.js
   tests:
     runs-on: ubuntu-24.04
     steps:
@@ -32,4 +34,3 @@ jobs:
       - name: Vérifier que app.js publié correspond à app.source.js
         run: NODE_PATH=tests/node_modules node build.js --check
       - run: node tests/run.js
-
