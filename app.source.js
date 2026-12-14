@@ -2909,8 +2909,16 @@ function vDec(s, key) {
 function vText(s) { if (typeof s !== 'string') return Promise.reject(new Error('vide')); return isEnv(s) ? (VK ? vDec(s, VK) : Promise.reject(new Error('cle'))) : Promise.resolve(s); }
 /* écriture des données : en clair sans mot de passe ; sinon chiffrée, dans l'ordre des enregistrements */
 function storeWrite(json) {
+  /* Garde-fou : aucune écriture en clair tant qu'un coffre chiffré n'est pas ouvert. */
+  var stored = null, rec = null;
+  try { stored = localStorage.getItem(KEY); rec = pinRec(); } catch (e) { return; }
+  if (ENC_RAW || (!VK && (isEnv(stored) || (rec && rec.v === 2)))) {
+    if (!ENC_RAW && isEnv(stored)) { ENC_RAW = stored; ENC_DEV = isDevEnv(stored); }
+    try { saveFlag(false); } catch (e) {}
+    return;
+  }
   WTOK = b64u(rnd(9)); var tok = WTOK;
-  if (!VK && (pinRec() || !pinOk() || !window.indexedDB)) { localStorage.setItem(KEY, json); localStorage.setItem(KEY + '-w', tok); return; }
+  if (!VK && (!pinOk() || !window.indexedDB)) { localStorage.setItem(KEY, json); localStorage.setItem(KEY + '-w', tok); return; }
   VQ = VQ.then(function () {
     var p = VK ? Promise.resolve() : dkGet().then(function (k) { if (!VK) VK = k; });
     return p.then(function () {
@@ -2967,20 +2975,34 @@ function dkBoot() {
     if (ENC_RAW && ENC_DEV) {
       var stored = ENC_RAW;
       return vDec(stored, key).then(function (txt) {
+        /* Ne libérer le coffre qu'après validation complète du texte déchiffré. */
+        try { loadRaw(txt, stored); }
+        catch (e) {
+          P = D.profile; SNAP = snapOf(D);
+          try { toast('Les données chiffrées n’ont pas pu être lues. La copie originale est conservée ; aucune écriture ne sera faite.'); } catch (e2) {}
+          return false;
+        }
         VK = key; VW = null; ENC_RAW = null; ENC_DEV = false;
-        try { loadRaw(txt, stored); } catch (e) { bkSnap('corrompu', 'corrompu-' + Date.now(), stored); D = defaults(); }
-        P = D.profile; SNAP = snapOf(D); vAfter();
+        P = D.profile; SNAP = snapOf(D);
+        storeWrite(JSON.stringify(D));
+        vAfter();
         return vReseal(key, true);
       }, function () {
-        try { localStorage.setItem(KEY + '-corrompu', stored); } catch (e) {}
-        VK = key; VW = null; ENC_RAW = null; ENC_DEV = false; D = defaults(); P = D.profile; SNAP = snapOf(D); vAfter();
+        /* Mauvaise clé, stockage de clé perdu ou données altérées : conserver ENC_RAW intact. */
+        try { toast('Impossible d’ouvrir les données chiffrées sur cet appareil. La copie originale est conservée ; aucune écriture ne sera faite.'); } catch (e) {}
+        return false;
       });
     }
     if (!VK && !pinRec()) {
       VK = key; VW = null;
       return vReseal(null, STORE_EMPTY);
     }
-  }).catch(function () {});
+  }).catch(function () {
+    if (ENC_RAW) {
+      try { toast('Le stockage sécurisé est indisponible. Les données chiffrées sont conservées et aucune écriture ne sera faite.'); } catch (e) {}
+    }
+    return false;
+  });
 }
 function vOpen(pass) {
   var r = pinRec(); if (!r) return Promise.resolve(true);
