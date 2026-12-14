@@ -1591,6 +1591,23 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
     await pg.context().close();
   }
 
+  /* 20.6 : un coffre appareil reste intact si IndexedDB ou Web Crypto est indisponible. */
+  var sealedFixture = '{"cmE":2,"iv":"AAAAAAAAAAAAAAAA","ct":"QUJDREVGR0hJSktMTU5PUA=="}';
+  for (var unavailable of ['indexedDB', 'subtle']) {
+    var cx = await br.newContext({ viewport: { width: 390, height: 800 }, serviceWorkers: 'block' });
+    await cx.addInitScript(function (a) {
+      localStorage.setItem('coach-masse-v1', a.sealed);
+      if (a.kind === 'indexedDB') Object.defineProperty(window, 'indexedDB', { configurable: true, value: undefined });
+      if (a.kind === 'subtle') Object.defineProperty(window, 'crypto', { configurable: true, value: { getRandomValues: crypto.getRandomValues.bind(crypto) } });
+    }, { sealed: sealedFixture, kind: unavailable });
+    var qx = await cx.newPage();
+    await qx.goto(url); await qx.waitForSelector('#nav');
+    await qx.evaluate(function () { window.__coach.save(); });
+    var retained = await qx.evaluate(function () { return localStorage.getItem('coach-masse-v1'); });
+    t('coffre appareil : données chiffrées conservées si ' + unavailable + ' indisponible', retained === sealedFixture, { kind: unavailable, retained: retained });
+    await cx.close();
+  }
+
   await br.close(); server.close();
   console.log(ok + ' vérifications réussies, ' + fails + ' échec(s)');
   process.exit(fails ? 1 : 0);
