@@ -130,7 +130,7 @@ var D;
 var NEWER = false, STORE_EMPTY = false, RAW_MIG = null, WTOK = null, SNAP = null;
 /* 20.4 : données chiffrées (mot de passe actif). VK = clé des données (AES-256-GCM, non exportable), VW = clé enveloppée par le mot de passe,
    ENC_RAW = données chiffrées pas encore ouvertes (écran verrouillé) : tant qu'il est rempli, rien n'est écrit. */
-var VK = null, VW = null, ENC_RAW = null, ENC_DEV = false, DK_P = null, VQ = Promise.resolve(), V_IT = 600000, ENV_PRE = '{"cmE":1,', ENV_DEV = '{"cmE":2,';
+var VK = null, VW = null, ENC_RAW = null, ENC_DEV = false, ENC_WARNED = false, DK_P = null, VQ = Promise.resolve(), V_IT = 600000, ENV_PRE = '{"cmE":1,', ENV_DEV = '{"cmE":2,';
 /* lit le texte des données (en clair) : stored = ce qui est réellement dans le stockage (gardé tel quel pour les copies « version plus récente ») */
 function loadRaw(txt, stored) {
   var rawD = JSON.parse(txt || 'null');
@@ -166,7 +166,10 @@ function saveFlag(ok) {
 /* 20.3 : avant d'écrire, on note ce qui a changé (stamp) ; si une autre fenêtre a écrit entre-temps (jeton KEY-w différent),
    on fusionne ses données au lieu de les écraser. */
 function save() {
-  if (ENC_RAW) return;   /* données chiffrées pas encore ouvertes : ne rien écraser */
+  if (ENC_RAW) { /* coffre non ouvert : prévenir sans toucher à la copie chiffrée. */
+    if (!ENC_WARNED) { ENC_WARNED = true; try { toast('Données chiffrées non ouvertes : aucune modification ne sera enregistrée. Vérifie le stockage sécurisé de cet appareil.'); } catch (e) {} }
+    return;
+  }
   safeSoon(); var ok = true;
   try { stamp(); } catch (e) {}
   try {
@@ -3991,7 +3994,10 @@ if (ENC_RAW && !ENC_DEV && !pinRec()) { try { localStorage.setItem(PIN_KEY, JSON
 lockShow(); introShow();
 if (NEWER) setTimeout(function () { toast('Tes données viennent d\'une version plus récente : une copie a été gardée à part.'); }, 900);
 if (ENC_RAW && !ENC_DEV) { /* données chiffrées : la suite du démarrage attend le mot de passe (vAfter) */ }
-else if (ENC_DEV) { if (!pinRec() && pinOk() && window.indexedDB) dkBoot(); }
+else if (ENC_DEV) {
+  if (!pinRec() && pinOk() && window.indexedDB) dkBoot();
+  else if (!pinRec()) { ENC_WARNED = true; setTimeout(function () { toast('Stockage sécurisé indisponible : les données chiffrées sont conservées, mais cette copie ne peut pas être ouverte sur cet appareil.'); }, 0); }
+}
 else {
   if (!pinRec() && pinOk() && window.indexedDB) dkBoot();
   if (STORE_EMPTY) setTimeout(function () { recoverCheck().then(function (found) { if (found) return; if (needOnboarding()) showOnboarding(); else setTimeout(checkUpdate, 400); }); }, 300);
