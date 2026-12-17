@@ -403,3 +403,8 @@ Version 19.20 : nettete. Logo KVES Services & Tech (1800 px) et banniere de l ec
  - Attention : une version 20.5 ou plus ancienne ne sait pas lire ces donnees. Faire une sauvegarde
    avant la mise a jour et ne pas revenir en arriere.
  - Nouveau fichier : aucun. Fichiers modifies : app.js, langues.js, sw.js, version.json.
+
+--- Version 20.7 : controle renforce des donnees importees ---
+ - Sauvegarde, synchronisation et copies : types verifies champ par champ avant utilisation.
+ - Les donnees correctes ne changent pas. Format des donnees inchange (2).
+ - Nouveau fichier : aucun. Fichiers modifies : app.js, langues.js, sw.js, version.json.

@@ -1,7 +1,7 @@
 {
- "version": "20.6",
+ "version": "20.7",
  "notes": [
-  "Tes données sont maintenant chiffrées sur l'appareil, même sans mot de passe.",
-  "Si le stockage sécurisé tombe en panne, l'appli garde ton mot de passe et laisse tout chiffré."
+  "Les sauvegardes et données importées sont mieux contrôlées avant d'être utilisées.",
+  "Rien ne change pour tes séances, ton suivi et tes photos."
  ]
 }

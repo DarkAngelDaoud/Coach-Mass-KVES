@@ -4,7 +4,7 @@
 
 Un coach de poche pour prendre du muscle et du poids à la maison, sans salle de sport, sans compte et sans connexion internet.
 
-Version 20.6 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
+Version 20.7 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
 
 <p align="center">
   <img src="capture-aujourdhui.png" alt="Écran Aujourd'hui" width="23%">
@@ -188,6 +188,7 @@ Chaque fichier source porte la marque `© KVES · Coach-Mass-KVES`, qui apparaî
 | 19.19 | ARCHITECTURE.md + test automatique anti-boucle d'affichage |
 | 20.1 | Aliments en émojis (comme dans les vidéos KVES) dans les repas et la liste de courses |
 | 20.2 | Bouton « Découvrir KVES » dans Plus > À propos : ouvre le site de présentation (vitrine) |
+| 20.7 | Contrôle renforcé des données importées (sauvegarde, synchronisation, copies) |
 | 20.6 | Données chiffrées sur l'appareil même sans mot de passe (clé d'appareil AES-256-GCM non exportable) ; retrait du mot de passe annulé sans rien changer si le stockage sécurisé est indisponible |
 | 20.5 | Profil : exemples marqués « ex. 175 » (une case vide ne ressemble plus à une valeur), champ à corriger en rouge, messages qui donnent les poids à viser (règle des 15 % gardée), prise de masse acceptée jusqu'à +5 % même au-dessus d'un IMC de 27 ; logo KVES vectoriel 3,5 fois plus léger (132 → 38 Ko) |
 | 20.4 | Données chiffrées sur l'appareil quand le mot de passe est actif (PBKDF2-SHA256 600 000 + AES-256-GCM, comme Auto-Manag) : données, copie de sécurité, copies automatiques et photos ; ancien verrou converti à la première ouverture |
