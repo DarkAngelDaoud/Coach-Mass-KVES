@@ -170,6 +170,7 @@ function snaps(pg) {
     D.logs[D.profile.start] = { weight: 75 }; D.sessions.push({ date: D.profile.start, min: 50, sets: 3, partial: false, week: 1, logs: [{ id: 'pompes', name: 'Pompes', hi: 12, sn: 1, reps: 10 }] });
     window.__coach.render(); window.__coach.save();
   });
+  await pg.waitForTimeout(1500); /* premier démarrage : laisser finir l'écriture chiffrée avant de recharger */
   await pg.reload(); await pg.waitForTimeout(3500);
   var s = await snaps(pg);
   t('copie automatique du jour créée', s && s.some(function (x) { return x.kind === 'auto' && x.sessions === 1; }), s);
@@ -420,6 +421,31 @@ function snaps(pg) {
   t('données piégées : types forcés', cl.p.age === 41 && cl.p.height === 180 && cl.p.goal === 80 && cl.p.days.length === 1 && cl.p.days[0] === 2 && cl.p.exCfg.pompes.sets === 3 && cl.p.exCfg.pompes.reps === undefined && !('bad key<' in cl.p), cl.p);
   t('données piégées : mesures, séances, journaux filtrés', cl.m.length === 1 && cl.m[0].taille === 90 && cl.m[0].bras === undefined && cl.s.length === 1 && cl.s[0].min === 50 && cl.s[0].sets === 0 && cl.l.indexOf('<x>') < 0 && cl.l.indexOf('2026-01-03') >= 0 && cl.lv.squats.level === 2 && cl.lv.squats.off === 0, cl);
   t('données piégées : pas de pollution de prototype', cl.proto === undefined);
+  await pg.context().close();
+
+  /* 20.7 : données importées : chaque champ du suivi, des séances et du profil est contrôlé, rien n'est interprété comme du HTML */
+  async function pieges() {
+    var d0 = await pg.evaluate(function () { var d = new Date(), p = function (x) { return (x < 10 ? '0' : '') + x; }; return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()); });
+    var Z = '1"><i data-piege></i>', lg = function () { return { weight: Z, sleep: Z, energy: Z, water: Z, steps: Z, cigs: Z, note: Z }; }, o = { profile: { onboarded: true, cigs: true, start: Z, avisName: Z, avisEmail: Z, mt1: Z, rmW: Z, seenVersion: Z, budget: Z, obj: Z, gender: Z, shopM3: Z, phExp: Z }, logs: {}, measures: [], levels: {},
+      sessions: [{ date: d0, min: Z, sets: Z, rpe: Z, week: Z, pain: [Z, { a: 1 }], logs: [{ id: 'pompes', name: Z, hi: Z, sn: Z, reps: Z }, { id: 'constructor', reps: 2 }, { id: Z, reps: 3 }, 'x', { id: 'squats', name: 'Squats', hi: 15, sn: 1, reps: '12' }] }, { date: d0, free: true, logs: Z, pain: Z }], avis: { sent: [{ d: Z, type: Z, stars: Z, len: Z }], inbox: [] } };
+    o.logs[d0] = lg(); return o;
+  }
+  pg = await newPage(br, { onb: true }); await pg.goto(url); await pg.waitForTimeout(400);
+  var pz = await pieges();
+  await pg.setInputFiles('#importFile', { name: 'piege.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(pz)) }); await pg.waitForTimeout(500);
+  if (await pg.isVisible('[data-act=impreplace]')) { await pg.click('[data-act=impreplace]'); await pg.waitForTimeout(500); }
+  var pr = await pg.evaluate(function () {
+    var m = document.querySelector('#modal'); m.hidden = true; var vus = [];
+    ['today', 'train', 'meals', 'track', 'history', 'settings', 'more', 'avis', 'owner', 'sources', 'player', 'sante', 'confid', 'cond', 'adapt', 'manuel'].forEach(function (x) { try { window.__coach.setTab(x); } catch (e) { vus.push(x + ' : ' + e.message); } if (document.querySelector('[data-piege]')) vus.push(x); });
+    var D = window.__coach.D(), k = Object.keys(D.logs)[0]; return { vus: vus, start: D.profile.start, log: D.logs[k], s: D.sessions };
+  });
+  t('20.7 : import : le fichier est bien lu', pr.s.length === 2, pr.s);
+  t('20.7 : import : aucun écran n\'interprète le contenu importé', pr.vus.length === 0, pr.vus);
+  t('20.7 : import : date de départ contrôlée', /^\d{4}-\d{2}-\d{2}$/.test(pr.start), pr.start);
+  t('20.7 : import : suivi du jour numérique seulement', pr.log && ['weight', 'sleep', 'energy', 'water', 'steps', 'cigs'].every(function (k) { return !(k in pr.log); }), pr.log);
+  var s0 = pr.s.filter(function (x) { return x.logs.length; })[0];
+  t('20.7 : import : séances contrôlées, valeurs correctes gardées', s0 && !('week' in s0) && s0.pain.length === 1 && s0.logs.length === 4 && s0.logs.every(function (l) { return typeof l.reps === 'number'; }) && s0.logs[3].reps === 12 && s0.logs[3].id === 'squats', s0);
+  t('20.7 : import : aucune erreur', pg.errs.length === 0, pg.errs);
   await pg.context().close();
 
   /* 11. données réelles de la version 11 : rien ne doit se perdre au nettoyage */
@@ -1515,7 +1541,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   for (var L of ['en', 'ar']) {
     pg = await newPage(br); await pg.goto(url);
     await pg.evaluate(function (l) { var d = window.__coach.D(); d.profile.lang = l; d.profile.advOn = true; window.__coach.save(); }, L);
-    await pg.reload(); await pg.waitForSelector('#nav');
+    await pg.waitForTimeout(1500); await pg.reload(); await pg.waitForSelector('#nav');
     var seen = new Set();
     async function scan() { (await pg.evaluate(function () { var o = [], w = document.createTreeWalker(document.querySelector('main, #view') || document.body, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) { var x = n.nodeValue.trim(); if (x) o.push(x); } return o; })).forEach(function (x) { seen.add(x); }); }
     for (var tb of ['today', 'train', 'meals', 'track', 'history', 'more']) { await pg.click('#nav [data-v=' + tb + ']'); await scan(); }
@@ -1529,7 +1555,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   /* sauvegarde : export puis restauration sur un second appareil, données identiques */
   pg = await newPage(br); await pg.goto(url);
   await pg.evaluate(function () { var d = window.__coach.D(); d.profile.goal = 82; d.logs = { '2026-11-10': { weight: 76.4, sleep: 7, energy: 4, water: 1500 } }; window.__coach.save(); });
-  await pg.reload(); await pg.waitForTimeout(400);
+  await pg.waitForTimeout(1500); await pg.reload(); await pg.waitForTimeout(400);
   var srcData = await dataOf(pg); fs.writeFileSync(path.join(TMP, 'sauvegarde.json'), JSON.stringify(srcData));
   await pg.context().close();
   pg = await newPage(br, { onb: true }); await pg.goto(url); await pg.waitForSelector('#nav'); await pg.waitForTimeout(1000);

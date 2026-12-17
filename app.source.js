@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '20.6';
+var VERSION = '20.7';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Tes données sont maintenant chiffrées sur l\'appareil, même sans mot de passe.', 'Si le stockage sécurisé tombe en panne, l\'appli garde ton mot de passe et laisse tout chiffré.'];
+var NOTES = ['Les sauvegardes et données importées sont mieux contrôlées avant d\'être utilisées.', 'Rien ne change pour tes séances, ton suivi et tes photos.'];
 var CD = window.CM_DATA;
 if (!CD) { document.body.textContent = 'Fichier donnees.js introuvable : recharge la page ou réinstalle l\'application.'; return; }
 var STRETCH = CD.STRETCH, WARM = CD.WARM, EX = CD.EX, LEGS = CD.LEGS, FIG = CD.FIG, FIGS = CD.FIGS, MEALS = CD.MEALS, EXTRA = CD.EXTRA, BASE_KCAL = CD.BASE_KCAL, SHOPN = CD.SHOPN, SHOP_ORDER = CD.SHOP_ORDER, SLOTS = CD.SLOTS, EXTRA_OPTS = CD.EXTRA_OPTS, ZONES = CD.ZONES, MUSCLE_NAMES = CD.MUSCLE_NAMES, META = CD.META, HL = CD.HL, RISK = CD.RISK;
@@ -76,6 +76,17 @@ function cleanV(v, depth, cap) {
   for (i = 0; i < ks.length && i < 400; i++) if (KEY_RE.test(ks[i]) && ks[i] !== '__proto__' && ks[i] !== 'constructor' && ks[i] !== 'prototype') o[ks[i]] = cleanV(v[ks[i]], depth + 1, cap);
   return o;
 }
+/* 20.7 : champs numériques du suivi et des séances : un nombre, sinon le champ est retiré */
+function numFields(o, ks) { ks.forEach(function (k) { if (k in o) { var q = numOr(o[k], null); if (q === null) delete o[k]; else o[k] = q; } }); return o; }
+function cleanSessLogs(a) {
+  return (Array.isArray(a) ? a : []).filter(function (l) { return l && typeof l === 'object' && !Array.isArray(l); }).map(function (l) {
+    numFields(l, ['reps', 'hi', 'sn']);
+    if (!('reps' in l)) l.reps = 0;
+    if ('id' in l && (typeof l.id !== 'string' || !KEY_RE.test(l.id) || l.id in {})) l.id = '';
+    if ('name' in l && typeof l.name !== 'string') l.name = '';
+    return l;
+  });
+}
 function cleanProfile(p, d) {
   var out = {}, k, dv, v;
   p = p && typeof p === 'object' && !Array.isArray(p) ? p : {};
@@ -98,13 +109,14 @@ function cleanProfile(p, d) {
     } else out[k] = v;
   }
   for (k in p) if (!(k in d) && KEY_RE.test(k) && k !== '__proto__' && (typeof p[k] === 'string' || typeof p[k] === 'number' || typeof p[k] === 'boolean')) out[k] = typeof p[k] === 'string' ? p[k].slice(0, 200) : p[k];
+  if (!DATE_RE.test(out.start)) out.start = d.start;
   return out;
 }
 function normalize(o) {
   var d = defaults(), i, k, r;
   o = o && typeof o === 'object' ? migrate(o) : {};
   var logs = {}, lg = o.logs && typeof o.logs === 'object' && !Array.isArray(o.logs) ? o.logs : {};
-  Object.keys(lg).slice(0, 5000).forEach(function (dk) { if (DATE_RE.test(dk) && lg[dk] && typeof lg[dk] === 'object') logs[dk] = cleanV(lg[dk], 1); });
+  Object.keys(lg).slice(0, 5000).forEach(function (dk) { if (DATE_RE.test(dk) && lg[dk] && typeof lg[dk] === 'object') logs[dk] = numFields(cleanV(lg[dk], 1), ['weight', 'sleep', 'energy', 'water', 'steps', 'cigs']); });
   var measures = [];
   (Array.isArray(o.measures) ? o.measures : []).slice(0, 3000).forEach(function (m) {
     if (!m || typeof m !== 'object' || !DATE_RE.test(m.date)) return;
@@ -116,6 +128,8 @@ function normalize(o) {
     if (!s || typeof s !== 'object' || !DATE_RE.test(s.date)) return;
     r = cleanV(s, 1); r.date = s.date; r.min = numOr(s.min, 0); r.sets = numOr(s.sets, 0); r.rpe = Math.max(0, Math.min(5, Math.round(numOr(s.rpe, 0))));
     if (typeof r.uid !== 'string' || !UID_RE.test(r.uid)) r.uid = sessHash(r);
+    numFields(r, ['week']); if ('logs' in r) r.logs = cleanSessLogs(r.logs);
+    if ('pain' in r) r.pain = Array.isArray(r.pain) ? r.pain.filter(function (n) { return typeof n === 'string'; }) : [];
     sessions.push(r);
   });
   var seenU = {};
@@ -782,10 +796,10 @@ function viewToday() {
   h += parqCard();
   if (isTrainDay(new Date().getDay()) && !doneToday() && quickToday()) h += '<p class="small">Séance express faite aujourd\'hui. Tu peux encore faire la séance complète.</p>';
   h += '<div class="card"><h2>Bilan du jour</h2><div class="grid2">' +
-    '<label class="f">Poids (kg, à jeun)<input type="number" inputmode="decimal" step="0.1" data-log="weight" value="' + (l.weight || '') + '" placeholder="' + fmt(currentWeight()) + '"></label>' +
-    '<label class="f">Sommeil (heures)<input type="number" inputmode="decimal" step="0.5" data-log="sleep" value="' + (l.sleep || '') + '" placeholder="7"></label>' +
-    '<label class="f">Pas (montre ou téléphone)<input type="number" inputmode="numeric" data-log="steps" value="' + (l.steps || '') + '" placeholder="6000"></label>' +
-    (P.cigs ? '<label class="f">Cigarettes fumées<input type="number" inputmode="numeric" data-log="cigs" value="' + (l.cigs === undefined ? '' : l.cigs) + '" placeholder="20"></label>' : '<span></span>') +
+    '<label class="f">Poids (kg, à jeun)<input type="number" inputmode="decimal" step="0.1" data-log="weight" value="' + esc(l.weight || '') + '" placeholder="' + fmt(currentWeight()) + '"></label>' +
+    '<label class="f">Sommeil (heures)<input type="number" inputmode="decimal" step="0.5" data-log="sleep" value="' + esc(l.sleep || '') + '" placeholder="7"></label>' +
+    '<label class="f">Pas (montre ou téléphone)<input type="number" inputmode="numeric" data-log="steps" value="' + esc(l.steps || '') + '" placeholder="6000"></label>' +
+    (P.cigs ? '<label class="f">Cigarettes fumées<input type="number" inputmode="numeric" data-log="cigs" value="' + esc(l.cigs === undefined ? '' : l.cigs) + '" placeholder="20"></label>' : '<span></span>') +
     '</div><label class="f">Énergie (1 = à plat, 5 = au top)</label><div class="seg">' + energy + '</div></div>';
   var wt = waterTarget();
   h += '<div class="card"><div class="row"><h2 class="grow">Eau</h2><b>' + fmt(water / 1000, 2) + ' / ' + fmt(wt / 1000, 2) + ' L</b></div><div class="bar"><i class="' + (water >= wt ? 'ok' : '') + '" data-w="' + Math.min(100, water * 100 / wt) + '"></i></div><p class="small">' + waterNote(water, wt) + ' Objectif calculé : 30 ml par kg, plus 500 ml les jours de séance.</p>' +
@@ -1121,11 +1135,11 @@ function viewHistory() {
     EX.forEach(function (e) {
       if (!g[e.id]) return;
       var arr = g[e.id].slice().sort(function (a, b) { return a.sn - b.sn; });
-      rows += '<li><span>' + esc(arr[0].name || e.name) + '</span><span>' + arr.map(function (l) { return l.reps; }).join(' · ') + (e.timed ? ' s' : '') + '</span></li>';
+      rows += '<li><span>' + esc(arr[0].name || e.name) + '</span><span>' + arr.map(function (l) { return esc(l.reps); }).join(' · ') + (e.timed ? ' s' : '') + '</span></li>';
     });
     h += '<details class="card"' + (delArmed === i ? ' open' : '') + '><summary><span class="grow">' + esc(ldate(s.date)) + '</span>' +
       (s.free ? '<span class="pill">libre</span>' : s.partial ? '<span class="pill">incomplète</span>' : '') + (s.light ? '<span class="pill">allégée</span>' : '') + (s.quick ? '<span class="pill">express</span>' : '') + '</summary>' +
-      '<p class="small">' + s.min + ' min · ' + s.sets + ' séries · ' + tot + ' répétitions · semaine ' + (s.week || '—') + '</p>' +
+      '<p class="small">' + s.min + ' min · ' + s.sets + ' séries · ' + tot + ' répétitions · semaine ' + esc(s.week || '—') + '</p>' +
       '<ul class="list">' + (rows || '<li><span>Aucune série enregistrée</span></li>') + '</ul>' +
       '<button class="btn bad sm" data-act="delsession" data-i="' + i + '">' + (delArmed === i ? 'Confirmer la suppression' : 'Supprimer cette séance') + '</button></details>';
   }
@@ -1152,7 +1166,7 @@ function settingsRaw() {
   h += '<div class="card"><h2>Profil et objectif</h2><p class="small">' + OBJ[obj()] + ' · ' + GEN[P.gender || 'n'] + ' · ' + P.age + ' ans · ' + P.height + ' cm</p><button class="btn alt sm" data-act="obopen">Modifier mon profil</button><button class="btn alt sm" data-act="parqopen">Questionnaire de santé</button><div class="grid2">' +
     '<label class="f">Poids de départ (kg)<input type="number" inputmode="decimal" step="0.1" data-set="w0" value="' + P.w0 + '"></label>' +
     '<label class="f">Objectif (kg)<input type="number" inputmode="decimal" step="0.5" data-set="goal" value="' + P.goal + '"></label>' +
-    '<label class="f">Date de départ<input type="text" data-set="start" value="' + P.start + '"></label></div>' +
+    '<label class="f">Date de départ<input type="text" data-set="start" value="' + esc(P.start) + '"></label></div>' +
     tog('hasBar', 'J\'ai une barre de traction', 'Ajoute les tractions au tirage') + tog('advOn', 'Débloquer les exercices avancés', 'Pompes diamant, dips, squat sauté : à n\'activer que si tu es à l\'aise') + tog('cigs', 'Suivre mes cigarettes', 'Un compteur dans le bilan du jour') + '</div>';
   h += mealTimesCard();
   h += rmCard();
