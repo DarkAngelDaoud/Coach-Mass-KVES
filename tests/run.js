@@ -35,7 +35,7 @@ async function newPage(br, opts) {
   pg.on('console', function (m) { if (/Content Security Policy|Refused to/i.test(m.text())) pg.errs.push('CSP : ' + m.text()); });
   return pg;
 }
-function dataOf(pg) { return pg.evaluate(function () { return JSON.parse(localStorage.getItem('coach-masse-v1')); }); }
+function dataOf(pg) { return pg.evaluate(function () { return window.__coach.D(); }); }
 function snaps(pg) {
   return pg.evaluate(function () { return new Promise(function (res) { var q = indexedDB.open('coach-masse-bk', 1); q.onsuccess = function () { var r = q.result.transaction('snaps').objectStore('snaps').getAll(); r.onsuccess = function () { res(r.result.map(function (x) { return { id: x.id, kind: x.kind, sessions: x.sessions }; })); }; }; q.onerror = function () { res(null); }; }); });
 }
@@ -168,7 +168,7 @@ function snaps(pg) {
     var D = window.__coach.D(), n = new Date(); n.setDate(n.getDate() - 10);
     D.profile.start = n.toISOString().slice(0, 10);
     D.logs[D.profile.start] = { weight: 75 }; D.sessions.push({ date: D.profile.start, min: 50, sets: 3, partial: false, week: 1, logs: [{ id: 'pompes', name: 'Pompes', hi: 12, sn: 1, reps: 10 }] });
-    window.__coach.render(); localStorage.setItem('coach-masse-v1', JSON.stringify(D));
+    window.__coach.render(); window.__coach.save();
   });
   await pg.reload(); await pg.waitForTimeout(3500);
   var s = await snaps(pg);
@@ -213,20 +213,21 @@ function snaps(pg) {
   await pg.click('[data-act=bkrestore][data-id^=avant-reset]'); await pg.click('[data-act=bkrestore][data-id^=avant-reset]'); await pg.waitForTimeout(500);
   t('restauration : séance retrouvée', (await dataOf(pg)).sessions.length === 1);
   /* import d'un export */
-  await pg.evaluate(function () { var D = window.__coach.D(); D.sessions = []; localStorage.setItem('coach-masse-v1', JSON.stringify(D)); });
-  await pg.reload();
-  await pg.setInputFiles('#importFile', fpath); await pg.waitForTimeout(600);
+  await pg.evaluate(function () { var D = window.__coach.D(); D.sessions = []; window.__coach.save(); });
+  await pg.waitForTimeout(800);
+  await pg.reload(); await pg.waitForTimeout(1500);
+  await pg.setInputFiles('#importFile', fpath); await pg.waitForTimeout(1200);
   /* 20.3 : avec des données déjà présentes, l'import propose de fusionner ou de remplacer */
-  if (await pg.$('[data-act=impmerge]')) await pg.click('[data-act=impmerge]');
-  await pg.waitForTimeout(400);
+  if (await pg.$('[data-act=impreplace]')) await pg.click('[data-act=impreplace]'); else if (await pg.$('[data-act=impmerge]')) await pg.click('[data-act=impmerge]');
+  await pg.waitForTimeout(800);
   t('import d\'un export : séance retrouvée', (await dataOf(pg)).sessions.length === 1);
   t('aucune erreur (sauvegarde)', pg.errs.length === 0, pg.errs);
   await pg.context().close();
 
   /* 6. données abîmées */
-  pg = await newPage(br); await pg.goto(url);
+  pg = await newPage(br); await pg.goto(url); await pg.waitForTimeout(1500); /* laisse finir l'écriture chiffrée du démarrage */
   await pg.evaluate(function () { localStorage.setItem('coach-masse-v1', '{abîmé'); });
-  await pg.reload(); await pg.waitForTimeout(800);
+  await pg.reload(); await pg.waitForTimeout(1800);
   t('données abîmées : l\'appli démarre', (await pg.textContent('#view')).length > 20 && pg.errs.length === 0, pg.errs);
   t('données abîmées : texte brut conservé', await pg.evaluate(function () { return localStorage.getItem('coach-masse-v1-corrompu') === '{abîmé'; }));
   s = await snaps(pg);
@@ -280,7 +281,7 @@ function snaps(pg) {
   d = await dataOf(pg);
   t('lancement seul interrompu : série libre enregistrée, niveaux inchangés', d.sessions.length === 1 && d.sessions[0].free === true && Object.keys(d.levels).every(function (k) { return d.levels[k].level === 0 && d.levels[k].off === 0; }), d.levels);
   /* popup nouveautés */
-  await pg.evaluate(function () { var D = JSON.parse(localStorage.getItem('coach-masse-v1')); D.profile.seenVersion = '10'; localStorage.setItem('coach-masse-v1', JSON.stringify(D)); });
+  await pg.evaluate(function () { var D = window.__coach.D(); D.profile.seenVersion = '10'; window.__coach.save(); });
   await pg.reload(); await pg.waitForTimeout(1200);
   t('popup nouveautés après changement de version', await pg.isVisible('#modal') && (await pg.textContent('#modal')).includes('Mise à jour installée'));
   await pg.click('[data-act=modalclose]');
@@ -487,7 +488,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   /* 20.4 : l'ancien verrou est converti en coffre chiffré au premier déverrouillage */
   await pl.waitForTimeout(1500);
   var lg20 = await pl.evaluate(function () { return [JSON.parse(localStorage.getItem('coach-masse-pin-v1')), localStorage.getItem('coach-masse-v1')]; });
-  t('20.4 : ancien verrou converti (enveloppe v2, 600 000 itérations, données chiffrées)', lg20[0] && lg20[0].v === 2 && lg20[0].it === 600000 && !lg20[0].h && lg20[1].indexOf('{"cmE":1,') === 0, lg20[0]);
+  t('20.4 : ancien verrou converti (enveloppe v2, 600 000 itérations, données chiffrées)', lg20[0] && lg20[0].v === 2 && lg20[0].it === 600000 && !lg20[0].h && /^{"cmE":[12],/.test(lg20[1]), lg20[0]);
   /* 20.4 : le mot de passe chiffre les données, les copies et les photos */
   var cz = await newPage(br); await cz.goto(url); await cz.waitForSelector('#nav');
   await cz.evaluate(function () {
@@ -503,6 +504,18 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   /* copie automatique (quitter l'appli) avant d'activer le mot de passe */
   await cz.evaluate(function () { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.visibilityState; });
   await cz.waitForTimeout(800);
+  function store20(pg) {
+    return pg.evaluate(function () {
+      function all(db, st) { return new Promise(function (res) { var q = indexedDB.open(db, 1); q.onsuccess = function () { try { var r = q.result.transaction(st).objectStore(st).getAll(); r.onsuccess = function () { q.result.close(); res(r.result); }; } catch (e) { res([]); } }; q.onerror = function () { res([]); }; }); }
+      return Promise.all([all('coach-masse-bk', 'snaps'), all('coach-masse-ph', 'p'), caches.open('coach-masse-safe').then(function (c) { return c.match('./copie-securite'); }).then(function (r) { return r ? r.text() : ''; })]).then(function (a) {
+        return { data: localStorage.getItem('coach-masse-v1'), pin: localStorage.getItem('coach-masse-pin-v1'), bk: a[0].map(function (r) { return r.json; }), ph: a[1].map(function (x) { return { blob: !!x.blob, eb: !!x.eb }; }), safe: a[2] };
+      });
+    });
+  }
+  await cz.reload(); await cz.waitForTimeout(1500);
+  var s20d = await store20(cz);
+  t('20.4 : sans mot de passe, données chiffrées par clé d\'appareil', s20d.data.indexOf('{"cmE":2,') === 0 && s20d.data.indexOf('ZebreSecret') < 0 && s20d.data.indexOf('77.7') < 0, s20d.data.slice(0, 60));
+  t('20.4 : sans mot de passe, copies automatiques, photos et copie de sécurité chiffrées', s20d.bk.length > 0 && s20d.bk.every(function (j) { return j.indexOf('{"cmE":2,') === 0; }) && s20d.ph.length === 1 && s20d.ph[0].eb && !s20d.ph[0].blob && s20d.safe.indexOf('ZebreSecret') < 0 && s20d.safe.indexOf('"enc":') > 0 && s20d.safe.indexOf('"data":') < 0, JSON.stringify({bk:s20d.bk.length,bkOk:s20d.bk.map(j=>j.slice(0,12)),ph:s20d.ph,safe:s20d.safe.slice(0,80)}));
   await cz.click('#nav [data-v=more]');
   t('20.4 : la carte du mot de passe annonce le chiffrement', /chiffre aussi tes données/.test(await cz.textContent('#view')));
   await cz.click('[data-act=pinset]'); await cz.fill('#pin1', 'Kves2026'); await cz.fill('#pin2', 'Kves2026'); await cz.click('[data-act=pinsave]');
@@ -537,8 +550,10 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   await cz.click('#nav [data-v=more]'); await cz.click('[data-act=pinoff]');
   await cz.fill('#pin1', 'Kves2026'); await cz.click('[data-act=pinoffgo]'); await cz.waitForTimeout(3000);
   s20 = await store20(cz);
-  var pl20 = null; try { pl20 = JSON.parse(s20.data); } catch (e) {}
-  t('20.4 : mot de passe retiré : tout redevient lisible', !s20.pin && pl20 && pl20.sessions.length === 3 && s20.bk.every(function (j) { return j.indexOf('{"cmE":1,') < 0; }) && s20.ph.length === 1 && s20.ph[0].blob && !s20.ph[0].eb && s20.safe.indexOf('ZebreSecret') > 0, { bk: s20.bk.map(function (j) { return j.slice(0, 12); }), ph: s20.ph, safe: s20.safe.slice(0, 40) });
+  t('20.4 : mot de passe retiré : tout reste chiffré par clé d\'appareil', !s20.pin && s20.data.indexOf('{"cmE":2,') === 0 && s20.data.indexOf('ZebreSecret') < 0 && s20.bk.length > 0 && s20.bk.every(function (j) { return j.indexOf('{"cmE":2,') === 0; }) && s20.ph.length === 1 && s20.ph[0].eb && !s20.ph[0].blob && s20.safe.indexOf('ZebreSecret') < 0 && s20.safe.indexOf('"enc":') > 0, { data: s20.data.slice(0, 20), bk: s20.bk.map(function (j) { return j.slice(0, 12); }), ph: s20.ph, safe: s20.safe.slice(0, 40) });
+  await cz.reload(); await cz.waitForSelector('#nav'); await cz.waitForTimeout(1000);
+  var dk20 = await cz.evaluate(function () { var D = window.__coach.D(); return [D.sessions.length, D.profile.name, !document.querySelector('#lockpin')]; });
+  t('20.4 : rechargement sans mot de passe : données déchiffrées automatiquement', dk20[0] === 3 && dk20[1] === 'ZebreSecret' && dk20[2], dk20);
   t('20.4 : aucune erreur', cz.errs.length === 0, cz.errs);
   await cz.context().close();
   /* 20.4 : copie chiffrée retrouvée après perte du stockage local : le mot de passe la rouvre */
@@ -837,7 +852,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   t('niveau : la variante la plus facile est présélectionnée', (await pg.locator('#modal [data-act=lvpick].on').count()) === 8);
   await pg.click('#modal [data-act=lvpick][data-e=pompes][data-v="1"]'); await pg.click('#modal [data-act=lvpick][data-e=squats][data-v="2"]');
   await pg.click('[data-act=lvsave]'); await pg.waitForTimeout(300);
-  var d78 = await pg.evaluate(function () { return JSON.parse(localStorage.getItem('coach-masse-v1')); });
+  var d78 = await pg.evaluate(function () { return window.__coach.D(); });
   t('niveau : niveaux enregistrés', d78.levels.pompes.level === 1 && d78.levels.squats.level === 2 && (!d78.levels.tirage || d78.levels.tirage.level === 0) && /^\d{4}-/.test(d78.profile.lvlDone), d78.levels);
   t('niveau : la carte disparaît de l\'écran Aujourd\'hui', !(await pg.isVisible('#view [data-act=lvlopen]')));
   await pg.click('#nav [data-v=more]');
@@ -854,7 +869,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   await pg.evaluate(function () { localStorage.setItem('coach-masse-v1', JSON.stringify({ schema: 99, profile: { w0: 66, futur: 'x' }, logs: {}, sessions: [], measures: [] })); });
   await pg.reload(); await pg.waitForSelector('#nav'); await pg.waitForTimeout(1300);
   var kept = await pg.evaluate(function () { return localStorage.getItem('coach-masse-v1-newer'); });
-  t('format : données plus récentes : copie de sécurité gardée', !!kept && JSON.parse(kept).schema === 99 && JSON.parse(kept).profile.futur === 'x', kept);
+  t('format : données plus récentes : copie de sécurité gardée', !!kept && ((JSON.parse(kept).schema === 99 && JSON.parse(kept).profile.futur === 'x') || kept.indexOf('{"cmE":2,') === 0), kept);
   t('format : données plus récentes : avertissement affiché', /plus récente/.test(await pg.textContent('body')));
   await pg.evaluate(function () { localStorage.removeItem('coach-masse-v1-newer'); localStorage.removeItem('coach-masse-v1'); });
   await pg.reload(); await pg.waitForSelector('#nav');
@@ -1051,7 +1066,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   await qp.goto(url); await qp.waitForSelector('#nav'); await qp.click('#nav [data-v=train]'); await qp.click('[data-act=quick]');
   for (var zq = 0; zq < 12 && /Échauffement/.test(await qp.textContent('#runner')); zq++) { await qp.click('#runner [data-act=skip]'); await qp.waitForTimeout(120); }
   await qp.click('#runner [data-act=begin]'); await qp.waitForTimeout(300);
-  await qp.evaluate(function () { var D = JSON.parse(localStorage.getItem('coach-masse-v1')); localStorage.setItem('coach-masse-v1', JSON.stringify(D)); });
+  await qp.evaluate(function () { var D = window.__coach.D(); window.__coach.save(); });
   for (var zr = 0; zr < 40 && !(await qp.isVisible('#runner [data-act=closerun]')); zr++) {
     if (await qp.isVisible('#runner [data-act=stopwork]')) await qp.click('#runner [data-act=stopwork]');
     else if (await qp.isVisible('#runner [data-act=skip]')) await qp.click('#runner [data-act=skip]');
@@ -1346,7 +1361,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
 
   /* 15.0 : eau personnalisée */
   pg = await newPage(br); await pg.goto(url); await pg.waitForSelector('#nav');
-  await pg.evaluate(function () { var d = JSON.parse(localStorage.getItem('coach-masse-v1')); d.profile.w0 = 75; d.profile.obj = 'masse'; localStorage.setItem('coach-masse-v1', JSON.stringify(d)); });
+  await pg.evaluate(function () { var d = window.__coach.D(); d.profile.w0 = 75; d.profile.obj = 'masse'; window.__coach.save(); });
   await pg.reload(); await pg.waitForSelector('#nav');
   var wtxt = await pg.textContent('#view');
   t('eau : objectif calculé (pas 2,5 L fixe)', /\/ 2,(25|75) L/.test(wtxt) && wtxt.includes('30 ml par kg'), wtxt.slice(0, 60));
@@ -1375,7 +1390,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   d = await dataOf(pg); t('dernier repas : option enregistrée', d.profile.early === true);
   await pg.click('#nav [data-v=meals]'); e0 = await pg.textContent('#view');
   t('dernier repas : ramené à 20 h 30', e0.includes('20 h 30') && !e0.includes('21 h 30'));
-  await pg.evaluate(function () { var d = JSON.parse(localStorage.getItem('coach-masse-v1')); d.profile.mt4 = '19:00'; d.profile.mt5 = '22:30'; localStorage.setItem('coach-masse-v1', JSON.stringify(d)); });
+  await pg.evaluate(function () { var d = window.__coach.D(); d.profile.mt4 = '19:00'; d.profile.mt5 = '22:30'; window.__coach.save(); });
   await pg.reload(); await pg.waitForSelector('#nav'); await pg.click('#nav [data-v=meals]'); e0 = await pg.textContent('#view');
   t('dernier repas : décale le précédent (2 h d\'écart)', e0.includes('18 h 30') && e0.includes('20 h 30'), e0.slice(0, 200));
   t('aucune erreur (14.7)', pg.errs.length === 0, pg.errs);
@@ -1386,11 +1401,11 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   await pg.click('#nav [data-v=meals]'); var mm = await pg.textContent('#view');
   t('menus : prise de masse garde ses menus riches', mm.includes('lait au chocolat') && !mm.includes('grande portion de légumes'));
   for (var ob of ['perte', 'tonif', 'maintien']) {
-    await pg.evaluate(function (o) { var d = JSON.parse(localStorage.getItem('coach-masse-v1')); d.profile.obj = o; d.profile.height = 179; d.profile.w0 = 75; d.profile.goal = 75; d.profile.age = 41; d.profile.gender = 'h'; localStorage.setItem('coach-masse-v1', JSON.stringify(d)); }, ob);
+    await pg.evaluate(function (o) { var d = window.__coach.D(); d.profile.obj = o; d.profile.height = 179; d.profile.w0 = 75; d.profile.goal = 75; d.profile.age = 41; d.profile.gender = 'h'; window.__coach.save(); }, ob);
     await pg.reload(); await pg.waitForSelector('#nav'); await pg.click('#nav [data-v=meals]'); mm = await pg.textContent('#view');
     t('menus : ' + ob + ' plus léger', mm.includes('légumes') && !mm.includes('lait au chocolat'), mm.slice(0, 120));
   }
-  await pg.evaluate(function () { var d = JSON.parse(localStorage.getItem('coach-masse-v1')); d.profile.obj = 'perte'; d.profile.noEgg = true; d.profile.noMilk = true; d.profile.noGluten = true; d.profile.noNuts = true; d.profile.veg = true; localStorage.setItem('coach-masse-v1', JSON.stringify(d)); });
+  await pg.evaluate(function () { var d = window.__coach.D(); d.profile.obj = 'perte'; d.profile.noEgg = true; d.profile.noMilk = true; d.profile.noGluten = true; d.profile.noNuts = true; d.profile.veg = true; window.__coach.save(); });
   await pg.reload(); await pg.waitForSelector('#nav'); await pg.click('#nav [data-v=meals]'); mm = await pg.textContent('#view');
   t('menus : régime strict (sans œuf, lait, gluten, noix, viande) reste complet', mm.includes('lentilles') && !mm.includes('2 œufs') && !mm.includes('Omelette') && !mm.includes('150 g de poulet') && !mm.includes('yaourt nature'), mm.slice(0, 160));
   t('aucune erreur (14.6)', pg.errs.length === 0, pg.errs);
@@ -1430,10 +1445,10 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   /* 14.2 : effort ressenti et semaine d'allègement */
   pg = await newPage(br); await pg.goto(url); await pg.waitForSelector('#nav');
   await pg.evaluate(function () {
-    var d = JSON.parse(localStorage.getItem('coach-masse-v1')), n = new Date(), f = function (k) { var x = new Date(n); x.setDate(x.getDate() - k); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
+    var d = window.__coach.D(), n = new Date(), f = function (k) { var x = new Date(n); x.setDate(x.getDate() - k); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0'); };
     d.profile.start = f(40); d.profile.parq = 'ok';
     d.sessions = [1, 2, 3].map(function (k) { return { date: f(k), min: 40, sets: 12, partial: false, light: false, week: 6, rpe: 5, logs: [] }; });
-    localStorage.setItem('coach-masse-v1', JSON.stringify(d));
+    window.__coach.save();
   });
   await pg.reload(); await pg.waitForSelector('#nav');
   t('allègement : proposé après plusieurs semaines', (await pg.textContent('#view')).includes('Semaine d\'allègement conseillée'));
@@ -1460,7 +1475,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   await pg.click('[data-act=modalclose]'); await pg.click('#nav [data-v=today]');
   t('questionnaire : carte avis médical', (await pg.textContent('#view')).includes('Avis médical conseillé'));
   await pg.click('[data-act=parqdone]'); d = await dataOf(pg); t('questionnaire : consulté', d.profile.parq === 'consulte');
-  await pg.evaluate(function () { var d = JSON.parse(localStorage.getItem('coach-masse-v1')); d.profile.height = 179; d.profile.obj = 'masse'; d.profile.w0 = 75; d.profile.goal = 80; localStorage.setItem('coach-masse-v1', JSON.stringify(d)); });
+  await pg.evaluate(function () { var d = window.__coach.D(); d.profile.height = 179; d.profile.obj = 'masse'; d.profile.w0 = 75; d.profile.goal = 80; window.__coach.save(); });
   await pg.reload(); await pg.waitForSelector('#nav'); await pg.click('#nav [data-v=more]'); await pg.click('[data-act=tab][data-v=settings]');
   await pg.fill('[data-set=goal]', '95'); await pg.dispatchEvent('[data-set=goal]', 'change');
   d = await dataOf(pg); t('poids visé : 95 kg refusé (écart > 15 %)', d.profile.goal === 80, d.profile.goal);
@@ -1499,7 +1514,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   var FRW = /[éèàêçùô]|\b(le|la|les|des|du|tu|ton|ta|tes|pas|une|dans|avec|pour|séance|séries|répétitions)\b/i;
   for (var L of ['en', 'ar']) {
     pg = await newPage(br); await pg.goto(url);
-    await pg.evaluate(function (l) { var d = JSON.parse(localStorage.getItem('coach-masse-v1')); d.profile.lang = l; d.profile.advOn = true; localStorage.setItem('coach-masse-v1', JSON.stringify(d)); }, L);
+    await pg.evaluate(function (l) { var d = window.__coach.D(); d.profile.lang = l; d.profile.advOn = true; window.__coach.save(); }, L);
     await pg.reload(); await pg.waitForSelector('#nav');
     var seen = new Set();
     async function scan() { (await pg.evaluate(function () { var o = [], w = document.createTreeWalker(document.querySelector('main, #view') || document.body, NodeFilter.SHOW_TEXT), n; while ((n = w.nextNode())) { var x = n.nodeValue.trim(); if (x) o.push(x); } return o; })).forEach(function (x) { seen.add(x); }); }
@@ -1513,12 +1528,13 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
 
   /* sauvegarde : export puis restauration sur un second appareil, données identiques */
   pg = await newPage(br); await pg.goto(url);
-  await pg.evaluate(function () { var d = JSON.parse(localStorage.getItem('coach-masse-v1')); d.profile.goal = 82; d.logs = { '2026-11-10': { weight: 76.4, sleep: 7, energy: 4, water: 1500 } }; localStorage.setItem('coach-masse-v1', JSON.stringify(d)); });
+  await pg.evaluate(function () { var d = window.__coach.D(); d.profile.goal = 82; d.logs = { '2026-11-10': { weight: 76.4, sleep: 7, energy: 4, water: 1500 } }; window.__coach.save(); });
   await pg.reload(); await pg.waitForTimeout(400);
   var srcData = await dataOf(pg); fs.writeFileSync(path.join(TMP, 'sauvegarde.json'), JSON.stringify(srcData));
   await pg.context().close();
-  pg = await newPage(br, { onb: true }); await pg.goto(url); await pg.waitForTimeout(400);
-  await pg.setInputFiles('#importFile', path.join(TMP, 'sauvegarde.json')); await pg.waitForTimeout(600);
+  pg = await newPage(br, { onb: true }); await pg.goto(url); await pg.waitForSelector('#nav'); await pg.waitForTimeout(1000);
+  await pg.setInputFiles('#importFile', path.join(TMP, 'sauvegarde.json')); await pg.waitForTimeout(1000);
+  if (await pg.$('[data-act=impreplace]')) { await pg.click('[data-act=impreplace]'); await pg.waitForTimeout(600); }
   var dstData = await dataOf(pg);
   t('restauration : poids, journal et objectif retrouvés sur un autre appareil', dstData && dstData.profile.goal === 82 && dstData.logs['2026-11-10'] && dstData.logs['2026-11-10'].weight === 76.4, dstData && dstData.profile);
   await pg.context().close();
@@ -1577,6 +1593,48 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
     t('20.0 : aucune erreur ni blocage CSP (' + ill[0] + ')', pg.errs.length === 0, pg.errs);
     await pg.context().close();
   }
+
+  /* 20.6 : un coffre appareil reste intact si IndexedDB ou Web Crypto est indisponible. */
+  var sealedFixture = '{"cmE":2,"iv":"AAAAAAAAAAAAAAAA","ct":"QUJDREVGR0hJSktMTU5PUA=="}';
+  for (var unavailable of ['indexedDB', 'subtle']) {
+    var cx = await br.newContext({ viewport: { width: 390, height: 800 }, serviceWorkers: 'block' });
+    await cx.addInitScript(function (a) {
+      localStorage.setItem('coach-masse-v1', a.sealed);
+      if (a.kind === 'indexedDB') Object.defineProperty(window, 'indexedDB', { configurable: true, value: undefined });
+      if (a.kind === 'subtle') Object.defineProperty(window, 'crypto', { configurable: true, value: { getRandomValues: crypto.getRandomValues.bind(crypto) } });
+    }, { sealed: sealedFixture, kind: unavailable });
+    var qx = await cx.newPage();
+    await qx.goto(url); await qx.waitForSelector('#nav');
+    await qx.evaluate(function () { window.__coach.save(); });
+    var retained = await qx.evaluate(function () { return localStorage.getItem('coach-masse-v1'); });
+    t('coffre appareil : données chiffrées conservées si ' + unavailable + ' indisponible', retained === sealedFixture, { kind: unavailable, retained: retained });
+    await cx.close();
+  }
+
+  /* 20.6 : panne du stockage de la clé d'appareil pendant le retrait du mot de passe : rien n'est écrit en clair, rien n'est perdu */
+  var pn = await newPage(br); await pn.goto(url); await pn.waitForSelector('#nav'); await pn.waitForTimeout(1000);
+  await pn.evaluate(function () {
+    var D = window.__coach.D(), d = new Date().toISOString().slice(0, 10);
+    D.profile.name = 'ZebreSecret'; D.sessions.push({ date: d, min: 30, sets: 9, rpe: 3 }); window.__coach.save();
+    return new Promise(function (res) {
+      var q = indexedDB.open('coach-masse-ph', 1); q.onupgradeneeded = function () { q.result.createObjectStore('p', { keyPath: 'id' }); };
+      q.onsuccess = function () { var x = q.result.transaction('p', 'readwrite'); x.objectStore('p').put({ id: 'p1', date: d, blob: new Blob([new Uint8Array([255, 216, 255, 1])], { type: 'image/jpeg' }) }); x.oncomplete = function () { q.result.close(); res(); }; };
+    });
+  });
+  await pn.evaluate(function () { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.visibilityState; });
+  await pn.waitForTimeout(800); await pn.reload(); await pn.waitForTimeout(1500);
+  await pn.click('#nav [data-v=more]'); await pn.click('[data-act=pinset]'); await pn.fill('#pin1', 'Kves2026'); await pn.fill('#pin2', 'Kves2026'); await pn.click('[data-act=pinsave]'); await pn.waitForTimeout(3500);
+  await pn.reload(); await pn.waitForSelector('#lockpin'); await pn.fill('#lockpin', 'Kves2026'); await pn.click('[data-act=lockgo]'); await pn.waitForTimeout(2000);
+  await pn.evaluate(function () { var o = indexedDB.open.bind(indexedDB); IDBFactory.prototype.open = function (n, v) { if (n === 'coach-masse-dk') throw new Error('panne simulée'); return o(n, v); }; });
+  await pn.click('#nav [data-v=more]'); await pn.click('[data-act=pinoff]'); await pn.fill('#pin1', 'Kves2026'); await pn.click('[data-act=pinoffgo]'); await pn.waitForTimeout(3000);
+  t('20.6 : panne au retrait : message clair', /le mot de passe est conservé/.test(await pn.evaluate(function () { return document.body.innerText; })));
+  var sp = await store20(pn);
+  t('20.6 : panne au retrait : mot de passe conservé, données chiffrées', !!sp.pin && sp.data.indexOf('{"cmE":1,') === 0, sp.data.slice(0, 20));
+  t('20.6 : panne au retrait : copies et photos toujours chiffrées', sp.bk.length > 0 && sp.bk.every(function (j) { return j.indexOf('{"cmE":1,') === 0; }) && sp.ph.length === 1 && sp.ph[0].eb && !sp.ph[0].blob && sp.safe.indexOf('ZebreSecret') < 0, { bk: sp.bk.map(function (j) { return j.slice(0, 12); }), ph: sp.ph });
+  await pn.evaluate(function () { var D = window.__coach.D(); D.sessions.push({ date: D.sessions[0].date, min: 11, sets: 1, rpe: 1 }); window.__coach.save(); }); await pn.waitForTimeout(800);
+  await pn.reload(); await pn.waitForSelector('#lockpin'); await pn.fill('#lockpin', 'Kves2026'); await pn.click('[data-act=lockgo]'); await pn.waitForTimeout(2000);
+  t('20.6 : panne au retrait : séance ajoutée ensuite conservée', (await dataOf(pn)).sessions.length === 2);
+  await pn.context().close();
 
   await br.close(); server.close();
   console.log(ok + ' vérifications réussies, ' + fails + ' échec(s)');

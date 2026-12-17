@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '20.5';
+var VERSION = '20.6';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Profil plus simple : une case vide est signalée en rouge, et les exemples (ex. 175) ne ressemblent plus à une valeur saisie.', 'Si ton objectif est trop éloigné, le message te donne maintenant les poids à viser.', 'Prise de masse possible au-delà de 100 kg, et logo KVES plus léger.'];
+var NOTES = ['Tes données sont maintenant chiffrées sur l\'appareil, même sans mot de passe.', 'Si le stockage sécurisé tombe en panne, l\'appli garde ton mot de passe et laisse tout chiffré.'];
 var CD = window.CM_DATA;
 if (!CD) { document.body.textContent = 'Fichier donnees.js introuvable : recharge la page ou réinstalle l\'application.'; return; }
 var STRETCH = CD.STRETCH, WARM = CD.WARM, EX = CD.EX, LEGS = CD.LEGS, FIG = CD.FIG, FIGS = CD.FIGS, MEALS = CD.MEALS, EXTRA = CD.EXTRA, BASE_KCAL = CD.BASE_KCAL, SHOPN = CD.SHOPN, SHOP_ORDER = CD.SHOP_ORDER, SLOTS = CD.SLOTS, EXTRA_OPTS = CD.EXTRA_OPTS, ZONES = CD.ZONES, MUSCLE_NAMES = CD.MUSCLE_NAMES, META = CD.META, HL = CD.HL, RISK = CD.RISK;
@@ -130,7 +130,7 @@ var D;
 var NEWER = false, STORE_EMPTY = false, RAW_MIG = null, WTOK = null, SNAP = null;
 /* 20.4 : données chiffrées (mot de passe actif). VK = clé des données (AES-256-GCM, non exportable), VW = clé enveloppée par le mot de passe,
    ENC_RAW = données chiffrées pas encore ouvertes (écran verrouillé) : tant qu'il est rempli, rien n'est écrit. */
-var VK = null, VW = null, ENC_RAW = null, VQ = Promise.resolve(), V_IT = 600000, ENV_PRE = '{"cmE":1,';
+var VK = null, VW = null, ENC_RAW = null, ENC_DEV = false, ENC_WARNED = false, DK_P = null, VQ = Promise.resolve(), V_IT = 600000, ENV_PRE = '{"cmE":1,', ENV_DEV = '{"cmE":2,';
 /* lit le texte des données (en clair) : stored = ce qui est réellement dans le stockage (gardé tel quel pour les copies « version plus récente ») */
 function loadRaw(txt, stored) {
   var rawD = JSON.parse(txt || 'null');
@@ -142,7 +142,7 @@ function loadRaw(txt, stored) {
 try {
   WTOK = localStorage.getItem(KEY + '-w');
   var rawS = localStorage.getItem(KEY);
-  if (isEnv(rawS)) { ENC_RAW = rawS; D = defaults(); } else loadRaw(rawS, rawS);
+  if (isEnv(rawS)) { ENC_RAW = rawS; ENC_DEV = isDevEnv(rawS); D = defaults(); } else loadRaw(rawS, rawS);
 } catch (e) { D = defaults(); try { window.__cmCorrupt = localStorage.getItem(KEY); } catch (e2) {} }
 var P = D.profile;
 SNAP = snapOf(D);
@@ -166,7 +166,10 @@ function saveFlag(ok) {
 /* 20.3 : avant d'écrire, on note ce qui a changé (stamp) ; si une autre fenêtre a écrit entre-temps (jeton KEY-w différent),
    on fusionne ses données au lieu de les écraser. */
 function save() {
-  if (ENC_RAW) return;   /* données chiffrées pas encore ouvertes : ne rien écraser */
+  if (ENC_RAW) { /* coffre non ouvert : prévenir sans toucher à la copie chiffrée. */
+    if (!ENC_WARNED) { ENC_WARNED = true; try { toast('Données chiffrées non ouvertes : aucune modification ne sera enregistrée. Vérifie le stockage sécurisé de cet appareil.'); } catch (e) {} }
+    return;
+  }
   safeSoon(); var ok = true;
   try { stamp(); } catch (e) {}
   try {
@@ -1592,9 +1595,8 @@ function phOpen(it) {
   return subtle().decrypt({ name: 'AES-GCM', iv: unb64u(it.iv) }, VK, it.eb).then(function (b) { return { id: it.id, date: it.date, blob: new Blob([b], { type: 'image/jpeg' }) }; }, function () { return null; });
 }
 function phSeal(it) {
-  if (!VK) return Promise.resolve({ id: it.id, date: it.date, blob: it.blob });
-  var iv = rnd(12);
-  return new Response(it.blob).arrayBuffer().then(function (b) { return subtle().encrypt({ name: 'AES-GCM', iv: iv }, VK, b); }).then(function (eb) { return { id: it.id, date: it.date, iv: b64u(iv), eb: eb }; });
+  var kp = VK ? Promise.resolve(VK) : (window.indexedDB && !pinRec() ? dkGet().then(function (k) { if (!VK) VK = k; return VK; }).catch(function () { return null; }) : Promise.resolve(null));
+  return kp.then(function (k) { if (!k) return { id: it.id, date: it.date, blob: it.blob }; var iv = rnd(12); return new Response(it.blob).arrayBuffer().then(function (b) { return subtle().encrypt({ name: 'AES-GCM', iv: iv }, k, b); }).then(function (eb) { return { id: it.id, date: it.date, iv: b64u(iv), eb: eb }; }); });
 }
 function phPut(it) { return phSeal(it).then(function (r) { return phTx('readwrite', function (st) { return st.put(r); }); }); }
 function phUrl(it) { if (!PH.urls[it.id]) PH.urls[it.id] = URL.createObjectURL(it.blob); return PH.urls[it.id]; }
@@ -2343,7 +2345,7 @@ document.addEventListener('click', function (ev) {
   if (!t) return;
   var a = t.getAttribute('data-act'), id = t.getAttribute('data-id'), v = t.getAttribute('data-v');
   if (a === 'theme') { P.theme = v; save(); applyTheme(); render(); return; }
-  if (a === 'lang') { if (LANGS[v]) { P.lang = v; save(); location.reload(); } return; }
+  if (a === 'lang') { if (LANGS[v]) { P.lang = v; save(); (VQ&&VQ.then?VQ:Promise.resolve()).then(function(){location.reload();},function(){location.reload();}); } return; }
   if (a === 'budget') { P.budget = v === 'serre' ? 'serre' : 'normal'; save(); render(); return; }
   if (a === 'diet') { var dk = t.getAttribute('data-k'); if (/^(noEgg|noMilk|noNuts|noGluten|veg)$/.test(dk)) { P[dk] = !P[dk]; save(); render(); } return; }
   if (a === 'shopdays') { P.shopDays = +v; save(); render(); return; }
@@ -2850,8 +2852,39 @@ function pinCheck(pin) { var r = pinRec(); if (!r) return Promise.resolve(true);
    Le mot de passe (PBKDF2-SHA256, 600 000 itérations) protège une clé aléatoire de 256 bits (« enveloppe » w),
    et cette clé chiffre en AES-256-GCM : les données (localStorage), la copie de sécurité (cache), les copies automatiques (IndexedDB) et les photos.
    Chaque texte chiffré porte l'enveloppe : une copie retrouvée seule reste ouvrable avec le mot de passe. */
-function isEnv(s) { return typeof s === 'string' && s.slice(0, ENV_PRE.length) === ENV_PRE; }
-function vEnvOf(s) { var o = JSON.parse(s); if (!o || o.cmE !== 1 || !o.w || typeof o.iv !== 'string' || typeof o.ct !== 'string') throw new Error('format'); return o; }
+function isPassEnv(s) { return typeof s === 'string' && s.slice(0, ENV_PRE.length) === ENV_PRE; }
+function isDevEnv(s) { return typeof s === 'string' && s.slice(0, ENV_DEV.length) === ENV_DEV; }
+function isEnv(s) { return isPassEnv(s) || isDevEnv(s); }
+function vEnvOf(s) { var o = JSON.parse(s); if (!o || (o.cmE !== 1 && o.cmE !== 2) || (o.cmE === 1 && !o.w) || typeof o.iv !== 'string' || typeof o.ct !== 'string') throw new Error('format'); return o; }
+function dkGet() {
+  if (DK_P) return DK_P;
+  if (!pinOk() || !window.indexedDB) return Promise.reject(new Error('indispo'));
+  DK_P = new Promise(function (res, rej) {
+    try {
+      var q = indexedDB.open('coach-masse-dk', 1);
+      q.onupgradeneeded = function () { if (!q.result.objectStoreNames.contains('k')) q.result.createObjectStore('k'); };
+      q.onsuccess = function () { res(q.result); };
+      q.onerror = function () { rej(q.error); };
+    } catch (e) { rej(e); }
+  }).then(function (db) {
+    return new Promise(function (res, rej) {
+      var tx = db.transaction('k', 'readonly'), req = tx.objectStore('k').get('dk');
+      req.onsuccess = function () { res(req.result || null); };
+      req.onerror = function () { rej(req.error); };
+    }).then(function (key) {
+      if (key) return key;
+      return subtle().generateKey({ name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']).then(function (nk) {
+        return new Promise(function (res, rej) {
+          var tx = db.transaction('k', 'readwrite'), req = tx.objectStore('k').put(nk, 'dk');
+          tx.oncomplete = function () { res(nk); };
+          tx.onerror = function () { rej(tx.error); };
+          req.onerror = function () { rej(req.error); };
+        });
+      });
+    });
+  }).catch(function (e) { DK_P = null; throw e; });
+  return DK_P;
+}
 function vRec(w) { return { v: 2, s: w.s, it: w.it, iv: w.iv, k: w.k }; }
 function vKek(pass, salt, it) {
   return subtle().importKey('raw', new TextEncoder().encode(pass), 'PBKDF2', false, ['deriveKey']).then(function (k) {
@@ -2866,6 +2899,7 @@ function vUnwrap(pass, w) {
 function vEnc(txt) {
   var iv = rnd(12), w = VW;
   return subtle().encrypt({ name: 'AES-GCM', iv: iv }, VK, new TextEncoder().encode(txt)).then(function (ct) {
+    if (!w) return ENV_DEV + '"iv":"' + b64u(iv) + '","ct":"' + b64u(new Uint8Array(ct)) + '"}';
     return ENV_PRE + '"w":' + JSON.stringify({ s: w.s, it: w.it, iv: w.iv, k: w.k }) + ',"iv":"' + b64u(iv) + '","ct":"' + b64u(new Uint8Array(ct)) + '"}';
   });
 }
@@ -2875,40 +2909,55 @@ function vDec(s, key) {
 }
 /* texte d'une copie : en clair tel quel, chiffré ouvert avec la clé en mémoire */
 function vText(s) { if (typeof s !== 'string') return Promise.reject(new Error('vide')); return isEnv(s) ? (VK ? vDec(s, VK) : Promise.reject(new Error('cle'))) : Promise.resolve(s); }
-/* écriture des données : en clair sans mot de passe ; sinon chiffrée, dans l'ordre des enregistrements */
+/* écriture des données : chiffrée (clé d'appareil, ou clé protégée par le mot de passe), dans l'ordre des enregistrements ; en clair seulement si l'appareil n'a ni Web Crypto ni IndexedDB */
 function storeWrite(json) {
+  /* Garde-fou : aucune écriture en clair tant qu'un coffre chiffré n'est pas ouvert. */
+  var stored = null, rec = null;
+  try { stored = localStorage.getItem(KEY); rec = pinRec(); } catch (e) { return; }
+  if (ENC_RAW || (!VK && (isEnv(stored) || (rec && rec.v === 2)))) {
+    if (!ENC_RAW && isEnv(stored)) { ENC_RAW = stored; ENC_DEV = isDevEnv(stored); }
+    try { saveFlag(false); } catch (e) {}
+    return;
+  }
   WTOK = b64u(rnd(9)); var tok = WTOK;
-  if (!VK) { localStorage.setItem(KEY, json); localStorage.setItem(KEY + '-w', tok); return; }
+  if (!VK && (!pinOk() || !window.indexedDB)) { localStorage.setItem(KEY, json); localStorage.setItem(KEY + '-w', tok); return; }
   VQ = VQ.then(function () {
-    var r = pinRec();
-    /* mot de passe changé ou retiré ailleurs (autre fenêtre) : on n'écrit pas avec une clé périmée */
-    if (!r || r.k !== VW.k) { location.reload(); return; }
-    return vEnc(json).then(function (e) { localStorage.setItem(KEY, e); localStorage.setItem(KEY + '-w', tok); });
+    var p = VK ? Promise.resolve() : dkGet().then(function (k) { if (!VK) VK = k; });
+    return p.then(function () {
+      var r = pinRec();
+      /* mot de passe activé, changé ou retiré ailleurs (autre fenêtre) : on n'écrit pas avec une clé périmée */
+      if (VW && (!r || r.k !== VW.k)) { location.reload(); return; }
+      if (!VW && r) { location.reload(); return; }
+      return vEnc(json).then(function (e) { localStorage.setItem(KEY, e); localStorage.setItem(KEY + '-w', tok); });
+    });
   }).catch(function () { try { saveFlag(false); } catch (e) {} });
 }
 /* activer : nouvelle clé de données, enveloppée par le mot de passe, puis tout est réécrit chiffré */
 function vStart(pass) {
-  var raw = rnd(32), salt = rnd(16), iv = rnd(12);
+  var raw = rnd(32), salt = rnd(16), iv = rnd(12), old = VK;
   return vKek(pass, salt, V_IT).then(function (kek) { return subtle().encrypt({ name: 'AES-GCM', iv: iv }, kek, raw); }).then(function (k) {
     VW = { s: b64u(salt), it: V_IT, iv: b64u(iv), k: b64u(new Uint8Array(k)) };
     return subtle().importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
   }).then(function (key) {
     raw.fill(0); VK = key;
     localStorage.setItem(PIN_KEY, JSON.stringify(vRec(VW)));
-    return vReseal(null);
+    return vReseal(old);
   });
 }
-/* retirer : tout est réécrit en clair */
+/* retirer : tout est réécrit avec la clé d'appareil. Clé obtenue avant tout changement : en cas d'échec, le mot de passe et les données restent tels quels. */
 function vStop() {
-  var old = VK; VK = null; VW = null;
-  try { localStorage.removeItem(PIN_KEY); } catch (e) {}
-  return vReseal(old);
+  var old = VK;
+  return dkGet().then(function (key) {
+    localStorage.removeItem(PIN_KEY);
+    VK = key; VW = null;
+    return vReseal(old);
+  });
 }
 /* réécrit chaque copie avec l'état actuel (VK : chiffré ; sinon en clair). old = clé précédente pour relire les copies chiffrées. */
-function vReseal(old) {
+function vReseal(old, skipMain) {
   function plain(s) { return isEnv(s) ? (old ? vDec(s, old) : Promise.reject(new Error('cle'))) : Promise.resolve(s); }
   function conv(s) { return plain(s).then(function (t) { return VK ? vEnc(t) : t; }); }
-  storeWrite(JSON.stringify(D));
+  if (!skipMain) storeWrite(JSON.stringify(D));
   var jobs = [VQ, safePut()];
   [KEY + '-newer'].forEach(function (k) { var v = localStorage.getItem(k); if (v) jobs.push(conv(v).then(function (x) { localStorage.setItem(k, x); }).catch(function () {})); });
   jobs.push(bkAll().then(function (a) {
@@ -2923,6 +2972,40 @@ function vReseal(old) {
   return Promise.all(jobs);
 }
 /* déverrouiller : vérifie le mot de passe ; à l'ouverture, déchiffre les données ; un ancien verrou est converti en coffre chiffré */
+function dkBoot() {
+  return dkGet().then(function (key) {
+    if (ENC_RAW && ENC_DEV) {
+      var stored = ENC_RAW;
+      return vDec(stored, key).then(function (txt) {
+        /* Ne libérer le coffre qu'après validation complète du texte déchiffré. */
+        try { loadRaw(txt, stored); }
+        catch (e) {
+          P = D.profile; SNAP = snapOf(D);
+          try { toast('Les données chiffrées n’ont pas pu être lues. La copie originale est conservée ; aucune écriture ne sera faite.'); } catch (e2) {}
+          return false;
+        }
+        VK = key; VW = null; ENC_RAW = null; ENC_DEV = false;
+        P = D.profile; SNAP = snapOf(D);
+        storeWrite(JSON.stringify(D));
+        vAfter();
+        return vReseal(key, true);
+      }, function () {
+        /* Mauvaise clé, stockage de clé perdu ou données altérées : conserver ENC_RAW intact. */
+        try { toast('Impossible d’ouvrir les données chiffrées sur cet appareil. La copie originale est conservée ; aucune écriture ne sera faite.'); } catch (e) {}
+        return false;
+      });
+    }
+    if (!VK && !pinRec()) {
+      VK = key; VW = null;
+      return vReseal(null, STORE_EMPTY);
+    }
+  }).catch(function () {
+    if (ENC_RAW) {
+      try { toast('Le stockage sécurisé est indisponible. Les données chiffrées sont conservées et aucune écriture ne sera faite.'); } catch (e) {}
+    }
+    return false;
+  });
+}
 function vOpen(pass) {
   var r = pinRec(); if (!r) return Promise.resolve(true);
   if (r.v !== 2) return pinCheck(pass).then(function (ok) { if (ok) return vStart(pass).then(function () { return true; }, function () { return true; }); return false; });
@@ -2943,7 +3026,7 @@ function vOpen(pass) {
 /* suite du démarrage, une fois les données chiffrées ouvertes */
 function vAfter() {
   if (RAW_MIG) { bkSnap('maj', 'avant-maj-' + Date.now(), RAW_MIG); RAW_MIG = null; }
-  PH.list = null; applyTheme(); applyRotate(); render();
+  PH.list = null; applyTheme(); applyRotate(); try { startI18n(); } catch (e) {} render();
   if (NEWER) setTimeout(function () { toast('Tes données viennent d\'une version plus récente : une copie a été gardée à part.'); }, 900);
   if (needOnboarding()) setTimeout(showOnboarding, 300); else setTimeout(checkUpdate, 700);
 }
@@ -3027,7 +3110,7 @@ function pinSave() {
   pinSet(a).then(function () { closeModal(); toast('Mot de passe enregistré.'); render(); }).catch(function () { pinMsg('Impossible d\'enregistrer le mot de passe.'); });
 }
 function pinOffGo() {
-  pinCheck($('#pin1').value).then(function (ok) { if (!ok) { pinMsg('Mot de passe incorrect.'); return; } return vStop().then(function () { closeModal(); toast('Mot de passe retiré.'); render(); }); }).catch(function () { pinMsg('Mot de passe incorrect.'); });
+  pinCheck($('#pin1').value).then(function (ok) { if (!ok) { pinMsg('Mot de passe incorrect.'); return; } return vStop().then(function () { closeModal(); toast('Mot de passe retiré.'); render(); }, function () { pinMsg('Stockage sécurisé indisponible : le mot de passe est conservé.'); }); }).catch(function () { pinMsg('Mot de passe incorrect.'); });
 }
 document.addEventListener('visibilitychange', function () {
   if (document.visibilityState === 'hidden') lockHid = Date.now();
@@ -3150,7 +3233,7 @@ function recoverCheck() {
 }
 function recoverGo() {
   /* 20.4 : copie chiffrée et mot de passe effacé avec les données : on le redemande, puis il redevient actif */
-  if (isEnv(RC.json) && !VK) {
+  if (isPassEnv(RC.json) && !VW) {
     modal('<h2>Copie chiffrée</h2><p class="small">Cette copie est protégée par ton mot de passe.</p><label class="f">Mot de passe<input type="password" autocomplete="off" autocapitalize="none" maxlength="32" id="pin1"></label><p class="small" id="pinmsg" role="alert"></p><button class="btn go" data-act="rcpass">Restaurer cette copie</button> <button class="btn alt" data-act="rcno">Non, repartir de zéro</button>');
     return;
   }
@@ -3268,7 +3351,7 @@ window.addEventListener('storage', function (e) {
   /* 20.4 : mot de passe activé ou retiré dans une autre fenêtre : on recharge pour repartir du bon état (verrouillé ou non) */
   if (e.key === PIN_KEY) { if (!ENC_RAW) location.reload(); return; }
   if (e.key !== KEY || !e.newValue || ENC_RAW) return;
-  if (isEnv(e.newValue) !== !!VK) { location.reload(); return; }
+  if (isEnv(e.newValue) !== !!VK || isPassEnv(e.newValue) !== !!VW) { location.reload(); return; }
   (VK ? vDec(e.newValue, VK) : Promise.resolve(e.newValue)).then(function (txt) {
     var o = JSON.parse(txt);
     if (!o || schemaOf(o) > SCHEMA) return;
@@ -3293,7 +3376,7 @@ function waitWaiting(reg, ms) {
   });
 }
 function forceUpd() {
-  if (FORCING) return;
+  if (FORCING || ENC_RAW || ENC_DEV) return;
   if (!navigator.serviceWorker) { window.location.reload(); return; }
   FORCING = true; toast('Recherche d\'une nouvelle version…');
   fetch('version.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (o) {
@@ -3343,7 +3426,7 @@ function updStep2() {
 function offerUpdate() {
   if (!PEND) return;
   if (PEND.v && PEND.v === VERSION) { try { PEND.w.postMessage({ type: 'skip' }); } catch (e) {} PEND = null; return; }
-  if (FORCING) return;
+  if (FORCING || ENC_RAW || ENC_DEV) return;
   if (PEND.v && P.ignUpd === PEND.v) { if (tab === 'more') render(); return; }
   if (R) { toast('Nouvelle version disponible : voir dans Plus.'); return; }
   updStep1();
@@ -3906,12 +3989,19 @@ applyRotate();
 render();
 requestAnimationFrame(frame);
 /* données chiffrées mais verrou absent (retrait interrompu dans une autre fenêtre) : l'enveloppe des données remet le verrou en place */
-if (ENC_RAW && !pinRec()) { try { localStorage.setItem(PIN_KEY, JSON.stringify(vRec(vEnvOf(ENC_RAW).w))); } catch (e) {} }
+if (ENC_RAW && !ENC_DEV && !pinRec()) { try { localStorage.setItem(PIN_KEY, JSON.stringify(vRec(vEnvOf(ENC_RAW).w))); } catch (e) {} }
 lockShow(); introShow();
 if (NEWER) setTimeout(function () { toast('Tes données viennent d\'une version plus récente : une copie a été gardée à part.'); }, 900);
-if (ENC_RAW) { /* données chiffrées : la suite du démarrage attend le mot de passe (vAfter) */ }
-else if (STORE_EMPTY) setTimeout(function () { recoverCheck().then(function (found) { if (found) return; if (needOnboarding()) showOnboarding(); else setTimeout(checkUpdate, 400); }); }, 300);
-else if (needOnboarding()) setTimeout(showOnboarding, 300); else setTimeout(checkUpdate, 700);
+if (ENC_RAW && !ENC_DEV) { /* données chiffrées : la suite du démarrage attend le mot de passe (vAfter) */ }
+else if (ENC_DEV) {
+  if (!pinRec() && pinOk() && window.indexedDB) dkBoot();
+  else if (!pinRec()) { ENC_WARNED = true; setTimeout(function () { toast('Stockage sécurisé indisponible : les données chiffrées sont conservées, mais cette copie ne peut pas être ouverte sur cet appareil.'); }, 0); }
+}
+else {
+  if (!pinRec() && pinOk() && window.indexedDB) dkBoot();
+  if (STORE_EMPTY) setTimeout(function () { recoverCheck().then(function (found) { if (found) return; if (needOnboarding()) showOnboarding(); else setTimeout(checkUpdate, 400); }); }, 300);
+  else if (needOnboarding()) setTimeout(showOnboarding, 300); else setTimeout(checkUpdate, 700);
+}
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').then(watchReg).catch(function () {}); }); }
 window.__coach = { D: function () { return D; }, save: save, startSession: startSession, render: render, setTab: function (t) { tab = t; render(); },
   /* calculs du coaching exposés pour les tests automatiques (lecture seule, aucun effet sur l'écran) */
