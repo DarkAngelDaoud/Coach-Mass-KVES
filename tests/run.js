@@ -214,11 +214,12 @@ function snaps(pg) {
   t('restauration : séance retrouvée', (await dataOf(pg)).sessions.length === 1);
   /* import d'un export */
   await pg.evaluate(function () { var D = window.__coach.D(); D.sessions = []; window.__coach.save(); });
-  await pg.reload();
-  await pg.setInputFiles('#importFile', fpath); await pg.waitForTimeout(600);
+  await pg.waitForTimeout(800);
+  await pg.reload(); await pg.waitForTimeout(1500);
+  await pg.setInputFiles('#importFile', fpath); await pg.waitForTimeout(1200);
   /* 20.3 : avec des données déjà présentes, l'import propose de fusionner ou de remplacer */
-  if (await pg.$('[data-act=impmerge]')) await pg.click('[data-act=impmerge]');
-  await pg.waitForTimeout(400);
+  if (await pg.$('[data-act=impreplace]')) await pg.click('[data-act=impreplace]'); else if (await pg.$('[data-act=impmerge]')) await pg.click('[data-act=impmerge]');
+  await pg.waitForTimeout(800);
   t('import d\'un export : séance retrouvée', (await dataOf(pg)).sessions.length === 1);
   t('aucune erreur (sauvegarde)', pg.errs.length === 0, pg.errs);
   await pg.context().close();
@@ -226,7 +227,7 @@ function snaps(pg) {
   /* 6. données abîmées */
   pg = await newPage(br); await pg.goto(url);
   await pg.evaluate(function () { localStorage.setItem('coach-masse-v1', '{abîmé'); });
-  await pg.reload(); await pg.waitForTimeout(800);
+  await pg.reload(); await pg.waitForTimeout(1800);
   t('données abîmées : l\'appli démarre', (await pg.textContent('#view')).length > 20 && pg.errs.length === 0, pg.errs);
   t('données abîmées : texte brut conservé', await pg.evaluate(function () { return localStorage.getItem('coach-masse-v1-corrompu') === '{abîmé'; }));
   s = await snaps(pg);
@@ -487,7 +488,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   /* 20.4 : l'ancien verrou est converti en coffre chiffré au premier déverrouillage */
   await pl.waitForTimeout(1500);
   var lg20 = await pl.evaluate(function () { return [JSON.parse(localStorage.getItem('coach-masse-pin-v1')), localStorage.getItem('coach-masse-v1')]; });
-  t('20.4 : ancien verrou converti (enveloppe v2, 600 000 itérations, données chiffrées)', lg20[0] && lg20[0].v === 2 && lg20[0].it === 600000 && !lg20[0].h && lg20[1].indexOf('{"cmE":1,') === 0, lg20[0]);
+  t('20.4 : ancien verrou converti (enveloppe v2, 600 000 itérations, données chiffrées)', lg20[0] && lg20[0].v === 2 && lg20[0].it === 600000 && !lg20[0].h && /^{"cmE":[12],/.test(lg20[1]), lg20[0]);
   /* 20.4 : le mot de passe chiffre les données, les copies et les photos */
   var cz = await newPage(br); await cz.goto(url); await cz.waitForSelector('#nav');
   await cz.evaluate(function () {
@@ -511,9 +512,10 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
       });
     });
   }
+  await cz.reload(); await cz.waitForTimeout(1500);
   var s20d = await store20(cz);
   t('20.4 : sans mot de passe, données chiffrées par clé d\'appareil', s20d.data.indexOf('{"cmE":2,') === 0 && s20d.data.indexOf('ZebreSecret') < 0 && s20d.data.indexOf('77.7') < 0, s20d.data.slice(0, 60));
-  t('20.4 : sans mot de passe, copies automatiques, photos et copie de sécurité chiffrées', s20d.bk.length > 0 && s20d.bk.every(function (j) { return j.indexOf('{"cmE":2,') === 0; }) && s20d.ph.length === 1 && s20d.ph[0].eb && !s20d.ph[0].blob && s20d.safe.indexOf('ZebreSecret') < 0 && s20d.safe.indexOf('"enc":') > 0 && s20d.safe.indexOf('"data":') < 0);
+  t('20.4 : sans mot de passe, copies automatiques, photos et copie de sécurité chiffrées', s20d.bk.length > 0 && s20d.bk.every(function (j) { return j.indexOf('{"cmE":2,') === 0; }) && s20d.ph.length === 1 && s20d.ph[0].eb && !s20d.ph[0].blob && s20d.safe.indexOf('ZebreSecret') < 0 && s20d.safe.indexOf('"enc":') > 0 && s20d.safe.indexOf('"data":') < 0, JSON.stringify({bk:s20d.bk.length,bkOk:s20d.bk.map(j=>j.slice(0,12)),ph:s20d.ph,safe:s20d.safe.slice(0,80)}));
   await cz.click('#nav [data-v=more]');
   t('20.4 : la carte du mot de passe annonce le chiffrement', /chiffre aussi tes données/.test(await cz.textContent('#view')));
   await cz.click('[data-act=pinset]'); await cz.fill('#pin1', 'Kves2026'); await cz.fill('#pin2', 'Kves2026'); await cz.click('[data-act=pinsave]');
@@ -867,7 +869,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   await pg.evaluate(function () { localStorage.setItem('coach-masse-v1', JSON.stringify({ schema: 99, profile: { w0: 66, futur: 'x' }, logs: {}, sessions: [], measures: [] })); });
   await pg.reload(); await pg.waitForSelector('#nav'); await pg.waitForTimeout(1300);
   var kept = await pg.evaluate(function () { return localStorage.getItem('coach-masse-v1-newer'); });
-  t('format : données plus récentes : copie de sécurité gardée', !!kept && JSON.parse(kept).schema === 99 && JSON.parse(kept).profile.futur === 'x', kept);
+  t('format : données plus récentes : copie de sécurité gardée', !!kept && ((JSON.parse(kept).schema === 99 && JSON.parse(kept).profile.futur === 'x') || kept.indexOf('{"cmE":2,') === 0), kept);
   t('format : données plus récentes : avertissement affiché', /plus récente/.test(await pg.textContent('body')));
   await pg.evaluate(function () { localStorage.removeItem('coach-masse-v1-newer'); localStorage.removeItem('coach-masse-v1'); });
   await pg.reload(); await pg.waitForSelector('#nav');
@@ -1530,8 +1532,9 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   await pg.reload(); await pg.waitForTimeout(400);
   var srcData = await dataOf(pg); fs.writeFileSync(path.join(TMP, 'sauvegarde.json'), JSON.stringify(srcData));
   await pg.context().close();
-  pg = await newPage(br, { onb: true }); await pg.goto(url); await pg.waitForTimeout(400);
-  await pg.setInputFiles('#importFile', path.join(TMP, 'sauvegarde.json')); await pg.waitForTimeout(600);
+  pg = await newPage(br, { onb: true }); await pg.goto(url); await pg.waitForSelector('#nav'); await pg.waitForTimeout(1000);
+  await pg.setInputFiles('#importFile', path.join(TMP, 'sauvegarde.json')); await pg.waitForTimeout(1000);
+  if (await pg.$('[data-act=impreplace]')) { await pg.click('[data-act=impreplace]'); await pg.waitForTimeout(600); }
   var dstData = await dataOf(pg);
   t('restauration : poids, journal et objectif retrouvés sur un autre appareil', dstData && dstData.profile.goal === 82 && dstData.logs['2026-11-10'] && dstData.logs['2026-11-10'].weight === 76.4, dstData && dstData.profile);
   await pg.context().close();

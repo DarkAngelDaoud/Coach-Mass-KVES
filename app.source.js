@@ -1595,9 +1595,8 @@ function phOpen(it) {
   return subtle().decrypt({ name: 'AES-GCM', iv: unb64u(it.iv) }, VK, it.eb).then(function (b) { return { id: it.id, date: it.date, blob: new Blob([b], { type: 'image/jpeg' }) }; }, function () { return null; });
 }
 function phSeal(it) {
-  if (!VK) return Promise.resolve({ id: it.id, date: it.date, blob: it.blob });
-  var iv = rnd(12);
-  return new Response(it.blob).arrayBuffer().then(function (b) { return subtle().encrypt({ name: 'AES-GCM', iv: iv }, VK, b); }).then(function (eb) { return { id: it.id, date: it.date, iv: b64u(iv), eb: eb }; });
+  var kp = VK ? Promise.resolve(VK) : (window.indexedDB && !pinRec() ? dkGet().then(function (k) { if (!VK) VK = k; return VK; }).catch(function () { return null; }) : Promise.resolve(null));
+  return kp.then(function (k) { if (!k) return { id: it.id, date: it.date, blob: it.blob }; var iv = rnd(12); return new Response(it.blob).arrayBuffer().then(function (b) { return subtle().encrypt({ name: 'AES-GCM', iv: iv }, k, b); }).then(function (eb) { return { id: it.id, date: it.date, iv: b64u(iv), eb: eb }; }); });
 }
 function phPut(it) { return phSeal(it).then(function (r) { return phTx('readwrite', function (st) { return st.put(r); }); }); }
 function phUrl(it) { if (!PH.urls[it.id]) PH.urls[it.id] = URL.createObjectURL(it.blob); return PH.urls[it.id]; }
@@ -2346,7 +2345,7 @@ document.addEventListener('click', function (ev) {
   if (!t) return;
   var a = t.getAttribute('data-act'), id = t.getAttribute('data-id'), v = t.getAttribute('data-v');
   if (a === 'theme') { P.theme = v; save(); applyTheme(); render(); return; }
-  if (a === 'lang') { if (LANGS[v]) { P.lang = v; save(); location.reload(); } return; }
+  if (a === 'lang') { if (LANGS[v]) { P.lang = v; save(); (VQ&&VQ.then?VQ:Promise.resolve()).then(function(){location.reload();},function(){location.reload();}); } return; }
   if (a === 'budget') { P.budget = v === 'serre' ? 'serre' : 'normal'; save(); render(); return; }
   if (a === 'diet') { var dk = t.getAttribute('data-k'); if (/^(noEgg|noMilk|noNuts|noGluten|veg)$/.test(dk)) { P[dk] = !P[dk]; save(); render(); } return; }
   if (a === 'shopdays') { P.shopDays = +v; save(); render(); return; }
@@ -3027,7 +3026,7 @@ function vOpen(pass) {
 /* suite du démarrage, une fois les données chiffrées ouvertes */
 function vAfter() {
   if (RAW_MIG) { bkSnap('maj', 'avant-maj-' + Date.now(), RAW_MIG); RAW_MIG = null; }
-  PH.list = null; applyTheme(); applyRotate(); render();
+  PH.list = null; applyTheme(); applyRotate(); try { startI18n(); } catch (e) {} render();
   if (NEWER) setTimeout(function () { toast('Tes données viennent d\'une version plus récente : une copie a été gardée à part.'); }, 900);
   if (needOnboarding()) setTimeout(showOnboarding, 300); else setTimeout(checkUpdate, 700);
 }
@@ -3377,7 +3376,7 @@ function waitWaiting(reg, ms) {
   });
 }
 function forceUpd() {
-  if (FORCING) return;
+  if (FORCING || ENC_RAW || ENC_DEV) return;
   if (!navigator.serviceWorker) { window.location.reload(); return; }
   FORCING = true; toast('Recherche d\'une nouvelle version…');
   fetch('version.json?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }).then(function (o) {
@@ -3427,7 +3426,7 @@ function updStep2() {
 function offerUpdate() {
   if (!PEND) return;
   if (PEND.v && PEND.v === VERSION) { try { PEND.w.postMessage({ type: 'skip' }); } catch (e) {} PEND = null; return; }
-  if (FORCING) return;
+  if (FORCING || ENC_RAW || ENC_DEV) return;
   if (PEND.v && P.ignUpd === PEND.v) { if (tab === 'more') render(); return; }
   if (R) { toast('Nouvelle version disponible : voir dans Plus.'); return; }
   updStep1();
