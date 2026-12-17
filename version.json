@@ -1,8 +1,7 @@
 {
- "version": "20.5",
+ "version": "20.6",
  "notes": [
-  "Profil plus simple : une case vide est signalée en rouge, et les exemples (ex. 175) ne ressemblent plus à une valeur saisie.",
-  "Si ton objectif est trop éloigné, le message te donne maintenant les poids à viser.",
-  "Prise de masse possible au-delà de 100 kg, et logo KVES plus léger."
+  "Tes données sont maintenant chiffrées sur l'appareil, même sans mot de passe.",
+  "Si le stockage sécurisé tombe en panne, l'appli garde ton mot de passe et laisse tout chiffré."
  ]
 }

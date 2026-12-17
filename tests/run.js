@@ -225,7 +225,7 @@ function snaps(pg) {
   await pg.context().close();
 
   /* 6. données abîmées */
-  pg = await newPage(br); await pg.goto(url);
+  pg = await newPage(br); await pg.goto(url); await pg.waitForTimeout(1500); /* laisse finir l'écriture chiffrée du démarrage */
   await pg.evaluate(function () { localStorage.setItem('coach-masse-v1', '{abîmé'); });
   await pg.reload(); await pg.waitForTimeout(1800);
   t('données abîmées : l\'appli démarre', (await pg.textContent('#view')).length > 20 && pg.errs.length === 0, pg.errs);
@@ -1610,6 +1610,31 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
     t('coffre appareil : données chiffrées conservées si ' + unavailable + ' indisponible', retained === sealedFixture, { kind: unavailable, retained: retained });
     await cx.close();
   }
+
+  /* 20.6 : panne du stockage de la clé d'appareil pendant le retrait du mot de passe : rien n'est écrit en clair, rien n'est perdu */
+  var pn = await newPage(br); await pn.goto(url); await pn.waitForSelector('#nav'); await pn.waitForTimeout(1000);
+  await pn.evaluate(function () {
+    var D = window.__coach.D(), d = new Date().toISOString().slice(0, 10);
+    D.profile.name = 'ZebreSecret'; D.sessions.push({ date: d, min: 30, sets: 9, rpe: 3 }); window.__coach.save();
+    return new Promise(function (res) {
+      var q = indexedDB.open('coach-masse-ph', 1); q.onupgradeneeded = function () { q.result.createObjectStore('p', { keyPath: 'id' }); };
+      q.onsuccess = function () { var x = q.result.transaction('p', 'readwrite'); x.objectStore('p').put({ id: 'p1', date: d, blob: new Blob([new Uint8Array([255, 216, 255, 1])], { type: 'image/jpeg' }) }); x.oncomplete = function () { q.result.close(); res(); }; };
+    });
+  });
+  await pn.evaluate(function () { Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true }); document.dispatchEvent(new Event('visibilitychange')); delete document.visibilityState; });
+  await pn.waitForTimeout(800); await pn.reload(); await pn.waitForTimeout(1500);
+  await pn.click('#nav [data-v=more]'); await pn.click('[data-act=pinset]'); await pn.fill('#pin1', 'Kves2026'); await pn.fill('#pin2', 'Kves2026'); await pn.click('[data-act=pinsave]'); await pn.waitForTimeout(3500);
+  await pn.reload(); await pn.waitForSelector('#lockpin'); await pn.fill('#lockpin', 'Kves2026'); await pn.click('[data-act=lockgo]'); await pn.waitForTimeout(2000);
+  await pn.evaluate(function () { var o = indexedDB.open.bind(indexedDB); IDBFactory.prototype.open = function (n, v) { if (n === 'coach-masse-dk') throw new Error('panne simulée'); return o(n, v); }; });
+  await pn.click('#nav [data-v=more]'); await pn.click('[data-act=pinoff]'); await pn.fill('#pin1', 'Kves2026'); await pn.click('[data-act=pinoffgo]'); await pn.waitForTimeout(3000);
+  t('20.6 : panne au retrait : message clair', /le mot de passe est conservé/.test(await pn.evaluate(function () { return document.body.innerText; })));
+  var sp = await store20(pn);
+  t('20.6 : panne au retrait : mot de passe conservé, données chiffrées', !!sp.pin && sp.data.indexOf('{"cmE":1,') === 0, sp.data.slice(0, 20));
+  t('20.6 : panne au retrait : copies et photos toujours chiffrées', sp.bk.length > 0 && sp.bk.every(function (j) { return j.indexOf('{"cmE":1,') === 0; }) && sp.ph.length === 1 && sp.ph[0].eb && !sp.ph[0].blob && sp.safe.indexOf('ZebreSecret') < 0, { bk: sp.bk.map(function (j) { return j.slice(0, 12); }), ph: sp.ph });
+  await pn.evaluate(function () { var D = window.__coach.D(); D.sessions.push({ date: D.sessions[0].date, min: 11, sets: 1, rpe: 1 }); window.__coach.save(); }); await pn.waitForTimeout(800);
+  await pn.reload(); await pn.waitForSelector('#lockpin'); await pn.fill('#lockpin', 'Kves2026'); await pn.click('[data-act=lockgo]'); await pn.waitForTimeout(2000);
+  t('20.6 : panne au retrait : séance ajoutée ensuite conservée', (await dataOf(pn)).sessions.length === 2);
+  await pn.context().close();
 
   await br.close(); server.close();
   console.log(ok + ' vérifications réussies, ' + fails + ' échec(s)');

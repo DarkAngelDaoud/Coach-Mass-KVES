@@ -394,3 +394,12 @@ Version 19.20 : nettete. Logo KVES Services & Tech (1800 px) et banniere de l ec
    pour 1,80 m, meme en changeant la taille).
  - logo-kves.svg : 132 Ko -> 38 Ko, meme dessin (coordonnees relatives arrondies).
  - Chiffrement de la 20.4 inchange. Aucune donnee modifiee.
+
+--- Version 20.6 : donnees chiffrees meme sans mot de passe ---
+ - Sans mot de passe, les donnees, copies et photos sont chiffrees avec une cle propre a l'appareil
+   (AES-256-GCM, non exportable). Conversion automatique a la premiere ouverture.
+ - Retirer le mot de passe garde tout chiffre avec cette cle. Si le stockage securise est en panne,
+   le mot de passe est conserve et rien n'est modifie.
+ - Attention : une version 20.5 ou plus ancienne ne sait pas lire ces donnees. Faire une sauvegarde
+   avant la mise a jour et ne pas revenir en arriere.
+ - Nouveau fichier : aucun. Fichiers modifies : app.js, langues.js, sw.js, version.json.

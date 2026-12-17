@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '20.5';
+var VERSION = '20.6';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Profil plus simple : une case vide est signalée en rouge, et les exemples (ex. 175) ne ressemblent plus à une valeur saisie.', 'Si ton objectif est trop éloigné, le message te donne maintenant les poids à viser.', 'Prise de masse possible au-delà de 100 kg, et logo KVES plus léger.'];
+var NOTES = ['Tes données sont maintenant chiffrées sur l\'appareil, même sans mot de passe.', 'Si le stockage sécurisé tombe en panne, l\'appli garde ton mot de passe et laisse tout chiffré.'];
 var CD = window.CM_DATA;
 if (!CD) { document.body.textContent = 'Fichier donnees.js introuvable : recharge la page ou réinstalle l\'application.'; return; }
 var STRETCH = CD.STRETCH, WARM = CD.WARM, EX = CD.EX, LEGS = CD.LEGS, FIG = CD.FIG, FIGS = CD.FIGS, MEALS = CD.MEALS, EXTRA = CD.EXTRA, BASE_KCAL = CD.BASE_KCAL, SHOPN = CD.SHOPN, SHOP_ORDER = CD.SHOP_ORDER, SLOTS = CD.SLOTS, EXTRA_OPTS = CD.EXTRA_OPTS, ZONES = CD.ZONES, MUSCLE_NAMES = CD.MUSCLE_NAMES, META = CD.META, HL = CD.HL, RISK = CD.RISK;
@@ -2909,7 +2909,7 @@ function vDec(s, key) {
 }
 /* texte d'une copie : en clair tel quel, chiffré ouvert avec la clé en mémoire */
 function vText(s) { if (typeof s !== 'string') return Promise.reject(new Error('vide')); return isEnv(s) ? (VK ? vDec(s, VK) : Promise.reject(new Error('cle'))) : Promise.resolve(s); }
-/* écriture des données : en clair sans mot de passe ; sinon chiffrée, dans l'ordre des enregistrements */
+/* écriture des données : chiffrée (clé d'appareil, ou clé protégée par le mot de passe), dans l'ordre des enregistrements ; en clair seulement si l'appareil n'a ni Web Crypto ni IndexedDB */
 function storeWrite(json) {
   /* Garde-fou : aucune écriture en clair tant qu'un coffre chiffré n'est pas ouvert. */
   var stored = null, rec = null;
@@ -2944,12 +2944,12 @@ function vStart(pass) {
     return vReseal(old);
   });
 }
-/* retirer : tout est réécrit en clair */
+/* retirer : tout est réécrit avec la clé d'appareil. Clé obtenue avant tout changement : en cas d'échec, le mot de passe et les données restent tels quels. */
 function vStop() {
   var old = VK;
-  try { localStorage.removeItem(PIN_KEY); } catch (e) {}
-  return (pinOk() && window.indexedDB ? dkGet().catch(function () { return null; }) : Promise.resolve(null)).then(function (key) {
-    VK = key || null; VW = null;
+  return dkGet().then(function (key) {
+    localStorage.removeItem(PIN_KEY);
+    VK = key; VW = null;
     return vReseal(old);
   });
 }
@@ -3110,7 +3110,7 @@ function pinSave() {
   pinSet(a).then(function () { closeModal(); toast('Mot de passe enregistré.'); render(); }).catch(function () { pinMsg('Impossible d\'enregistrer le mot de passe.'); });
 }
 function pinOffGo() {
-  pinCheck($('#pin1').value).then(function (ok) { if (!ok) { pinMsg('Mot de passe incorrect.'); return; } return vStop().then(function () { closeModal(); toast('Mot de passe retiré.'); render(); }); }).catch(function () { pinMsg('Mot de passe incorrect.'); });
+  pinCheck($('#pin1').value).then(function (ok) { if (!ok) { pinMsg('Mot de passe incorrect.'); return; } return vStop().then(function () { closeModal(); toast('Mot de passe retiré.'); render(); }, function () { pinMsg('Stockage sécurisé indisponible : le mot de passe est conservé.'); }); }).catch(function () { pinMsg('Mot de passe incorrect.'); });
 }
 document.addEventListener('visibilitychange', function () {
   if (document.visibilityState === 'hidden') lockHid = Date.now();
