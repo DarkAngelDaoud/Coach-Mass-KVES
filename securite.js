@@ -38,8 +38,8 @@ ok(/default-src 'self'/.test(csp) && /script-src 'self'/.test(csp) && /object-sr
 ok(!/script-src[^;]*('unsafe-inline'|'unsafe-eval'|https?:|\*)/.test(csp), 'CSP : script-src trop permissif.');
 ok(!/style-src[^;]*'unsafe-inline'/.test(csp), 'CSP : style-src ne doit plus autoriser unsafe-inline.');
 ok(!/connect-src[^;]*(https?:|\*)/.test(csp), 'CSP : connect-src autorise un site externe.');
-var scripts = rd('index.html').match(/<script\b[^>]*>/g) || [];
-scripts.forEach(function (s) { ok(/\ssrc=/.test(s), 'index.html : script en ligne (bloqué par la CSP).'); });
+var scripts = rd('index.html').match(/<script\b[^>]*>/gi) || [];
+scripts.forEach(function (s) { ok(/\ssrc=/i.test(s), 'index.html : script en ligne (bloqué par la CSP).'); });
 
 /* 5. secrets et clés privées */
 var SECRET = [/-----BEGIN [A-Z ]*PRIVATE KEY-----/, /ghp_[A-Za-z0-9]{20,}/, /github_pat_[A-Za-z0-9_]{20,}/, /AKIA[0-9A-Z]{16}/, /sk-[A-Za-z0-9]{32,}/, /"d"\s*:\s*"[A-Za-z0-9_-]{40,}"/];
