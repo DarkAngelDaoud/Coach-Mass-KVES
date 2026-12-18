@@ -415,3 +415,8 @@ Version 19.20 : nettete. Logo KVES Services & Tech (1800 px) et banniere de l ec
  - Fiche d'installation : captures, categories, identifiant fixe (meme adresse qu'avant).
  - Aucun serveur, aucune donnee envoyee. Format des donnees inchange (2). Textes arabes et darija a faire relire.
  - Nouveaux fichiers : docs/ (images). Fichiers modifies : app.js, langues.js, manifest.webmanifest, sw.js, version.json.
+
+--- Version 20.9 : theme commun KVES ---
+ - Meme style que l'accueil d'Auto Manag KVES : fond clair uni, carte bleu marine, progression du poids en jauge.
+ - Mode sombre conserve. Aucune fonction modifiee. Format des donnees inchange (2).
+ - Nouveau fichier : aucun. Fichiers modifies : app.js, langues.js, styles.css, index.html, manifest.webmanifest, sw.js, version.json.

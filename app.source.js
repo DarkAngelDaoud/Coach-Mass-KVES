@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '20.8';
+var VERSION = '20.9';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Raccourcis : appui long sur l\'icône de l\'application pour ouvrir ta séance, tes repas ou ton suivi.', 'Des images de l\'application s\'affichent au moment de l\'installer. Tes données ne changent pas.'];
+var NOTES = ['Nouveau look, aligné sur Auto Manag KVES : fond clair uni, cartes plus simples, progression du poids en jauge.', 'Le mode sombre reste disponible. Tes données ne changent pas.'];
 var CD = window.CM_DATA;
 if (!CD) { document.body.textContent = 'Fichier donnees.js introuvable : recharge la page ou réinstalle l\'application.'; return; }
 var STRETCH = CD.STRETCH, WARM = CD.WARM, EX = CD.EX, LEGS = CD.LEGS, FIG = CD.FIG, FIGS = CD.FIGS, MEALS = CD.MEALS, EXTRA = CD.EXTRA, BASE_KCAL = CD.BASE_KCAL, SHOPN = CD.SHOPN, SHOP_ORDER = CD.SHOP_ORDER, SLOTS = CD.SLOTS, EXTRA_OPTS = CD.EXTRA_OPTS, ZONES = CD.ZONES, MUSCLE_NAMES = CD.MUSCLE_NAMES, META = CD.META, HL = CD.HL, RISK = CD.RISK;
@@ -754,10 +754,10 @@ function tabacCard() {
 function heroCard() {
   var w0 = +P.w0, g = +P.goal, c = currentWeight(), pct = 100;
   if (g !== w0) pct = Math.max(0, Math.min(100, Math.round((c - w0) / (g - w0) * 100)));
-  var left = Math.abs(g - c), done = pct >= 100 || left < 0.05, C = 276.46;
-  return '<div class="card hero"><svg viewBox="0 0 100 100" class="ring" role="img" aria-label="' + pct + ' %"><circle cx="50" cy="50" r="44" class="rbg"/><circle cx="50" cy="50" r="44" class="rfg" stroke-dasharray="' + (C * pct / 100).toFixed(1) + ' ' + C + '" transform="rotate(-90 50 50)"/><text x="50" y="57" text-anchor="middle">' + pct + ' %</text></svg>' +
-    '<div class="hbody"><span class="hl">Poids actuel</span><b class="hbig">' + fmt(c) + ' kg</b>' +
-    '<span class="hs"><span>Objectif</span> ' + fmt(g) + ' kg · ' + (done ? '<span>Objectif atteint</span>' : '<span>Reste</span> ' + fmt(left) + ' kg') + '</span></div></div>';
+  var left = Math.abs(g - c), done = pct >= 100 || left < 0.05;
+  return '<div class="card hero"><span class="hl">Poids actuel</span><b class="hbig">' + fmt(c) + ' kg</b>' +
+    '<svg viewBox="0 0 100 4" class="jauge" preserveAspectRatio="none" role="img" aria-label="' + pct + ' %"><rect class="j0" width="100" height="4"/><rect class="j1" width="' + pct + '" height="4"/></svg>' +
+    '<div class="hfoot"><b>' + pct + ' %</b><span class="hs"><span>Objectif</span> ' + fmt(g) + ' kg · ' + (done ? '<span>Objectif atteint</span>' : '<span>Reste</span> ' + fmt(left) + ' kg') + '</span></div></div>';
 }
 function weekDone() {
   var a = weekStartStr(), e = new Date(a + 'T12:00:00'), k = {}; e.setDate(e.getDate() + 6);
@@ -2172,7 +2172,7 @@ function applyTheme() {
   var th = P.theme || 'auto', r = document.documentElement;
   if (th === 'light' || th === 'dark') r.setAttribute('data-theme', th); else r.removeAttribute('data-theme');
   var light = th === 'light' || (th === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
-  document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.removeAttribute('media'); m.setAttribute('content', light ? '#F4F7FA' : '#0B1621'); });
+  document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.removeAttribute('media'); m.setAttribute('content', light ? '#EEF3F7' : '#0B1621'); });
 }
 if (window.matchMedia) {
   try { window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () { if ((P.theme || 'auto') === 'auto') applyTheme(); }); } catch (e) {}
