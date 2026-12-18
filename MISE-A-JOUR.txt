@@ -426,3 +426,9 @@ Version 19.20 : nettete. Logo KVES Services & Tech (1800 px) et banniere de l ec
  - En haut de tous les onglets, avec un reglage oui/non. Choisi par la date de l'appareil, meme hors ligne.
  - Format des donnees inchange (2). Textes arabes et darija a faire relire.
  - Nouveaux fichiers : fete-neige.svg, fete-zellige.svg, fete-feux.svg, fete-toits.svg. Modifies : app.js, langues.js, styles.css, index.html, sw.js, version.json.
+
+--- Version 21.1 : donnees abimees ---
+ - Si les donnees enregistrees sont illisibles, une fenetre previent et propose la derniere copie lisible, l'import d'un fichier ou un nouveau depart (avec confirmation).
+ - Le texte d'origine est toujours garde a part et peut etre telecharge (fenetre, ou Reglages > Sauvegarde).
+ - Format des donnees inchange (2). Textes arabes et darija a faire relire.
+ - Nouveau fichier : aucun. Modifies : app.js, langues.js, sw.js, version.json.

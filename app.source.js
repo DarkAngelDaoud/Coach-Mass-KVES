@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '21.0';
+var VERSION = '21.1';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Thème de fête sur tous les onglets jusqu\'au 10 janvier 2027, puis retour automatique au thème habituel.', 'Tu peux le couper dans Réglages, avec le choix du thème. Tes données ne changent pas.'];
+var NOTES = ['Si tes données enregistrées sont abîmées, l\'appli te prévient et propose de reprendre la dernière copie lisible, au lieu de repartir de zéro sans rien dire.', 'Le texte abîmé est gardé : tu peux le télécharger. Tes données ne changent pas.'];
 var CD = window.CM_DATA;
 if (!CD) { document.body.textContent = 'Fichier donnees.js introuvable : recharge la page ou réinstalle l\'application.'; return; }
 var STRETCH = CD.STRETCH, WARM = CD.WARM, EX = CD.EX, LEGS = CD.LEGS, FIG = CD.FIG, FIGS = CD.FIGS, MEALS = CD.MEALS, EXTRA = CD.EXTRA, BASE_KCAL = CD.BASE_KCAL, SHOPN = CD.SHOPN, SHOP_ORDER = CD.SHOP_ORDER, SLOTS = CD.SLOTS, EXTRA_OPTS = CD.EXTRA_OPTS, ZONES = CD.ZONES, MUSCLE_NAMES = CD.MUSCLE_NAMES, META = CD.META, HL = CD.HL, RISK = CD.RISK;
@@ -141,7 +141,7 @@ function normalize(o) {
     avis: { sent: Array.isArray(av.sent) ? cleanV(av.sent, 2, 20000) : [], inbox: Array.isArray(av.inbox) ? cleanV(av.inbox, 2, 20000) : [] }, meta: cleanMeta(o.meta) };
 }
 var D;
-var NEWER = false, STORE_EMPTY = false, RAW_MIG = null, WTOK = null, SNAP = null;
+var COR = null, NEWER = false, STORE_EMPTY = false, RAW_MIG = null, WTOK = null, SNAP = null;
 /* 20.4 : données chiffrées (mot de passe actif). VK = clé des données (AES-256-GCM, non exportable), VW = clé enveloppée par le mot de passe,
    ENC_RAW = données chiffrées pas encore ouvertes (écran verrouillé) : tant qu'il est rempli, rien n'est écrit. */
 var VK = null, VW = null, ENC_RAW = null, ENC_DEV = false, ENC_WARNED = false, DK_P = null, VQ = Promise.resolve(), V_IT = 600000, ENV_PRE = '{"cmE":1,', ENV_DEV = '{"cmE":2,';
@@ -2494,6 +2494,7 @@ function bkAuto() { if (ENC_RAW) return Promise.resolve(); safePut(); return bkS
 if (window.__cmCorrupt) {
   try { localStorage.setItem(KEY + '-corrompu', window.__cmCorrupt); } catch (e) {}
   bkSnap('corrompu', 'corrompu-' + Date.now(), window.__cmCorrupt);
+  corMark(window.__cmCorrupt);
 }
 
 /* 20.3 : données d'une ancienne version converties au démarrage : la version d'origine est gardée telle quelle */
@@ -2511,6 +2512,7 @@ function validData(o) {
   return !!(o.logs || o.sessions || o.profile);
 }
 function applyData(o, label) {
+  if (COR) { corFree().then(function (ok) { if (ok) { closeModal(); applyData(o, label); } }); return; }
   bkSnap('avant', label + '-' + Date.now());
   D = normalize(o); P = D.profile; save(); applyTheme(); render();
 }
@@ -2626,6 +2628,7 @@ function bkCard() {
   else {
     var NAMES = { auto: 'Copie du jour', avant: 'Avant une action', maj: 'Avant une mise à jour', corrompu: 'Données abîmées' };
     h += '<ul class="list">' + BK_LIST.map(function (r) {
+      if (r.kind === 'corrompu') return '<li><span>' + esc(NAMES.corrompu + ' · ' + r.at.slice(0, 10) + ' ' + r.at.slice(11, 16)) + '</span><button class="btn alt sm" data-act="cordl" data-id="' + esc(r.id) + '">Télécharger</button></li>';
       return '<li><span>' + esc((NAMES[r.kind] || r.kind) + ' · ' + r.at.slice(0, 10) + ' ' + r.at.slice(11, 16)) + '<br><span class="small">' + r.sessions + ' séances, ' + r.days + ' jours de suivi</span></span><button class="btn alt sm" data-act="bkrestore" data-id="' + esc(r.id) + '">' + (BK_ARM === r.id ? 'Confirmer' : 'Restaurer') + '</button></li>';
     }).join('') + '</ul><p class="small">Ces copies restent dans Chrome : elles disparaissent si tu effaces les données du site. Elles protègent d\'une erreur, pas d\'un téléphone perdu.</p>';
   }
@@ -2650,6 +2653,9 @@ document.addEventListener('click', function (ev) {
   if (a === 'forceupd') { forceUpd(); return; }
   if (a === 'bkenc') { closeModal(); encExportOpen('data'); return; }
   if (a === 'bkplain') { closeModal(); exportData(); return; }
+  if (a === 'corgo') { corGo(); return; }
+  if (a === 'corzero') { corZero(t); return; }
+  if (a === 'cordl') { corDl(t.getAttribute('data-id')); return; }
   if (a === 'bkevery') { P.bkEvery = +t.getAttribute('data-v'); save(); render(); return; }
   if (a === 'bkrestore') {
     var id = t.getAttribute('data-id');
@@ -3014,8 +3020,8 @@ function dkBoot() {
         /* Ne libérer le coffre qu'après validation complète du texte déchiffré. */
         try { loadRaw(txt, stored); }
         catch (e) {
-          P = D.profile; SNAP = snapOf(D);
-          try { toast('Les données chiffrées n’ont pas pu être lues. La copie originale est conservée ; aucune écriture ne sera faite.'); } catch (e2) {}
+          D = defaults(); P = D.profile; SNAP = snapOf(D);
+          COR = { raw: stored, key: key }; corShow();
           return false;
         }
         VK = key; VW = null; ENC_RAW = null; ENC_DEV = false;
@@ -3025,7 +3031,7 @@ function dkBoot() {
         return vReseal(key, true);
       }, function () {
         /* Mauvaise clé, stockage de clé perdu ou données altérées : conserver ENC_RAW intact. */
-        try { toast('Impossible d’ouvrir les données chiffrées sur cet appareil. La copie originale est conservée ; aucune écriture ne sera faite.'); } catch (e) {}
+        COR = { raw: stored, key: key }; corShow();
         return false;
       });
     }
@@ -3044,15 +3050,16 @@ function vOpen(pass) {
   var r = pinRec(); if (!r) return Promise.resolve(true);
   if (r.v !== 2) return pinCheck(pass).then(function (ok) { if (ok) return vStart(pass).then(function () { return true; }, function () { return true; }); return false; });
   return vUnwrap(pass, r).then(function (key) {
-    if (!ENC_RAW) { if (!VK) { VK = key; VW = r; } return true; }
+    if (!ENC_RAW) { if (!VK) { VK = key; VW = r; } if (corDue()) corShow(); return true; }
     var stored = ENC_RAW;
     return vDec(stored, key).then(function (txt) {
       VK = key; VW = r; ENC_RAW = null;
-      try { loadRaw(txt, stored); } catch (e) { bkSnap('corrompu', 'corrompu-' + Date.now(), stored); D = defaults(); }
+      try { loadRaw(txt, stored); } catch (e) { bkSnap('corrompu', 'corrompu-' + Date.now(), stored); corMark(stored); D = defaults(); }
       P = D.profile; SNAP = snapOf(D); vAfter(); return true;
     }, function () {
       /* mot de passe juste mais données abîmées : on garde le texte chiffré à part, puis on repart de zéro */
       try { localStorage.setItem(KEY + '-corrompu', stored); } catch (e) {}
+      bkSnap('corrompu', 'corrompu-' + Date.now(), stored); corMark(stored);
       VK = key; VW = r; ENC_RAW = null; D = defaults(); P = D.profile; SNAP = snapOf(D); vAfter(); return true;
     });
   }, function () { return false; });
@@ -3062,7 +3069,7 @@ function vAfter() {
   if (RAW_MIG) { bkSnap('maj', 'avant-maj-' + Date.now(), RAW_MIG); RAW_MIG = null; }
   PH.list = null; applyTheme(); applyRotate(); try { startI18n(); } catch (e) {} render();
   if (NEWER) setTimeout(function () { toast('Tes données viennent d\'une version plus récente : une copie a été gardée à part.'); }, 900);
-  if (needOnboarding()) setTimeout(showOnboarding, 300); else setTimeout(checkUpdate, 700);
+  if (corDue()) corShow(); else if (needOnboarding()) setTimeout(showOnboarding, 300); else setTimeout(checkUpdate, 700);
 }
 function lockMk(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; }
 /* signature commune aux applications KVES : hexagone + « KVES Services & Tech » */
@@ -3111,7 +3118,7 @@ function lockTry() {
 }
 function lockForgotGo(btn) {
   if (!lockForgot) { lockForgot = true; btn.textContent = 'Confirmer : effacer toutes les données et le mot de passe'; lockMsg('Sans le mot de passe, la seule issue est d\'effacer les données de l\'appli.'); return; }
-  ENC_RAW = null; VK = null; VW = null; try { localStorage.removeItem(PIN_KEY); } catch (e) {}
+  ENC_RAW = null; VK = null; VW = null; corDone(); try { localStorage.removeItem(PIN_KEY); } catch (e) {}
   safeWipe(); phWipe(); D = defaults(); P = D.profile; save(); lockHide(); applyTheme(); render();
 }
 function pinCard() {
@@ -3252,13 +3259,18 @@ function safeGet() {
 }
 function safeWipe() { try { if (window.caches) caches.delete(SAFE_CACHE); } catch (e) {} }
 var RC = null;
-function recoverCheck() {
+/* copies de sécurité contenant des données, la plus récente d'abord */
+function bkCands() {
   return Promise.all([safeGet(), bkAll().catch(function () { return []; })]).then(function (a) {
     var cand = [];
     if (a[0] && a[0].data && hasData(a[0].data)) cand.push({ at: a[0].at || '', n: (a[0].data.sessions || []).length, json: JSON.stringify(a[0].data) });
     else if (a[0] && isEnv(a[0].enc)) cand.push({ at: a[0].at || '', n: +a[0].n || 0, json: a[0].enc });
     (a[1] || []).forEach(function (r) { if (r && r.json && (r.sessions > 0 || r.days > 0) && r.kind !== 'corrompu') cand.push({ at: r.at || '', n: r.sessions || 0, json: r.json }); });
-    cand.sort(function (x, y) { return x.at < y.at ? 1 : -1; });
+    return cand.sort(function (x, y) { return x.at < y.at ? 1 : -1; });
+  });
+}
+function recoverCheck() {
+  return bkCands().then(function (cand) {
     if (!cand.length) return false;
     RC = cand[0];
     modal('<h2>Tes données ont disparu</h2><p>Ce navigateur a perdu les données de l\'application, mais une copie a été retrouvée :</p><p><b>' + esc(RC.at.slice(0, 10) + ' ' + RC.at.slice(11, 16)) + '</b> · <b>' + RC.n + '</b> <span>séances</span></p><button class="btn go" data-act="rcgo">Restaurer cette copie</button> <button class="btn alt" data-act="rcno">Non, repartir de zéro</button>');
@@ -3285,6 +3297,58 @@ function recoverPass() {
   }, function () { pinMsg('Mot de passe incorrect.'); }).catch(function () { toast('Cette copie est illisible.'); });
 }
 function recoverNo() { RC = null; safeWipe(); closeModal(); if (needOnboarding()) showOnboarding(); }
+/* 21.1 : données abîmées : on prévient, on propose la dernière copie vraiment lisible, et rien n'est remplacé sans accord.
+   COR = { raw : texte d'origine, key : clé d'appareil si le coffre est encore bloqué, o : copie retrouvée }. Le repère KEY-corr reste tant que la personne n'a pas choisi. */
+function corMark(raw) { COR = { raw: raw }; try { localStorage.setItem(KEY + '-corr', '1'); } catch (e) {} }
+function corDone() { COR = null; try { localStorage.removeItem(KEY + '-corr'); } catch (e) {} }
+function corDue() {
+  if (COR) return true;
+  try {
+    if (!localStorage.getItem(KEY + '-corr')) return false;
+    if (userHasData()) { corDone(); return false; }
+    COR = { raw: localStorage.getItem(KEY + '-corrompu') || '' }; return true;
+  } catch (e) { return false; }
+}
+function corText(s) { return isDevEnv(s) && COR && COR.key ? vDec(s, COR.key) : vText(s); }
+function corShow() {
+  var c = COR;
+  return bkCands().catch(function () { return []; }).then(function (cand) {
+    return cand.reduce(function (p, x) {
+      return p.then(function (f) { return f || corText(x.json).then(function (txt) { var o = JSON.parse(txt); if (!validData(o) || !hasData(o)) throw 0; return { at: x.at, n: x.n, o: o }; }).catch(function () { return null; }); });
+    }, Promise.resolve(null));
+  }).then(function (f) {
+    if (COR !== c || !c) return;
+    c.o = f && f.o;
+    /* la langue était dans les données abîmées : on reprend celle de la copie */
+    var cl = f && f.o.profile && f.o.profile.lang;
+    if (lang() === 'fr' && LANGS[cl] && cl !== 'fr') { P.lang = cl; startI18n(); render(); }
+    modal('<h2>Tes données sont abîmées</h2><p>L\'appli n\'arrive pas à lire les données enregistrées sur cet appareil. Elles ne sont pas effacées : le texte d\'origine est gardé à part.</p>' +
+      (f ? '<p>Une copie de sécurité lisible a été retrouvée :</p><p><b>' + esc(f.at.slice(0, 10) + ' ' + f.at.slice(11, 16)) + '</b> · <b>' + f.n + '</b> <span>séances</span></p><button class="btn go" data-act="corgo">Restaurer cette copie</button> '
+         : '<p>Aucune copie lisible n\'a été retrouvée sur cet appareil. Si tu as un fichier de sauvegarde, importe-le.</p>') +
+      '<button class="btn' + (f ? ' alt' : ' go') + '" data-act="import">Importer une sauvegarde</button> <button class="btn alt" data-act="cordl">Télécharger le texte abîmé</button> <button class="btn alt" data-act="corzero">Repartir de zéro</button>');
+  });
+}
+/* coffre encore bloqué : il n'est libéré que si le texte d'origine est réellement gardé ailleurs */
+function corFree() {
+  var c = COR;
+  if (!c.key || !ENC_RAW) { corDone(); return Promise.resolve(true); }
+  var id = 'corrompu-' + Date.now(), kept = false;
+  try { localStorage.setItem(KEY + '-corrompu', c.raw); kept = localStorage.getItem(KEY + '-corrompu') === c.raw; } catch (e) {}
+  return bkSnap('corrompu', id, c.raw).then(bkAll).then(function (a) { return a.some(function (r) { return r.id === id; }); }).catch(function () { return false; }).then(function (snap) {
+    if (!kept && !snap) { toast('Stockage plein : télécharge d\'abord le texte abîmé, libère de la place, puis réessaie.'); return false; }
+    VK = c.key; VW = null; ENC_RAW = null; ENC_DEV = false; ENC_WARNED = false; corDone(); return true;
+  });
+}
+function corGo() { if (!COR || !COR.o) return; applyData(COR.o, 'avant-restauration'); toast('Données restaurées.'); }
+function corZero(btn) {
+  if (!btn.hasAttribute('data-sure')) { btn.setAttribute('data-sure', '1'); btn.textContent = 'Confirmer : repartir de zéro'; return; }
+  if (!COR) return;
+  corFree().then(function (ok) { if (!ok) return; var l = P.lang; D = defaults(); P = D.profile; P.lang = l; SNAP = snapOf(D); save(); closeModal(); applyTheme(); render(); showOnboarding(); });
+}
+function corDl(id) {
+  var r = id ? (BK_LIST || []).filter(function (x) { return x.id === id; })[0] : null, txt = r ? r.json : COR ? COR.raw : '';
+  if (txt) download('coach-mass-kves-donnees-abimees-' + today() + '.txt', txt);
+}
 function persistCard() {
   var standalone = false; try { standalone = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); } catch (e) {}
   if (PERSIST !== false || standalone) return '';
@@ -4032,8 +4096,9 @@ else if (ENC_DEV) {
   else if (!pinRec()) { ENC_WARNED = true; setTimeout(function () { toast('Stockage sécurisé indisponible : les données chiffrées sont conservées, mais cette copie ne peut pas être ouverte sur cet appareil.'); }, 0); }
 }
 else {
-  if (!pinRec() && pinOk() && window.indexedDB) dkBoot();
-  if (STORE_EMPTY) setTimeout(function () { recoverCheck().then(function (found) { if (found) return; if (needOnboarding()) showOnboarding(); else setTimeout(checkUpdate, 400); }); }, 300);
+  var dkP = !pinRec() && pinOk() && window.indexedDB ? dkBoot() : Promise.resolve();
+  if (corDue()) { if (!pinRec()) dkP.then(corShow); /* avec un mot de passe : après le déverrouillage (vOpen) */ }
+  else if (STORE_EMPTY) setTimeout(function () { recoverCheck().then(function (found) { if (found) return; if (needOnboarding()) showOnboarding(); else setTimeout(checkUpdate, 400); }); }, 300);
   else if (needOnboarding()) setTimeout(showOnboarding, 300); else setTimeout(checkUpdate, 700);
 }
 /* application déjà ouverte : le raccourci change d'onglet, jamais pendant une séance */

@@ -1,7 +1,7 @@
 {
- "version": "21.0",
+ "version": "21.1",
  "notes": [
-  "Thème de fête sur tous les onglets jusqu'au 10 janvier 2027, puis retour automatique au thème habituel.",
-  "Tu peux le couper dans Réglages, avec le choix du thème. Tes données ne changent pas."
+  "Si tes données enregistrées sont abîmées, l'appli te prévient et propose de reprendre la dernière copie lisible, au lieu de repartir de zéro sans rien dire.",
+  "Le texte abîmé est gardé : tu peux le télécharger. Tes données ne changent pas."
  ]
 }

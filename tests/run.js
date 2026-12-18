@@ -233,7 +233,48 @@ function snaps(pg) {
   t('données abîmées : texte brut conservé', await pg.evaluate(function () { return localStorage.getItem('coach-masse-v1-corrompu') === '{abîmé'; }));
   s = await snaps(pg);
   t('données abîmées : copie « corrompu »', s && s.some(function (x) { return x.kind === 'corrompu'; }), s);
+  /* 21.1 : la personne est prévenue, choisit, et retrouve la dernière copie lisible */
+  var corTxt = function () { return pg.evaluate(function () { var m = document.getElementById('modal'); return m.hidden ? '' : m.innerText; }); };
+  var main = function () { return pg.evaluate(function () { return localStorage.getItem('coach-masse-v1'); }); };
+  t('21.1 : message sans copie lisible', /Tes données sont abîmées/.test(await corTxt()) && /Aucune copie lisible/.test(await corTxt()), await corTxt());
+  await pg.reload(); await pg.waitForTimeout(1800);
+  t('21.1 : le message revient tant que rien n\'est choisi', /Tes données sont abîmées/.test(await corTxt()));
+  var dlc = (await Promise.all([pg.waitForEvent('download'), pg.click('[data-act=cordl]')]))[0];
+  t('21.1 : texte abîmé téléchargeable', fs.readFileSync(await dlc.path(), 'utf8') === '{abîmé');
+  await pg.click('[data-act=corzero]'); t('21.1 : repartir de zéro demande une confirmation', /Confirmer/.test(await corTxt()));
+  await pg.click('[data-act=corzero]'); await pg.waitForTimeout(800); t('21.1 : nouveau départ', /Ton profil/.test(await corTxt()), await corTxt());
+  await pg.reload(); await pg.waitForTimeout(1800); t('21.1 : choix fait, plus de message', !/abîmées/.test(await corTxt()));
+  t('21.1 : aucune erreur', pg.errs.length === 0, pg.errs);
   await pg.context().close();
+  /* la langue, perdue avec les données, est reprise de la copie */
+  pg = await newPage(br); await pg.goto(url); await pg.waitForTimeout(1500);
+  await pg.evaluate(function () { var D = window.__coach.D(); D.profile.lang = 'ar'; D.sessions.push({ date: new Date().toISOString().slice(0, 10), min: 30, sets: 9, rpe: 3 }); window.__coach.save(); }); await pg.waitForTimeout(4500);
+  await pg.evaluate(function () { var k = 'coach-masse-v1', s = localStorage.getItem(k); localStorage.setItem(k, s.slice(0, -40)); }); await pg.reload(); await pg.waitForTimeout(2200);
+  t('21.1 : message dans la langue de la copie (arabe)', /بياناتك تالفة/.test(await corTxt()) && !/[a-zàéè]{6,}/.test((await corTxt()).replace(/KVES/g, '')), await corTxt());
+  await pg.context().close();
+  for (var corKind of ['clair', 'coffre tronqué', 'coffre modifié', 'mot de passe']) {
+    pg = await newPage(br); await pg.goto(url); await pg.waitForTimeout(1500);
+    await pg.evaluate(function () { var D = window.__coach.D(); D.sessions.push({ date: new Date().toISOString().slice(0, 10), min: 30, sets: 9, rpe: 3 }); window.__coach.save(); });
+    if (corKind === 'mot de passe') { await pg.click('#nav [data-v=more]'); await pg.click('[data-act=pinset]'); await pg.fill('#pin1', 'Kves2026'); await pg.fill('#pin2', 'Kves2026'); await pg.click('[data-act=pinsave]'); }
+    await pg.waitForTimeout(4500); /* copie de sécurité écrite 3 s après un changement */
+    var bad = await pg.evaluate(function (k) {
+      var s = localStorage.getItem('coach-masse-v1'), b = k === 'clair' ? '{"profile":{"onbo' : k === 'coffre tronqué' ? s.slice(0, s.length - 40) : s.slice(0, s.length - 30) + (s.charAt(s.length - 30) === 'A' ? 'B' : 'A') + s.slice(s.length - 29);
+      localStorage.setItem('coach-masse-v1', b); return b;
+    }, corKind);
+    await pg.reload(); await pg.waitForTimeout(1800);
+    if (corKind === 'mot de passe') { await pg.fill('#lockpin', 'Kves2026'); await pg.click('[data-act=lockgo]'); await pg.waitForTimeout(3000); }
+    var mt = await corTxt();
+    t('21.1 : ' + corKind + ' : message et copie retrouvée', /Tes données sont abîmées/.test(mt) && /copie de sécurité lisible/.test(mt) && await pg.isVisible('[data-act=corgo]'), mt);
+    if (/coffre/.test(corKind)) { await pg.evaluate(function () { window.__coach.save(); }); await pg.waitForTimeout(300); t('21.1 : ' + corKind + ' : rien n\'est réécrit avant le choix', await main() === bad); }
+    if (await pg.isVisible('[data-act=corgo]')) await pg.click('[data-act=corgo]'); await pg.waitForTimeout(1500);
+    t('21.1 : ' + corKind + ' : séance retrouvée', (await dataOf(pg)).sessions.length === 1 && await corTxt() === '');
+    t('21.1 : ' + corKind + ' : texte d\'origine gardé', await pg.evaluate(function () { return localStorage.getItem('coach-masse-v1-corrompu'); }) === bad && (await snaps(pg)).some(function (x) { return x.kind === 'corrompu'; }));
+    await pg.reload(); await pg.waitForTimeout(1800);
+    if (corKind === 'mot de passe') { await pg.fill('#lockpin', 'Kves2026'); await pg.click('[data-act=lockgo]'); await pg.waitForTimeout(3000); }
+    t('21.1 : ' + corKind + ' : toujours là après réouverture, stockage chiffré', (await dataOf(pg)).sessions.length === 1 && !/abîmées/.test(await corTxt()) && /^\{"cmE":/.test(await main()));
+    t('21.1 : ' + corKind + ' : aucune erreur', pg.errs.length === 0, pg.errs);
+    await pg.context().close();
+  }
 
   /* 7. boîte à avis de bout en bout (propriétaire et utilisateur isolés) */
   var own = await newPage(br, { viewport: { width: 390, height: 800 } }); await own.goto(url);
