@@ -420,3 +420,9 @@ Version 19.20 : nettete. Logo KVES Services & Tech (1800 px) et banniere de l ec
  - Meme style que l'accueil d'Auto Manag KVES : fond clair uni, carte bleu marine, progression du poids en jauge.
  - Mode sombre conserve. Aucune fonction modifiee. Format des donnees inchange (2).
  - Nouveau fichier : aucun. Fichiers modifies : app.js, langues.js, styles.css, index.html, manifest.webmanifest, sw.js, version.json.
+
+--- Version 21.0 : theme de fete temporaire ---
+ - Neige jusqu'au 24/12/2026, zellige du 25 au 31/12, feux du 01 au 10/01/2027, puis retour automatique.
+ - En haut de tous les onglets, avec un reglage oui/non. Choisi par la date de l'appareil, meme hors ligne.
+ - Format des donnees inchange (2). Textes arabes et darija a faire relire.
+ - Nouveaux fichiers : fete-neige.svg, fete-zellige.svg, fete-feux.svg, fete-toits.svg. Modifies : app.js, langues.js, styles.css, index.html, sw.js, version.json.

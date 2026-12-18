@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '20.9';
+var VERSION = '21.0';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Nouveau look, aligné sur Auto Manag KVES : fond clair uni, cartes plus simples, progression du poids en jauge.', 'Le mode sombre reste disponible. Tes données ne changent pas.'];
+var NOTES = ['Thème de fête sur tous les onglets jusqu\'au 10 janvier 2027, puis retour automatique au thème habituel.', 'Tu peux le couper dans Réglages, avec le choix du thème. Tes données ne changent pas.'];
 var CD = window.CM_DATA;
 if (!CD) { document.body.textContent = 'Fichier donnees.js introuvable : recharge la page ou réinstalle l\'application.'; return; }
 var STRETCH = CD.STRETCH, WARM = CD.WARM, EX = CD.EX, LEGS = CD.LEGS, FIG = CD.FIG, FIGS = CD.FIGS, MEALS = CD.MEALS, EXTRA = CD.EXTRA, BASE_KCAL = CD.BASE_KCAL, SHOPN = CD.SHOPN, SHOP_ORDER = CD.SHOP_ORDER, SLOTS = CD.SLOTS, EXTRA_OPTS = CD.EXTRA_OPTS, ZONES = CD.ZONES, MUSCLE_NAMES = CD.MUSCLE_NAMES, META = CD.META, HL = CD.HL, RISK = CD.RISK;
@@ -2178,9 +2178,24 @@ if (window.matchMedia) {
   try { window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () { if ((P.theme || 'auto') === 'auto') applyTheme(); }); } catch (e) {}
 }
 applyTheme();
+/* 21.0 : thème de fête temporaire, mêmes dates que les autres applis KVES ; choisi par la date de l'appareil, même hors ligne */
+var FETES = [['neige', '2026-12-17', '2026-12-24'], ['zellige', '2026-12-25', '2026-12-31'], ['feux', '2027-01-01', '2027-01-10']], FETE_KEY = 'coach-masse-fete';
+function feteJour() { var d = dstr(new Date()), f = FETES.filter(function (x) { return d >= x[1] && d <= x[2]; })[0]; return f ? f[0] : null; }
+function feteOk() { try { return localStorage.getItem(FETE_KEY) !== '0'; } catch (e) { return true; } }
+function applyFete() {
+  var k = feteOk() ? feteJour() : null, r = document.documentElement, v = $('#fetev'), tx = k === 'feux' ? 'Bonne année 2027' : 'Bonnes fêtes de fin d\'année';
+  if (k) r.setAttribute('data-fete', k); else r.removeAttribute('data-fete');
+  if (v) { v.hidden = !k; if (v.getAttribute('data-k') !== tx) { v.setAttribute('data-k', tx); v.textContent = tx; } }
+}
+document.addEventListener('visibilitychange', function () { if (!document.hidden) applyFete(); });
+applyFete();
+function feteSeg() {
+  if (!feteJour()) return '';
+  return '<div class="seg" role="group" aria-label="Thème de fête">' + [['1', 'Thème de fête : oui'], ['0', 'Thème de fête : non']].map(function (x) { return '<button data-act="fete" data-v="' + x[0] + '" class="' + (feteOk() === (x[0] === '1') ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><p class="small">Décor jusqu\'au 10 janvier 2027, puis retour automatique au thème habituel.</p>';
+}
 function themeCard() {
   var th = P.theme || 'auto';
-  return '<div class="seg" role="group" aria-label="Thème">' + [['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(function (x) { return '<button data-act="theme" data-v="' + x[0] + '" class="' + (th === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><p class="small">Auto suit le mode clair ou sombre d\'Android. Le fond, la barre d\'état et les graphiques suivent ton choix.</p>';
+  return '<div class="seg" role="group" aria-label="Thème">' + [['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(function (x) { return '<button data-act="theme" data-v="' + x[0] + '" class="' + (th === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><p class="small">Auto suit le mode clair ou sombre d\'Android. Le fond, la barre d\'état et les graphiques suivent ton choix.</p>' + feteSeg();
 }
 
 /* © KVES · Coach-Mass-KVES */
@@ -2362,6 +2377,7 @@ document.addEventListener('click', function (ev) {
   var t = ev.target.closest('[data-act]');
   if (!t) return;
   var a = t.getAttribute('data-act'), id = t.getAttribute('data-id'), v = t.getAttribute('data-v');
+  if (a === 'fete') { try { localStorage.setItem(FETE_KEY, v); } catch (e) {} applyFete(); render(); return; }
   if (a === 'theme') { P.theme = v; save(); applyTheme(); render(); return; }
   if (a === 'lang') { if (LANGS[v]) { P.lang = v; save(); (VQ&&VQ.then?VQ:Promise.resolve()).then(function(){location.reload();},function(){location.reload();}); } return; }
   if (a === 'budget') { P.budget = v === 'serre' ? 'serre' : 'normal'; save(); render(); return; }

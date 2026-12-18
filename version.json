@@ -1,7 +1,7 @@
 {
- "version": "20.9",
+ "version": "21.0",
  "notes": [
-  "Nouveau look, aligné sur Auto Manag KVES : fond clair uni, cartes plus simples, progression du poids en jauge.",
-  "Le mode sombre reste disponible. Tes données ne changent pas."
+  "Thème de fête sur tous les onglets jusqu'au 10 janvier 2027, puis retour automatique au thème habituel.",
+  "Tu peux le couper dans Réglages, avec le choix du thème. Tes données ne changent pas."
  ]
 }
