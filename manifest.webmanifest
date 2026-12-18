@@ -3,15 +3,121 @@
   "short_name": "Coach-Mass",
   "description": "Coach-Mass-KVES · coach de prise de masse hors ligne · © KVES",
   "lang": "fr",
+  "dir": "ltr",
+  "id": "/Coach-Mass-KVES/index.html",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
+  "categories": [
+    "fitness",
+    "health",
+    "lifestyle"
+  ],
   "background_color": "#F4F7FA",
   "theme_color": "#0B1621",
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ]
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Ma séance",
+      "short_name": "Séance",
+      "description": "Ouvrir la séance du jour",
+      "url": "./index.html?raccourci=seance",
+      "icons": [
+        {
+          "src": "docs/raccourci-seance.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Repas du jour",
+      "short_name": "Repas",
+      "description": "Cocher les repas du jour",
+      "url": "./index.html?raccourci=repas",
+      "icons": [
+        {
+          "src": "docs/raccourci-repas.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Mon suivi",
+      "short_name": "Suivi",
+      "description": "Voir le poids et les progrès",
+      "url": "./index.html?raccourci=suivi",
+      "icons": [
+        {
+          "src": "docs/raccourci-suivi.png",
+          "sizes": "192x192",
+          "type": "image/png"
+        }
+      ]
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "docs/installation-aujourdhui.jpg",
+      "sizes": "780x1560",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Écran d'accueil du jour"
+    },
+    {
+      "src": "docs/installation-seance.jpg",
+      "sizes": "780x1560",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Séance guidée"
+    },
+    {
+      "src": "docs/installation-repas.jpg",
+      "sizes": "780x1560",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Repas du jour"
+    },
+    {
+      "src": "docs/installation-suivi.jpg",
+      "sizes": "780x1560",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Suivi du poids"
+    },
+    {
+      "src": "docs/installation-ordinateur.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "Coach-Mass-KVES sur ordinateur"
+    }
+  ],
+  "launch_handler": {
+    "client_mode": [
+      "focus-existing",
+      "auto"
+    ]
+  }
 }

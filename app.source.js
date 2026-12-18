@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '20.7';
+var VERSION = '20.8';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Les sauvegardes et données importées sont mieux contrôlées avant d\'être utilisées.', 'Rien ne change pour tes séances, ton suivi et tes photos.'];
+var NOTES = ['Raccourcis : appui long sur l\'icône de l\'application pour ouvrir ta séance, tes repas ou ton suivi.', 'Des images de l\'application s\'affichent au moment de l\'installer. Tes données ne changent pas.'];
 var CD = window.CM_DATA;
 if (!CD) { document.body.textContent = 'Fichier donnees.js introuvable : recharge la page ou réinstalle l\'application.'; return; }
 var STRETCH = CD.STRETCH, WARM = CD.WARM, EX = CD.EX, LEGS = CD.LEGS, FIG = CD.FIG, FIGS = CD.FIGS, MEALS = CD.MEALS, EXTRA = CD.EXTRA, BASE_KCAL = CD.BASE_KCAL, SHOPN = CD.SHOPN, SHOP_ORDER = CD.SHOP_ORDER, SLOTS = CD.SLOTS, EXTRA_OPTS = CD.EXTRA_OPTS, ZONES = CD.ZONES, MUSCLE_NAMES = CD.MUSCLE_NAMES, META = CD.META, HL = CD.HL, RISK = CD.RISK;
@@ -708,6 +708,10 @@ function coachMsg() {
 /* © KVES · Coach-Mass-KVES */
 /* ====================== rendu des onglets ====================== */
 var tab = 'today';
+/* 20.8 : raccourcis de l'icône (appui long) : séance, repas, suivi ; le verrou reste affiché par-dessus */
+var RACC = { seance: 'train', repas: 'meals', suivi: 'track' };
+function raccOf(u) { var m = /[?&]raccourci=([a-z]+)/.exec(u || ''); return m && Object.prototype.hasOwnProperty.call(RACC, m[1]) ? RACC[m[1]] : null; }
+if (/[?&]raccourci=/.test(location.search)) { tab = raccOf(location.search) || tab; try { history.replaceState(null, '', location.pathname); } catch (e) {} }
 var view = $('#view');
 
 function nextTrainLabel() {
@@ -4016,6 +4020,8 @@ else {
   if (STORE_EMPTY) setTimeout(function () { recoverCheck().then(function (found) { if (found) return; if (needOnboarding()) showOnboarding(); else setTimeout(checkUpdate, 400); }); }, 300);
   else if (needOnboarding()) setTimeout(showOnboarding, 300); else setTimeout(checkUpdate, 700);
 }
+/* application déjà ouverte : le raccourci change d'onglet, jamais pendant une séance */
+if ('launchQueue' in window) window.launchQueue.setConsumer(function (p) { var v = raccOf(p && p.targetURL); if (v && !R && v !== tab) { tab = v; render(); window.scrollTo(0, 0); } });
 if ('serviceWorker' in navigator) { window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').then(watchReg).catch(function () {}); }); }
 window.__coach = { D: function () { return D; }, save: save, startSession: startSession, render: render, setTab: function (t) { tab = t; render(); },
   /* calculs du coaching exposés pour les tests automatiques (lecture seule, aucun effet sur l'écran) */

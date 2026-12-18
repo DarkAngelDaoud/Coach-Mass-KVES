@@ -408,3 +408,10 @@ Version 19.20 : nettete. Logo KVES Services & Tech (1800 px) et banniere de l ec
  - Sauvegarde, synchronisation et copies : types verifies champ par champ avant utilisation.
  - Les donnees correctes ne changent pas. Format des donnees inchange (2).
  - Nouveau fichier : aucun. Fichiers modifies : app.js, langues.js, sw.js, version.json.
+
+--- Version 20.8 : raccourcis de l'icone et fiche d'installation ---
+ - Appui long sur l'icone : Seance, Repas, Suivi. Le verrou reste demande avant d'afficher les donnees.
+ - Application deja ouverte : le raccourci change d'onglet, jamais pendant une seance.
+ - Fiche d'installation : captures, categories, identifiant fixe (meme adresse qu'avant).
+ - Aucun serveur, aucune donnee envoyee. Format des donnees inchange (2). Textes arabes et darija a faire relire.
+ - Nouveaux fichiers : docs/ (images). Fichiers modifies : app.js, langues.js, manifest.webmanifest, sw.js, version.json.

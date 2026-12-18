@@ -1,7 +1,7 @@
 {
- "version": "20.7",
+ "version": "20.8",
  "notes": [
-  "Les sauvegardes et données importées sont mieux contrôlées avant d'être utilisées.",
-  "Rien ne change pour tes séances, ton suivi et tes photos."
+  "Raccourcis : appui long sur l'icône de l'application pour ouvrir ta séance, tes repas ou ton suivi.",
+  "Des images de l'application s'affichent au moment de l'installer. Tes données ne changent pas."
  ]
 }

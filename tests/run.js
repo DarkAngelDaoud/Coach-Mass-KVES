@@ -709,6 +709,21 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   t('identité : fond de démarrage Android = gris clair KVES', mf.background_color === '#F4F7FA', mf.background_color);
   t('identité : logo KVES Services & Tech affiché dans À propos', brand.logoOk);
   await pg.context().close();
+  /* 20.8 : raccourcis de l'icône et fiche d'installation */
+  t('20.8 : identifiant = adresse historique', mf.id === '/Coach-Mass-KVES/index.html' && mf.start_url === './index.html');
+  t('20.8 : images du manifeste présentes', mf.screenshots.concat(mf.shortcuts.map(function (s) { return s.icons[0]; }), mf.icons).every(function (i) { return fs.existsSync(path.join(root, i.src)); }));
+  pg = await newPage(br); await pg.addInitScript(function () { Object.defineProperty(window, 'launchQueue', { configurable: true, value: { setConsumer: function (f) { window.__lq = f; } } }); });
+  var on = function () { return pg.evaluate(function () { var b = document.querySelector('#nav button[aria-current], #nav button.on'); return b && b.getAttribute('data-v'); }); };
+  for (var rc of [['seance', 'train'], ['repas', 'meals'], ['suivi', 'track'], ['constructor', 'today']]) {
+    await pg.goto(url + '?raccourci=' + rc[0]); await pg.waitForSelector('#nav');
+    t('20.8 : raccourci ' + rc[0] + ' : onglet ' + rc[1] + ', adresse nettoyée', await on() === rc[1] && !(await pg.evaluate(function () { return location.search; })), await on());
+  }
+  await pg.evaluate(function () { window.__lq({ targetURL: location.href + '?raccourci=repas' }); });
+  t('20.8 : application déjà ouverte : onglet changé', await on() === 'meals', await on());
+  await pg.evaluate(function () { window.__coach.startSession(); window.__lq({ targetURL: location.href + '?raccourci=suivi' }); });
+  t('20.8 : séance en cours : raccourci ignoré', await on() === 'meals', await on());
+  t('20.8 : aucune erreur', pg.errs.length === 0, pg.errs);
+  await pg.context().close();
   /* 18.2 : couverture des traductions du programme (donnees.js) */
   pg = await newPage(br); await pg.goto(url); await pg.waitForSelector('#nav');
   var cov = await pg.evaluate(function () {
