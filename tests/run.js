@@ -724,6 +724,24 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   t('20.8 : séance en cours : raccourci ignoré', await on() === 'meals', await on());
   t('20.8 : aucune erreur', pg.errs.length === 0, pg.errs);
   await pg.context().close();
+  /* 21.0 : thème de fête : dates, tous les onglets, réglage, langues, retour automatique */
+  pg = await newPage(br);
+  for (var fd of [['2026-12-16T23:59:00', null, ''], ['2026-12-24T12:00:00', 'neige', 'Bonnes fêtes de fin d\'année'], ['2026-12-25T00:01:00', 'zellige', 'Bonnes fêtes de fin d\'année'], ['2027-01-01T00:01:00', 'feux', 'Bonne année 2027'], ['2027-01-11T00:01:00', null, '']]) {
+    await pg.clock.setFixedTime(new Date(fd[0])); await pg.goto(url); await pg.waitForSelector('#nav');
+    var fe = await pg.evaluate(function () { var v = document.querySelector('#fetev'); window.__coach.setTab('today'); var a = [document.documentElement.getAttribute('data-fete'), v.hidden ? '' : v.textContent], bg = []; ['train', 'meals', 'track', 'history', 'more'].forEach(function (x) { window.__coach.setTab(x); bg.push(getComputedStyle(document.querySelector('.top')).backgroundImage.indexOf('fete-') >= 0); }); return a.concat([bg.every(Boolean), bg.some(Boolean), document.documentElement.scrollWidth <= innerWidth]); });
+    t('21.0 : ' + fd[0] + ' : ' + (fd[1] || 'thème habituel'), fe[0] === fd[1] && fe[1] === fd[2] && fe[4] && (fd[1] ? fe[2] : !fe[3]), fe);
+  }
+  await pg.clock.setFixedTime(new Date('2026-12-20T10:00:00')); await pg.goto(url); await pg.waitForSelector('#nav');
+  await pg.evaluate(function () { window.__coach.setTab('settings'); }); await pg.click('[data-act=fete][data-v="0"]');
+  t('21.0 : réglage « non » : décor retiré', await pg.evaluate(function () { return !document.documentElement.hasAttribute('data-fete') && document.querySelector('#fetev').hidden; }));
+  await pg.click('[data-act=fete][data-v="1"]');
+  t('21.0 : réglage « oui » : décor de retour', await pg.evaluate(function () { return document.documentElement.getAttribute('data-fete') === 'neige'; }));
+  for (var fl of ['en', 'ar', 'ma']) {
+    await pg.evaluate(function (x) { window.__coach.D().profile.lang = x; window.__coach.save(); }, fl); await pg.goto(url); await pg.waitForSelector('#nav'); await pg.waitForTimeout(300);
+    t('21.0 : vœu traduit (' + fl + ')', !/Bonnes fêtes/.test(await pg.textContent('#fetev')), await pg.textContent('#fetev'));
+  }
+  t('21.0 : aucune erreur', pg.errs.length === 0, pg.errs);
+  await pg.context().close();
   /* 18.2 : couverture des traductions du programme (donnees.js) */
   pg = await newPage(br); await pg.goto(url); await pg.waitForSelector('#nav');
   var cov = await pg.evaluate(function () {
