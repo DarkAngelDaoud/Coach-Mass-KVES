@@ -156,7 +156,7 @@ function snaps(pg) {
   var d = await dataOf(pg);
   t('mini compteur : série libre enregistrée', d.sessions.length === 1 && d.sessions[0].free && d.sessions[0].logs[0].reps === 2, d.sessions);
   await pg.click('#nav [data-v=more]'); await pg.click('[data-act=tab][data-v=settings]'); await pg.click('[data-act=theme][data-v=light]');
-  t('thème clair appliqué', await pg.evaluate(function () { return getComputedStyle(document.body).backgroundColor === 'rgb(244, 247, 250)'; }));
+  t('thème clair appliqué', await pg.evaluate(function () { return getComputedStyle(document.body).backgroundColor === 'rgb(238, 243, 247)'; }));
   await pg.click('[data-act=theme][data-v=auto]');
   t('thème auto suit le système (sombre)', await pg.evaluate(function () { return getComputedStyle(document.body).backgroundColor === 'rgb(11, 22, 33)'; }));
   t('aucune erreur (courses, minuteur, thème)', pg.errs.length === 0, pg.errs);
@@ -494,12 +494,12 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   await pc.context().close();
   /* 19.0 : relief et mouvement */
   var pm = await newPage(br); await pm.goto(url); await pm.waitForSelector('#nav');
-  var mv = await pm.evaluate(function () { var c = document.querySelector('.card'), r = document.querySelector('.ring .rfg'), b = document.querySelector('[data-act=start]'); return [getComputedStyle(c).boxShadow !== 'none', r ? getComputedStyle(r).animationName : 'absent', b ? getComputedStyle(b).animationName : 'absent']; });
+  var mv = await pm.evaluate(function () { var c = document.querySelector('.card'), r = document.querySelector('.jauge .j1'), b = document.querySelector('[data-act=start]'); return [getComputedStyle(c).boxShadow !== 'none', r ? getComputedStyle(r).animationName : 'absent', b ? getComputedStyle(b).animationName : 'absent']; });
   t('relief : les cartes ont une ombre', mv[0], mv);
   t('mouvement : la jauge est animée', mv[1] === 'rf', mv);
   await pm.context().close();
   var pr = await newPage(br, { reducedMotion: 'reduce' }); await pr.goto(url); await pr.waitForSelector('#nav');
-  var mr = await pr.evaluate(function () { var r = document.querySelector('.ring .rfg'), b = document.querySelector('[data-act=start]'); return [r ? getComputedStyle(r).animationName : 'absent', b ? getComputedStyle(b).animationName : 'absent']; });
+  var mr = await pr.evaluate(function () { var r = document.querySelector('.jauge .j1'), b = document.querySelector('[data-act=start]'); return [r ? getComputedStyle(r).animationName : 'absent', b ? getComputedStyle(b).animationName : 'absent']; });
   t('mouvement : animations réduites : aucune animation (jauge et bouton)', mr[0] !== 'rf' && mr[1] !== 'glow', mr);
   await pr.context().close();
   /* 18.9 : un ancien code numérique reste valable */
@@ -603,9 +603,9 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   /* 18.8 : carte principale à jauge */
   var pa = await newPage(br); await pa.goto(url); await pa.waitForSelector('#nav');
   await pa.evaluate(function () { var D = window.__coach.D(); D.profile.w0 = 70; D.profile.goal = 80; D.logs[(new Date()).toISOString().slice(0, 10)] = { weight: 75 }; window.__coach.save(); window.__coach.render(); });
-  var hv = await pa.evaluate(function () { var h = document.querySelector('.card.hero'); return h ? [h.textContent, document.querySelector('.ring .rfg').getAttribute('stroke-dasharray'), document.documentElement.scrollWidth <= window.innerWidth] : null; });
+  var hv = await pa.evaluate(function () { var h = document.querySelector('.card.hero'); return h ? [h.textContent, document.querySelector('.jauge .j1').getAttribute('width'), document.documentElement.scrollWidth <= window.innerWidth] : null; });
   t('carte principale : affichée avec poids actuel et objectif', !!hv && /75/.test(hv[0]) && /80/.test(hv[0]), hv);
-  t('carte principale : jauge à 50 % (70 → 80, actuel 75)', !!hv && parseFloat(hv[1]) > 137 && parseFloat(hv[1]) < 139, hv);
+  t('carte principale : jauge à 50 % (70 → 80, actuel 75)', !!hv && parseFloat(hv[1]) === 50, hv);
   t('carte principale : pas de défilement horizontal', !!hv && hv[2]);
   await pa.context().close();
   /* 18.7 : en-tête KVES et pastille de l'onglet actif */
@@ -706,7 +706,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   var mf = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
   function navy(c) { return !!c && c[0] < 30 && c[1] > 40 && c[1] < 100 && c[2] > 70 && c[2] < 150; }
   t('identité : icônes aux couleurs bleu marine KVES', navy(brand.i512) && navy(brand.i192), [brand.i512, brand.i192]);
-  t('identité : fond de démarrage Android = gris clair KVES', mf.background_color === '#F4F7FA', mf.background_color);
+  t('identité : fond de démarrage Android = gris clair KVES', mf.background_color === '#EEF3F7', mf.background_color);
   t('identité : logo KVES Services & Tech affiché dans À propos', brand.logoOk);
   await pg.context().close();
   /* 20.8 : raccourcis de l'icône et fiche d'installation */

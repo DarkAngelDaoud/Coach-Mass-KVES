@@ -1,7 +1,7 @@
 {
- "version": "20.8",
+ "version": "20.9",
  "notes": [
-  "Raccourcis : appui long sur l'icône de l'application pour ouvrir ta séance, tes repas ou ton suivi.",
-  "Des images de l'application s'affichent au moment de l'installer. Tes données ne changent pas."
+  "Nouveau look, aligné sur Auto Manag KVES : fond clair uni, cartes plus simples, progression du poids en jauge.",
+  "Le mode sombre reste disponible. Tes données ne changent pas."
  ]
 }
