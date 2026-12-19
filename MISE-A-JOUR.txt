@@ -447,4 +447,5 @@ Version 19.20 : nettete. Logo KVES Services & Tech (1800 px) et banniere de l ec
  - Corrige : apres l'import d'une sauvegarde au premier lancement, le questionnaire de depart restait affiche.
  - Le mot de passe, les rappels et la cle du proprietaire ne sont pas dans la sauvegarde : a remettre a la nouvelle adresse.
  - Format des donnees inchange (2). Textes arabes et darija a faire relire.
- - Nouveau fichier : aucun. Modifies : app.js, langues.js, styles.css, sw.js, version.json, README.md.
+ - index.html : adresse officielle (Google) et image de partage a la nouvelle adresse.
+ - Nouveau fichier : aucun. Modifies : index.html, app.js, langues.js, styles.css, sw.js, version.json, README.md.

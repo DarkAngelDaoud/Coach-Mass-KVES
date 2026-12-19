@@ -441,7 +441,7 @@ function snaps(pg) {
   var vo = await pg.evaluate(function () { var o = window.__opened; window.open = window.__open0; return o; });
   t('à propos : « Découvrir KVES » ouvre la vitrine dans un nouvel onglet', vo && vo[0] === 'https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/?ref=app' && vo[1] === '_blank' && /noopener/.test(vo[2]), vo);
   var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  t('aperçu du lien : balises Open Graph', /og:title/.test(html) && /og:description/.test(html) && /og:image" content="https:\/\/darkangeldaoud\.github\.io\/Coach-Mass-KVES\/share\.jpg/.test(html) && /twitter:card/.test(html));
+  t('aperçu du lien : balises Open Graph', /og:title/.test(html) && /og:description/.test(html) && /og:image" content="https:\/\/coach-mass-kves\.github\.io\/Coach-Mass-KVES\/share\.jpg/.test(html) && /twitter:card/.test(html));
   var jpg = fs.readFileSync(path.join(root, 'share.jpg'));
   t('image de partage : JPEG 1200x630 légère', jpg[0] === 0xff && jpg.length < 300000 && (function () { for (var i = 2; i < jpg.length; i += 2 + jpg.readUInt16BE(i + 2)) { if (jpg[i] === 0xff && (jpg[i + 1] === 0xc0 || jpg[i + 1] === 0xc2)) return jpg.readUInt16BE(i + 7) === 1200 && jpg.readUInt16BE(i + 5) === 630; if (jpg[i] !== 0xff) break; } return false; })(), jpg.length);
   await pg.evaluate(function () { window.__coach.setTab('sources'); });
@@ -1766,6 +1766,8 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   await mb.click('#nav [data-v=more]'); await mb.click('[data-act=tab][data-v=settings]'); var [dm1] = await Promise.all([mb.waitForEvent('download', { timeout: 15000 }), (async function () { await mb.click('#view [data-act=bkexport]'); await mb.waitForSelector('[data-act=bkplain]', { state: 'visible' }); await mb.click('[data-act=bkplain]'); })()]);
   t('21.2 : mobile : sauvegarde en -M', /-M\.json$/.test(dm1.suggestedFilename()), dm1.suggestedFilename()); await mb.context().close();
 
+  var tete = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), ici = (tete.match(/(?:canonical" href|og:url" content|og:image" content|twitter:image" content)="https:\/\/coach-mass-kves\.github\.io\/Coach-Mass-KVES\/(?:share\.jpg)?"/g) || []).length;
+  t('21.3 : adresse officielle et image de partage à la nouvelle adresse', ici === 4 && !/darkangeldaoud\.github\.io/.test(tete), ici);
   /* 21.3 : déménagement entre deux adresses réelles, servies ici depuis le dossier */
   var OLD = 'https://darkangeldaoud.github.io', NEW = 'https://coach-mass-kves.github.io', BASE = '/Coach-Mass-KVES/', MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
   var mc = await br.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block', acceptDownloads: true }), merr = [];

@@ -22,7 +22,7 @@ code.forEach(function (c) {
   if (c[0] === 'styles.css' || c[0] === 'manifest.webmanifest') { var m0 = c[1].match(/https?:\/\/[^\s"')]+/g) || []; m0.forEach(function (u) { ok(ALLOW.test(u), c[0] + ' : adresse externe non autorisée : ' + u); }); return; }
   (c[1].match(/https?:\/\/[^\s"'`)<>\\]+/g) || []).forEach(function (u) { ok(ALLOW.test(u), c[0] + ' : adresse externe non autorisée : ' + u); });
 });
-ok(!/<script[^>]+src=["']https?:/i.test(rd('index.html')) && !/<link[^>]+href=["']https?:\/\/(?!darkangeldaoud)/i.test(rd('index.html')), 'index.html charge une ressource externe (script, police ou style).');
+ok(!/<script[^>]+src=["']https?:/i.test(rd('index.html')) && !/<link[^>]+href=["']https?:\/\/(?!coach-mass-kves\.github\.io\/Coach-Mass-KVES\/")/i.test(rd('index.html')), 'index.html charge une ressource externe (script, police ou style).');
 
 /* 3. motifs dangereux */
 var BAD = [[/\beval\s*\(/, 'eval()'], [/new\s+Function\s*\(/, 'new Function()'], [/document\.write\s*\(/, 'document.write()'], [/importScripts\s*\(/, 'importScripts()'], [/\.outerHTML\s*=/, 'outerHTML ='], [/insertAdjacentHTML/, 'insertAdjacentHTML'], [/javascript:/i, 'adresse javascript:']];
