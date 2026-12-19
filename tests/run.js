@@ -305,9 +305,9 @@ function snaps(pg) {
   pg = await newPage(br, { colorScheme: 'dark' }); await pg.goto(url);
   t('barre du bas : 6 icônes', (await pg.$$('#nav button svg')).length === 6);
   await pg.evaluate(function () { window.__coach.setTab('train'); });
-  t('couleur Séance (vert KVES)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('3dd68c') >= 0; }));
+  t('couleur Séance (vert KVES)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('0b6b3e') >= 0; }));
   await pg.evaluate(function () { window.__coach.setTab('meals'); });
-  t('couleur Repas (vert KVES)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('3dd68c') >= 0; }));
+  t('couleur Repas (vert KVES)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('0b6b3e') >= 0; }));
   await pg.evaluate(function () { window.__coach.setTab('train'); });
   await pg.click('[data-ex=pompes] details.cfg >> nth=0 >> summary');
   await pg.click('[data-act=excfg][data-id=pompes][data-k=sets][data-d="-1"]');
@@ -1266,7 +1266,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   t('bilan image : poids non inclus par défaut', !(await pg.isChecked('[data-wki=w]')));
   var [dlw] = await Promise.all([pg.waitForEvent('download', { timeout: 6000 }), pg.click('[data-act=weekimg]')]);
   var dlp = await dlw.path(), dsz = require('fs').statSync(dlp).size, dhd = require('fs').readFileSync(dlp).slice(1, 4).toString();
-  t('bilan image : PNG téléchargé', /^bilan-semaine-\d+\.png$/.test(dlw.suggestedFilename()) && dsz > 2000 && dhd === 'PNG', [dlw.suggestedFilename(), dsz, dhd]);
+  t('bilan image : PNG téléchargé', /^bilan-semaine-\d+-M\.png$|^bilan-semaine-\d+-O\.png$/.test(dlw.suggestedFilename()) && dsz > 2000 && dhd === 'PNG', [dlw.suggestedFilename(), dsz, dhd]);
   await pg.context().close();
 
   /* 15.9 : étirements */
@@ -1735,6 +1735,36 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   await pn.reload(); await pn.waitForSelector('#lockpin'); await pn.fill('#lockpin', 'Kves2026'); await pn.click('[data-act=lockgo]'); await pn.waitForTimeout(2000);
   t('20.6 : panne au retrait : séance ajoutée ensuite conservée', (await dataOf(pn)).sessions.length === 2);
   await pn.context().close();
+
+  /* 21.2 : clair par défaut, navigation sur le côté, lettre O ou M dans les noms */
+  var CLAIR = 'rgb(238, 243, 247)', NUIT = 'rgb(11, 22, 33)', fond = function (p) { return p.evaluate(function () { return getComputedStyle(document.body).backgroundColor; }); };
+  var pc = await newPage(br, { viewport: { width: 1280, height: 800 }, colorScheme: 'dark' }); await pc.goto(url); await pc.waitForSelector('#nav'); await pc.waitForTimeout(1200);
+  t('21.2 : appareil sombre, aucun choix : clair', await fond(pc) === CLAIR);
+  await pc.click('#nav [data-v=more]'); await pc.click('[data-act=tab][data-v=settings]');
+  t('21.2 : Clair indiqué comme choisi', await pc.evaluate(function () { return document.querySelector('[data-act=theme].on').getAttribute('data-v'); }) === 'light');
+  await pc.click('[data-act=theme][data-v=dark]'); await pc.waitForTimeout(600); await pc.reload(); await pc.waitForTimeout(1500); t('21.2 : Sombre gardé après rechargement', await fond(pc) === NUIT);
+  await pc.click('#nav [data-v=more]'); await pc.click('[data-act=tab][data-v=settings]'); await pc.click('[data-act=theme][data-v=auto]'); await pc.waitForTimeout(600); await pc.reload(); await pc.waitForTimeout(1500); t('21.2 : Auto choisi : suit l\'appareil', await fond(pc) === NUIT);
+  await pc.emulateMedia({ colorScheme: 'light' }); await pc.waitForTimeout(200); t('21.2 : Auto : change avec l\'appareil', await fond(pc) === CLAIR);
+  await pc.click('#nav [data-v=more]'); await pc.click('[data-act=tab][data-v=settings]'); await pc.click('[data-act=theme][data-v=light]'); await pc.waitForTimeout(600);
+  var geo = function () { return pc.evaluate(function () {
+    var n = document.querySelector('#nav').getBoundingClientRect(), m = document.querySelector('#view').getBoundingClientRect(), e = document.querySelector('.top').getBoundingClientRect(), B = [].map.call(document.querySelectorAll('#nav button'), function (x) { return x.getBoundingClientRect(); });
+    return { l: n.left, r: document.documentElement.clientWidth - n.right, h: n.height, nl: n.left, nr: n.right, ml: Math.min(m.left, e.left), mr: Math.max(m.right, e.right), bas: Math.round(n.bottom) === innerHeight, col: B.every(function (x, i) { return !i || x.top >= B[i - 1].bottom - 1; }), haut: B.every(function (x) { return x.height >= 44; }), sc: document.documentElement.scrollWidth <= document.documentElement.clientWidth };
+  }); };
+  for (var lg of ['fr', 'en', 'ma', 'ar']) {
+    if (lg !== 'fr') { await pc.setViewportSize({ width: 1280, height: 800 }); await pc.click('#nav [data-v=more]'); await pc.click('[data-act=tab][data-v=settings]'); await Promise.all([pc.waitForNavigation(), pc.click('[data-act=lang][data-v=' + lg + ']')]); await pc.waitForTimeout(1500); }
+    var malg = [];
+    for (var wg of [1024, 1280, 1920]) for (var hg of [500, 800]) { await pc.setViewportSize({ width: wg, height: hg }); for (var og of ['today', 'train', 'meals', 'track', 'history', 'more']) { await pc.click('#nav [data-v=' + og + ']'); var gg = await geo(); if (!(gg.h === hg && gg.col && gg.haut && gg.sc && (lg === 'ar' ? gg.r === 0 && gg.mr <= gg.nl : gg.l === 0 && gg.ml >= gg.nr))) malg.push([wg, hg, og, gg]); } }
+    t('21.2 : ordinateur, ' + lg + ' : navigation sur le côté, contenu jamais caché', !malg.length, malg[0]);
+  }
+  await pc.setViewportSize({ width: 1023, height: 800 }); t('21.2 : 1023 px : navigation en bas', (await geo()).bas && !(await geo()).col);
+  await pc.setViewportSize({ width: 1280, height: 800 }); await pc.click('#nav [data-v=more]'); await pc.click('[data-act=tab][data-v=settings]');
+  var [do1] = await Promise.all([pc.waitForEvent('download', { timeout: 15000 }), (async function () { await pc.click('#view [data-act=bkexport]'); await pc.waitForSelector('[data-act=bkplain]', { state: 'visible' }); await pc.click('[data-act=bkplain]'); })()]);
+  t('21.2 : ordinateur : sauvegarde en -O', /-O\.json$/.test(do1.suggestedFilename()), do1.suggestedFilename());
+  t('21.2 : ordinateur : aucune erreur', pc.errs.length === 0, pc.errs); await pc.context().close();
+  var mb = await newPage(br, { colorScheme: 'dark', userAgent: 'Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36' }); await mb.goto(url); await mb.waitForTimeout(1500);
+  t('21.2 : mobile : clair, navigation en bas', await fond(mb) === CLAIR && await mb.evaluate(function () { return Math.round(document.querySelector('#nav').getBoundingClientRect().bottom) === innerHeight; }));
+  await mb.click('#nav [data-v=more]'); await mb.click('[data-act=tab][data-v=settings]'); var [dm1] = await Promise.all([mb.waitForEvent('download', { timeout: 15000 }), (async function () { await mb.click('#view [data-act=bkexport]'); await mb.waitForSelector('[data-act=bkplain]', { state: 'visible' }); await mb.click('[data-act=bkplain]'); })()]);
+  t('21.2 : mobile : sauvegarde en -M', /-M\.json$/.test(dm1.suggestedFilename()), dm1.suggestedFilename()); await mb.context().close();
 
   await br.close(); server.close();
   console.log(ok + ' vérifications réussies, ' + fails + ' échec(s)');

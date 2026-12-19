@@ -432,3 +432,10 @@ Version 19.20 : nettete. Logo KVES Services & Tech (1800 px) et banniere de l ec
  - Le texte d'origine est toujours garde a part et peut etre telecharge (fenetre, ou Reglages > Sauvegarde).
  - Format des donnees inchange (2). Textes arabes et darija a faire relire.
  - Nouveau fichier : aucun. Modifies : app.js, langues.js, sw.js, version.json.
+
+--- Version 21.2 : affichage et noms de fichiers (regle commune KVES) ---
+ - Clair par defaut. Sombre deja choisi est garde. Auto etait la valeur d'origine, sans choix : il faut le choisir de nouveau une fois.
+ - Ordinateur (1024 px et plus) : navigation a gauche, a droite en arabe. Telephone : inchange, en bas.
+ - Noms des fichiers crees : -O (ordinateur) ou -M (telephone, tablette). Les anciens fichiers s'ouvrent comme avant.
+ - Format des donnees inchange (2). Textes arabes et darija a faire relire.
+ - Nouveau fichier : aucun. Modifies : app.js, langues.js, theme-init.js, styles.css, sw.js, version.json, README.md.

@@ -4,7 +4,7 @@
 
 Un coach de poche pour prendre du muscle et du poids à la maison, sans salle de sport, sans compte et sans connexion internet.
 
-Version 21.1 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
+Version 21.2 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
 
 <p align="center">
   <img src="capture-aujourdhui.png" alt="Écran Aujourd'hui" width="23%">
@@ -112,7 +112,7 @@ Coche chaque repas quand tu l'as fini : la barre de calories se remplit. Des var
 - **Minuteur et compteur sur chaque exercice** (onglet Séance) : touche **+** à chaque répétition, lance le **Minuteur** (bip à l'objectif pour les exercices chronométrés), puis **Enregistrer la série**. Elle apparaît dans l'historique avec la mention *libre*.
 - **Rappels** (*Plus > Réglages > Rappels*) : notification pour noter ton poids (07 h 30 par défaut) et valider tes repas (22 h par défaut), seulement si ce n'est pas déjà fait. Application fermée, Android peut retarder ou ignorer le rappel : ajoute aussi une alarme dans l'Horloge.
 - **Vibrations réglables** (*Réglages > Coach*) : intensité Normale, Forte (par défaut) ou Très forte, et un bouton *Tester la vibration* qui dit si Chrome l'a bloquée.
-- **Thème** (*Réglages > Affichage*) : Auto, Clair ou Sombre. Le fond, la barre d'état et les graphiques suivent ton choix.
+- **Thème** (*Réglages > Affichage*) : Clair (au départ), Sombre ou Auto. Le fond, la barre d'état et les graphiques suivent ton choix.
 
 ### Signature KVES
 
@@ -190,6 +190,7 @@ Chaque fichier source porte la marque `© KVES · Coach-Mass-KVES`, qui apparaî
 | 20.2 | Bouton « Découvrir KVES » dans Plus > À propos : ouvre le site de présentation (vitrine) |
 | 21.0 | Thème de fête temporaire sur tous les onglets (jusqu'au 10 janvier 2027) |
 | 21.1 | Données abîmées : message clair et reprise de la dernière copie lisible |
+| 21.2 | Clair par défaut, navigation à gauche sur ordinateur, noms de fichiers en -O ou -M |
 | 20.9 | Thème aligné sur Auto Manag KVES : fond clair uni, progression du poids en jauge |
 | 20.8 | Raccourcis de l'icône (séance, repas, suivi) et fiche d'installation complète avec captures |
 | 20.7 | Contrôle renforcé des données importées (sauvegarde, synchronisation, copies) |

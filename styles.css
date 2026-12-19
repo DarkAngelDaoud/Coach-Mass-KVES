@@ -533,3 +533,18 @@ h1::after { display: none; }
 :root[data-fete=zellige] .jauge .j1 { fill: #F2C14E; } :root[data-fete=feux] .jauge .j1 { fill: #FFD27A; }
 :root[data-fete] .tag { background: var(--fbg); border-radius: 99px; padding: 2px 10px; }
 :root[data-fete=zellige] .top { background-size: 130px auto, auto; }
+
+/* 21.2 : ordinateur : navigation à gauche (à droite en arabe) ; en bas sur téléphone et tablette étroite */
+@media screen and (min-width: 1024px) {
+  body:has(> #nav:not([hidden])) { padding-inline-start: 232px; }
+  .top, main#view { margin-left: auto; margin-right: auto; }
+  #nav.tabs { inset-block: 0; inset-inline: 0 auto; width: 232px; height: auto; display: flex; flex-direction: column; gap: 4px; padding: 24px 12px; overflow-y: auto; border: 0; border-inline-end: 1px solid var(--line); }
+  #nav.tabs::before { content: "Coach-Mass-KVES"; flex: none; display: flex; align-items: center; min-height: 44px; margin-bottom: 16px; padding-inline-start: 54px; background: url(icon-192.png) left center / 44px 44px no-repeat; color: var(--accent); font-weight: 800; font-size: 1rem; line-height: 1.15; }
+  :root[dir="rtl"] #nav.tabs::before { background-position: right center; }
+  #nav.tabs button, #nav.tabs button.on { flex: none; flex-direction: row; justify-content: flex-start; gap: 12px; min-height: 52px; margin: 0; padding: 0 14px; border-radius: 12px; font-size: 0.95rem; text-align: start; }
+  #nav.tabs button:hover { background: var(--surface2); }
+  #nav.tabs button.on { background: color-mix(in srgb, var(--c, var(--accent)) 15%, transparent); }
+  #nav.tabs svg { width: 24px; height: 24px; }
+  .toast, .savefail { bottom: 24px; }
+  .savefail { left: 244px; right: 244px; }
+}

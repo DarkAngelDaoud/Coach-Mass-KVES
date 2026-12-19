@@ -1,7 +1,7 @@
 {
- "version": "21.1",
+ "version": "21.2",
  "notes": [
-  "Si tes données enregistrées sont abîmées, l'appli te prévient et propose de reprendre la dernière copie lisible, au lieu de repartir de zéro sans rien dire.",
-  "Le texte abîmé est gardé : tu peux le télécharger. Tes données ne changent pas."
+  "L'application est claire au départ ; Sombre et Auto restent dans Réglages, Affichage. Sur ordinateur, la navigation est à gauche.",
+  "Les fichiers créés finissent par -O (ordinateur) ou -M (mobile). Tes données ne changent pas."
  ]
 }

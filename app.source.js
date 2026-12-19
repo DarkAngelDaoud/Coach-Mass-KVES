@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '21.1';
+var VERSION = '21.2';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Si tes données enregistrées sont abîmées, l\'appli te prévient et propose de reprendre la dernière copie lisible, au lieu de repartir de zéro sans rien dire.', 'Le texte abîmé est gardé : tu peux le télécharger. Tes données ne changent pas.'];
+var NOTES = ['L\'application est claire au départ ; Sombre et Auto restent dans Réglages, Affichage. Sur ordinateur, la navigation est à gauche.', 'Les fichiers créés finissent par -O (ordinateur) ou -M (mobile). Tes données ne changent pas.'];
 var CD = window.CM_DATA;
 if (!CD) { document.body.textContent = 'Fichier donnees.js introuvable : recharge la page ou réinstalle l\'application.'; return; }
 var STRETCH = CD.STRETCH, WARM = CD.WARM, EX = CD.EX, LEGS = CD.LEGS, FIG = CD.FIG, FIGS = CD.FIGS, MEALS = CD.MEALS, EXTRA = CD.EXTRA, BASE_KCAL = CD.BASE_KCAL, SHOPN = CD.SHOPN, SHOP_ORDER = CD.SHOP_ORDER, SLOTS = CD.SLOTS, EXTRA_OPTS = CD.EXTRA_OPTS, ZONES = CD.ZONES, MUSCLE_NAMES = CD.MUSCLE_NAMES, META = CD.META, HL = CD.HL, RISK = CD.RISK;
@@ -21,6 +21,9 @@ function inSession(e) { return selected(e); }
 /* surbrillance des muscles sur le corps de profil : [numéro du tracé, début, fin] en fraction de sa longueur */
 /* © KVES · Coach-Mass-KVES */
 /* ====================== état ====================== */
+/* 21.2 : lettre de l'appareil dans le nom des fichiers créés : O = ordinateur, M = téléphone ou tablette */
+function lettreApp() { var n = navigator, u = n.userAgent || ''; return (n.userAgentData && n.userAgentData.mobile) || /Android|iPhone|iPad|iPod|Mobile/i.test(u) || (/Mac/.test(u) && n.maxTouchPoints > 1) ? 'M' : 'O'; }
+function nomApp(n) { return /-[OM]\.[a-z0-9]+$/.test(n) ? n : n.replace(/(\.[a-z0-9]+)$/i, '-' + lettreApp() + '$1'); }
 function pad(n) { return String(n).padStart(2, '0'); }
 function dstr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function today() { return dstr(new Date()); }
@@ -942,7 +945,7 @@ document.addEventListener('click', function (ev) {
   if (!t) return;
   weekImage(function (b) {
     if (!b) return;
-    var name = 'bilan-semaine-' + wkNo() + '.png', f = null;
+    var name = nomApp('bilan-semaine-' + wkNo() + '.png'), f = null;
     function dl() { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
     try { f = new File([b], name, { type: 'image/png' }); } catch (e) { f = null; }
     if (f && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'Coach-Mass-KVES' }).catch(function (e) { if (!e || e.name !== 'AbortError') dl(); });
@@ -1667,7 +1670,7 @@ function phExport(pass) {
     var plain = JSON.stringify({ app: 'coach-masse-photos', v: 1, items: items });
     return pass ? encPack(plain, pass) : plain;
   }).then(function (txt) {
-    var b = new Blob([txt], { type: 'application/json' }), name = 'photos-coach-mass-' + (pass ? 'chiffrees-' : '') + today() + '.json', f = null;
+    var b = new Blob([txt], { type: 'application/json' }), name = nomApp('photos-coach-mass-' + (pass ? 'chiffrees-' : '') + today() + '.json'), f = null;
     function dl() { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
     P.phExp = today(); save(); render();
     try { f = new File([b], name, { type: 'application/json' }); } catch (e) { f = null; }
@@ -1784,6 +1787,7 @@ function copyText(t) {
   });
 }
 function download(name, text, mime) {
+  name = nomApp(name);
   try {
     var b = new Blob([text], { type: mime || 'text/plain' }), a = document.createElement('a');
     a.href = URL.createObjectURL(b); a.download = name;
@@ -2168,16 +2172,21 @@ document.addEventListener('visibilitychange', function () {
 /* © KVES · Coach-Mass-KVES */
 /* ====================== v7 : thème, courses, rappels, mini-compteurs ====================== */
 /* thème */
-function applyTheme() {
-  var th = P.theme || 'auto', r = document.documentElement;
+/* 21.2 : clair par défaut ; Sombre gardé ; Auto seulement s'il est choisi (themeAuto), car il était la valeur d'origine sans choix.
+   Le choix est aussi noté hors du coffre (THEME_KEY) pour ne pas afficher la mauvaise couleur avant l'ouverture des données. */
+var THEME_KEY = 'coach-masse-theme';
+function themeNow() { return P.theme === 'dark' ? 'dark' : P.theme === 'auto' && P.themeAuto ? 'auto' : 'light'; }
+function applyTheme(debut) {
+  var th = themeNow(), r = document.documentElement;
+  try { if (debut === true) { var vu = localStorage.getItem(THEME_KEY); if (vu === 'dark' || vu === 'auto' || vu === 'light') th = vu; } else localStorage.setItem(THEME_KEY, th); } catch (e) {}
   if (th === 'light' || th === 'dark') r.setAttribute('data-theme', th); else r.removeAttribute('data-theme');
   var light = th === 'light' || (th === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
   document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.removeAttribute('media'); m.setAttribute('content', light ? '#EEF3F7' : '#0B1621'); });
 }
 if (window.matchMedia) {
-  try { window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () { if ((P.theme || 'auto') === 'auto') applyTheme(); }); } catch (e) {}
+  try { window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () { if (!document.documentElement.hasAttribute('data-theme')) applyTheme(true); }); } catch (e) {}
 }
-applyTheme();
+applyTheme(true);
 /* 21.0 : thème de fête temporaire, mêmes dates que les autres applis KVES ; choisi par la date de l'appareil, même hors ligne */
 var FETES = [['neige', '2026-12-17', '2026-12-24'], ['zellige', '2026-12-25', '2026-12-31'], ['feux', '2027-01-01', '2027-01-10']], FETE_KEY = 'coach-masse-fete';
 function feteJour() { var d = dstr(new Date()), f = FETES.filter(function (x) { return d >= x[1] && d <= x[2]; })[0]; return f ? f[0] : null; }
@@ -2194,8 +2203,8 @@ function feteSeg() {
   return '<div class="seg" role="group" aria-label="Thème de fête">' + [['1', 'Thème de fête : oui'], ['0', 'Thème de fête : non']].map(function (x) { return '<button data-act="fete" data-v="' + x[0] + '" class="' + (feteOk() === (x[0] === '1') ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><p class="small">Décor jusqu\'au 10 janvier 2027, puis retour automatique au thème habituel.</p>';
 }
 function themeCard() {
-  var th = P.theme || 'auto';
-  return '<div class="seg" role="group" aria-label="Thème">' + [['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(function (x) { return '<button data-act="theme" data-v="' + x[0] + '" class="' + (th === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><p class="small">Auto suit le mode clair ou sombre d\'Android. Le fond, la barre d\'état et les graphiques suivent ton choix.</p>' + feteSeg();
+  var th = themeNow();
+  return '<div class="seg" role="group" aria-label="Thème">' + [['light', 'Clair'], ['dark', 'Sombre'], ['auto', 'Auto']].map(function (x) { return '<button data-act="theme" data-v="' + x[0] + '" class="' + (th === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><p class="small">L\'application est claire au départ. Auto suit le mode clair ou sombre de l\'appareil. Le fond, la barre d\'état et les graphiques suivent ton choix.</p>' + feteSeg();
 }
 
 /* © KVES · Coach-Mass-KVES */
@@ -2378,7 +2387,7 @@ document.addEventListener('click', function (ev) {
   if (!t) return;
   var a = t.getAttribute('data-act'), id = t.getAttribute('data-id'), v = t.getAttribute('data-v');
   if (a === 'fete') { try { localStorage.setItem(FETE_KEY, v); } catch (e) {} applyFete(); render(); return; }
-  if (a === 'theme') { P.theme = v; save(); applyTheme(); render(); return; }
+  if (a === 'theme') { P.theme = v; P.themeAuto = v === 'auto'; save(); applyTheme(); render(); return; }
   if (a === 'lang') { if (LANGS[v]) { P.lang = v; save(); (VQ&&VQ.then?VQ:Promise.resolve()).then(function(){location.reload();},function(){location.reload();}); } return; }
   if (a === 'budget') { P.budget = v === 'serre' ? 'serre' : 'normal'; save(); render(); return; }
   if (a === 'diet') { var dk = t.getAttribute('data-k'); if (/^(noEgg|noMilk|noNuts|noGluten|veg)$/.test(dk)) { P[dk] = !P[dk]; save(); render(); } return; }
@@ -2589,6 +2598,7 @@ function exportData(pass) {
   exportRun(plain, 'coach-mass-kves-' + k + '-' + today() + '.json');
 }
 function exportRun(txt, name) {
+  name = nomApp(name);
   var file = null;
   function dl() {
     try {
@@ -3424,7 +3434,7 @@ function fsEncGo() {
 function fsPick(pass) {
   var handle;
   /* le choix du fichier doit suivre directement le toucher : on l'ouvre avant de calculer la clé */
-  window.showSaveFilePicker({ suggestedName: 'coach-mass-kves-copie-auto.json', types: [{ description: 'Coach-Mass-KVES', accept: { 'application/json': ['.json'] } }] }).then(function (h) {
+  window.showSaveFilePicker({ suggestedName: nomApp('coach-mass-kves-copie-auto.json'), types: [{ description: 'Coach-Mass-KVES', accept: { 'application/json': ['.json'] } }] }).then(function (h) {
     handle = h;
     if (!pass) return null;
     var salt = rnd(16), it = 250000;
