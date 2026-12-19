@@ -31,6 +31,16 @@ Résultats / preuves :
 - [ ] Aucun déploiement, publication, migration ou transfert externe n'est déclenché sans autorisation spécifique.
 - [ ] Les dépendances et permissions de workflow restent limitées au strict nécessaire.
 
+## Contrôles spécifiques — Coach-Mass-KVES
+
+- [ ] Préparer les dépendances de test avec `cd tests && npm ci` (dépendances de développement uniquement).
+- [ ] Depuis la racine, `NODE_PATH=tests/node_modules node build.js --check` termine sans signaler de fichier généré obsolète; cette commande ne doit rien écrire.
+- [ ] `node tests/run.js` termine sans échec.
+- [ ] `node securite.js` termine sans alerte.
+- [ ] Si l'application change, vérifier la cohérence de `VERSION` et `NOTES` dans `app.source.js`, de `version.json`, du nom de cache dans `sw.js`, de la version dans `README.md` et des consignes de `MISE-A-JOUR.txt`.
+- [ ] `app.js` est généré par `build.js` et n'est jamais modifié manuellement; modifier la source prévue puis régénérer selon la procédure du dépôt.
+- [ ] Les textes modifiés sont présents et cohérents dans les quatre langues.
+
 ## Revue et fusion
 
 - [ ] Les avis indépendants exigés par la procédure applicable ont été demandés et reçus; auteur, relecteurs et commits relus sont identifiés.
