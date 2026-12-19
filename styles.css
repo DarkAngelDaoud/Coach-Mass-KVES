@@ -548,3 +548,10 @@ h1::after { display: none; }
   .toast, .savefail { bottom: 24px; }
   .savefail { left: 244px; right: 244px; }
 }
+
+/* 21.3 : déménagement */
+.lockscr.moved { z-index: 90; }
+.mvck { display: flex; gap: 10px; align-items: flex-start; margin: 10px 0; font-weight: 600; }
+.mvck input { width: 24px; height: 24px; flex: none; accent-color: var(--accent); }
+[data-sec^="Déménager"] h3 { margin: 18px 0 4px; }
+.moved .linkbtn { justify-content: center; text-align: center; }

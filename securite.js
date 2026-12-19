@@ -17,7 +17,7 @@ if (fs.existsSync(path.join(root, 'package.json'))) {
 ok(!fs.existsSync(path.join(root, 'node_modules')), 'Un dossier node_modules est présent dans le projet : il ne doit pas être publié.', true);
 
 /* 2. adresses externes : seules celles de la liste blanche */
-var ALLOW = /^https?:\/\/(darkangeldaoud\.github\.io|wa\.me|www\.w3\.org|github\.com\/darkangeldaoud)/;
+var ALLOW = /^https?:\/\/(coach-mass-kves\.github\.io\/|darkangeldaoud\.github\.io|wa\.me|www\.w3\.org|github\.com\/darkangeldaoud)/;
 code.forEach(function (c) {
   if (c[0] === 'styles.css' || c[0] === 'manifest.webmanifest') { var m0 = c[1].match(/https?:\/\/[^\s"')]+/g) || []; m0.forEach(function (u) { ok(ALLOW.test(u), c[0] + ' : adresse externe non autorisée : ' + u); }); return; }
   (c[1].match(/https?:\/\/[^\s"'`)<>\\]+/g) || []).forEach(function (u) { ok(ALLOW.test(u), c[0] + ' : adresse externe non autorisée : ' + u); });

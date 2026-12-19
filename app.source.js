@@ -8,9 +8,11 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '21.2';
+var VERSION = '21.3';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['L\'application est claire au départ ; Sombre et Auto restent dans Réglages, Affichage. Sur ordinateur, la navigation est à gauche.', 'Les fichiers créés finissent par -O (ordinateur) ou -M (mobile). Tes données ne changent pas.'];
+var NOTES = ['Coach-Mass aura bientôt sa propre adresse. Dans Réglages, les étapes du déménagement sont guidées : rien ne part tout seul.', 'Tes données restent ici et tu peux revenir en arrière.'];
+/* 21.3 : adresse actuelle, partagée, et adresse propre à l'application (voir movCard) */
+var OLD_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/', NEW_URL = 'https://coach-mass-kves.github.io/Coach-Mass-KVES/';
 var CD = window.CM_DATA;
 if (!CD) { document.body.textContent = 'Fichier donnees.js introuvable : recharge la page ou réinstalle l\'application.'; return; }
 var STRETCH = CD.STRETCH, WARM = CD.WARM, EX = CD.EX, LEGS = CD.LEGS, FIG = CD.FIG, FIGS = CD.FIGS, MEALS = CD.MEALS, EXTRA = CD.EXTRA, BASE_KCAL = CD.BASE_KCAL, SHOPN = CD.SHOPN, SHOP_ORDER = CD.SHOP_ORDER, SLOTS = CD.SLOTS, EXTRA_OPTS = CD.EXTRA_OPTS, ZONES = CD.ZONES, MUSCLE_NAMES = CD.MUSCLE_NAMES, META = CD.META, HL = CD.HL, RISK = CD.RISK;
@@ -183,6 +185,7 @@ function saveFlag(ok) {
 /* 20.3 : avant d'écrire, on note ce qui a changé (stamp) ; si une autre fenêtre a écrit entre-temps (jeton KEY-w différent),
    on fusionne ses données au lieu de les écraser. */
 function save() {
+  if (movOn()) return; /* 21.3 : déménagé : plus rien n'est enregistré ici */
   if (ENC_RAW) { /* coffre non ouvert : prévenir sans toucher à la copie chiffrée. */
     if (!ENC_WARNED) { ENC_WARNED = true; try { toast('Données chiffrées non ouvertes : aucune modification ne sera enregistrée. Vérifie le stockage sécurisé de cet appareil.'); } catch (e) {} }
     return;
@@ -1179,7 +1182,7 @@ function settingsRaw() {
   h += rmCard();
   h += '<div class="card"><h2>Langue</h2>' + shopSeg('lang', lang(), Object.keys(LANGS).map(function (k) { return [k, LANGS[k]]; })) + '</div>';
   h += '<div class="card"><h2>Affichage</h2>' + themeCard() + tog('rotate', 'Forcer la rotation de l\'écran', 'À activer si l\'application reste bloquée en portrait. Elle suit alors le capteur du téléphone.') + '</div>';
-  h += bkCard() + syncCard() + fsCard();
+  h += bkCard() + movCard() + syncCard() + fsCard();
   h += '<div class="card"><h2>Données</h2><button class="btn bad sm" data-act="reset">' + (resetArmed ? 'Confirmer : tout effacer' : 'Effacer toutes les données') + '</button><p class="small">Version ' + VERSION + '</p></div>';
   return h;
 }
@@ -1606,7 +1609,7 @@ function phLoad() {
   PH.list = [];
   phTx('readonly', function (st) { return st.getAll(); }).then(function (a) { return Promise.all((a || []).map(phOpen)); }).then(function (a) {
     PH.list = a.filter(Boolean).sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : (x.id < y.id ? -1 : 1); });
-    if (PH.list.length && tab === 'track') render();
+    if (PH.list.length && (tab === 'track' || tab === 'settings')) render();
   }).catch(function () {});
 }
 /* 20.4 : avec un mot de passe, la photo est chiffrée dans IndexedDB (eb + iv) ; en mémoire, elle redevient une image (blob) */
@@ -1973,7 +1976,7 @@ function viewSante() { return viewLegal('sante'); }
 function viewConfid() { return viewLegal('confid'); }
 function viewCond() { return viewLegal('cond'); }
 function viewAdapt() { return viewLegal('adapt'); }
-var MAN = [{"k": ["start"], "t": "Première utilisation", "p": "Au premier lancement, l'application te pose quelques questions pour calibrer le programme.", "b": [["Profil", "Genre, âge (18 ans minimum), taille, poids actuel et objectif : prise de masse, perte de poids, tonification ou maintien. Les calories et les conseils s'adaptent."], ["Questionnaire de santé", "7 questions pour savoir si un avis médical est utile avant de commencer. Tu peux le faire depuis Aujourd'hui."], ["Niveau de départ", "Dis ce que tu sais déjà faire (pompes, squats…) : les premières séances sont adaptées. Tu peux le régler plus tard dans Plus."]]}, {"k": ["today"], "t": "Aujourd'hui", "p": "Ton tableau de bord du jour : poids, objectif, séance, eau et repas.", "b": [["Anneau de poids", "Elle montre ton poids actuel, ton objectif et ce qu'il reste à gagner ou à perdre."], ["Lancer la séance", "Lance la séance du jour. Si aucune séance n'est prévue, la prochaine date est indiquée."], ["Pastilles", "Séances de la semaine, série de semaines, eau et repas du jour en pourcentage."], ["Bilan du jour", "Note ton poids à jeun, ton sommeil, tes pas et ton énergie de 1 à 5."], ["Eau", "« + 250 ml » ajoute un verre ; « − 250 » corrige une erreur."], ["Repas validés", "Coche tes repas dans l'onglet Repas : la jauge se remplit."]]}, {"k": ["train"], "t": "Séance", "p": "Tous les exercices du programme, avec le lancement de la séance.", "b": [["Lancer la séance", "Séance complète guidée à la voix : échauffement, séries, repos et étirements."], ["Séance express", "Environ 15 minutes, 2 séries par exercice, sans montée de niveau."], ["Cartes d'exercice", "Chaque carte donne le niveau, les répétitions visées, les précautions et une animation. Décoche « Dans ma séance complète » pour retirer un exercice."], ["Animer et curseur", "« Animer » joue le mouvement ; le curseur le décompose étape par étape."], ["Lancer seul", "Fait un seul exercice, avec ses propres réglages."]]}, {"k": ["run"], "t": "Pendant la séance", "p": "Les boutons de l'écran de séance.", "b": [["Commencer", "Lance l'exercice. Un compte à rebours te laisse le temps de te placer."], ["Terminé ou Arrêter ici", "Valide la série. Sur un exercice chronométré, arrête quand tu ne peux plus tenir."], ["Passer", "Saute l'exercice ou le repos en cours."], ["Pause", "Met la séance en pause sans rien perdre."], ["J'ai mal", "Arrête et respire. Tu peux passer l'exercice, terminer la séance ou reprendre. Ne force jamais à travers une douleur vive."], ["Quitter", "Ferme la séance ; ce qui est déjà fait est conservé."]]}, {"k": ["meals"], "t": "Repas", "p": "Les repas adaptés à ton objectif et à tes calories, et la liste de courses.", "b": [["Repas du jour", "Coche chaque repas mangé : ta jauge de calories se met à jour."], ["Variantes", "Choisis la version du plat : Poulet, Sardines ou Alterné ; Lentilles ou Pois chiches."], ["Régime et budget", "Normal ou Serré (moins de viande) pour le budget. Les exclusions (œuf, lait, noix, gluten, végétarien) se règlent dans ton profil."], ["Liste de courses", "Sur 3, 7 ou 14 jours. « Copier la liste » l'envoie vers tes notes ; « Tout décocher » la remet à zéro."]]}, {"k": ["track"], "t": "Suivi", "p": "Tes chiffres et tes progrès dans le temps.", "b": [["Bilan de la semaine", "Un résumé à copier ou à partager en image."], ["Évolution du poids", "La courbe sur 4 semaines, 8 semaines, 6 mois ou tout l'historique."], ["Performance par séance", "Choisis Total ou un exercice pour voir sa progression."], ["Mensurations", "Saisis tes mesures puis « Enregistrer » pour suivre l'évolution."], ["Photos de progression", "Elles restent sur ton téléphone, jamais envoyées."]]}, {"k": ["history"], "t": "Historique", "p": "Retrouve tes séances passées et ton suivi, du plus récent au plus ancien.", "b": []}, {"k": ["more"], "t": "Plus", "p": "Tout ce qui n'est pas dans les onglets principaux.", "b": [["Réglages", "Jours de séance, voix, sons, rappels, langue, affichage et données."], ["Lecteur de musique", "Écoute la musique de ton téléphone (MP3, M4A). Rien n'est copié ni envoyé."], ["Verrouillage par mot de passe", "Cache l'application à l'ouverture. Voir la section Mot de passe."], ["Boîte à avis", "Ton avis est chiffré avant l'envoi ; tu choisis toi-même comment l'envoyer."], ["Sources et limites", "D'où viennent les repères du programme, et les précautions à connaître."], ["Partager et À propos", "Partage le lien ou le QR code ; À propos donne la version et les mentions KVES."]]}, {"k": ["settings"], "t": "Réglages", "p": "Les réglages se sauvegardent tout seuls.", "b": [["Jours de séance", "Touche les jours où tu veux t'entraîner."], ["Coach et signaux", "Voix Normale, Forte ou Très forte, avec « Tester la voix » et « Tester la vibration ». Choisis les sons : fin de série, de repos, alerte 10 s."], ["Profil et objectif", "Modifie ton profil, ton poids visé et refais le questionnaire de santé."], ["Heures des repas et rappels", "Règle les heures des repas et active les rappels (eau, repas, séance, sauvegarde) si ton téléphone les autorise."], ["Langue et affichage", "Français, English, العربية ou Darija ; thème clair, sombre ou automatique."], ["Données", "Exporter, importer et effacer tes données. Voir la section Sauvegarde."]]}, {"k": ["backup"], "t": "Sauvegarde et données", "p": "Tes données restent uniquement sur ton téléphone. Si tu changes de téléphone ou effaces le navigateur, elles sont perdues sans sauvegarde.", "b": [["Exporter", "Crée un fichier de sauvegarde que tu gardes où tu veux."], ["Exporter chiffré", "Même chose, protégée par une phrase secrète que toi seul connais."], ["Importer", "Remet tes données depuis un fichier de sauvegarde."], ["Synchroniser mes appareils", "« Envoyer mes données » sur un appareil, « Recevoir et fusionner » sur l'autre : les séances des deux appareils sont gardées."], ["Copie automatique dans un fichier", "Sur ordinateur, l'appli écrit toute seule tes données dans un fichier de ton choix, qui survit à tout."], ["Copies automatiques", "L'application garde quelques copies sur ce téléphone. Ce n'est pas une vraie sauvegarde : exporte aussi un fichier."], ["Stockage non protégé", "Si cet avertissement apparaît, installe l'application (menu ⋮ puis « Installer l'application ») et exporte une sauvegarde."]]}, {"k": ["lock"], "t": "Mot de passe", "p": "Un mot de passe de 6 à 32 caractères (lettres et chiffres) cache l'application à l'ouverture et après une minute d'absence.", "b": [["Ce que c'est", "Un verrou d'écran : il cache l'application mais ne chiffre pas les données."], ["Trop d'essais", "Après 5 erreurs, il faut attendre 30 secondes."], ["Mot de passe oublié", "La seule issue est d'effacer toutes les données de l'application : exporte donc une sauvegarde avant."]]}, {"k": ["install"], "t": "Installer, hors ligne, mises à jour", "p": "Coach-Mass est une application web installable.", "b": [["Installer", "Dans le navigateur, ouvre le menu ⋮ puis « Installer l'application » : une icône apparaît sur ton écran d'accueil."], ["Hors ligne", "Une fois chargée, l'application fonctionne sans Internet."], ["Mises à jour", "Une nouvelle version s'installe seulement quand tu l'acceptes. La version actuelle est dans À propos."], ["Forcer la mise à jour", "Dans À propos. Ne désinstalle jamais l'appli et n'efface pas les données du site pour la mettre à jour : tu perdrais tout."]]}, {"k": ["help"], "t": "Si quelque chose ne va pas", "p": "Les cas les plus fréquents.", "b": [["Message « stockage plein »", "Exporte une sauvegarde tout de suite, puis libère de la place sur ton téléphone."], ["Pas de voix", "Vérifie le volume du téléphone, puis Réglages > Coach > « Tester la voix »."], ["L'écran ne se met pas à jour", "Ferme complètement l'application et rouvre-la : la mise à jour proposée s'installe."], ["Un problème, une idée", "Utilise la Boîte à avis dans Plus : ton message est chiffré."]]}];
+var MAN = [{"k": ["start"], "t": "Première utilisation", "p": "Au premier lancement, l'application te pose quelques questions pour calibrer le programme.", "b": [["Profil", "Genre, âge (18 ans minimum), taille, poids actuel et objectif : prise de masse, perte de poids, tonification ou maintien. Les calories et les conseils s'adaptent."], ["Questionnaire de santé", "7 questions pour savoir si un avis médical est utile avant de commencer. Tu peux le faire depuis Aujourd'hui."], ["Niveau de départ", "Dis ce que tu sais déjà faire (pompes, squats…) : les premières séances sont adaptées. Tu peux le régler plus tard dans Plus."]]}, {"k": ["today"], "t": "Aujourd'hui", "p": "Ton tableau de bord du jour : poids, objectif, séance, eau et repas.", "b": [["Anneau de poids", "Elle montre ton poids actuel, ton objectif et ce qu'il reste à gagner ou à perdre."], ["Lancer la séance", "Lance la séance du jour. Si aucune séance n'est prévue, la prochaine date est indiquée."], ["Pastilles", "Séances de la semaine, série de semaines, eau et repas du jour en pourcentage."], ["Bilan du jour", "Note ton poids à jeun, ton sommeil, tes pas et ton énergie de 1 à 5."], ["Eau", "« + 250 ml » ajoute un verre ; « − 250 » corrige une erreur."], ["Repas validés", "Coche tes repas dans l'onglet Repas : la jauge se remplit."]]}, {"k": ["train"], "t": "Séance", "p": "Tous les exercices du programme, avec le lancement de la séance.", "b": [["Lancer la séance", "Séance complète guidée à la voix : échauffement, séries, repos et étirements."], ["Séance express", "Environ 15 minutes, 2 séries par exercice, sans montée de niveau."], ["Cartes d'exercice", "Chaque carte donne le niveau, les répétitions visées, les précautions et une animation. Décoche « Dans ma séance complète » pour retirer un exercice."], ["Animer et curseur", "« Animer » joue le mouvement ; le curseur le décompose étape par étape."], ["Lancer seul", "Fait un seul exercice, avec ses propres réglages."]]}, {"k": ["run"], "t": "Pendant la séance", "p": "Les boutons de l'écran de séance.", "b": [["Commencer", "Lance l'exercice. Un compte à rebours te laisse le temps de te placer."], ["Terminé ou Arrêter ici", "Valide la série. Sur un exercice chronométré, arrête quand tu ne peux plus tenir."], ["Passer", "Saute l'exercice ou le repos en cours."], ["Pause", "Met la séance en pause sans rien perdre."], ["J'ai mal", "Arrête et respire. Tu peux passer l'exercice, terminer la séance ou reprendre. Ne force jamais à travers une douleur vive."], ["Quitter", "Ferme la séance ; ce qui est déjà fait est conservé."]]}, {"k": ["meals"], "t": "Repas", "p": "Les repas adaptés à ton objectif et à tes calories, et la liste de courses.", "b": [["Repas du jour", "Coche chaque repas mangé : ta jauge de calories se met à jour."], ["Variantes", "Choisis la version du plat : Poulet, Sardines ou Alterné ; Lentilles ou Pois chiches."], ["Régime et budget", "Normal ou Serré (moins de viande) pour le budget. Les exclusions (œuf, lait, noix, gluten, végétarien) se règlent dans ton profil."], ["Liste de courses", "Sur 3, 7 ou 14 jours. « Copier la liste » l'envoie vers tes notes ; « Tout décocher » la remet à zéro."]]}, {"k": ["track"], "t": "Suivi", "p": "Tes chiffres et tes progrès dans le temps.", "b": [["Bilan de la semaine", "Un résumé à copier ou à partager en image."], ["Évolution du poids", "La courbe sur 4 semaines, 8 semaines, 6 mois ou tout l'historique."], ["Performance par séance", "Choisis Total ou un exercice pour voir sa progression."], ["Mensurations", "Saisis tes mesures puis « Enregistrer » pour suivre l'évolution."], ["Photos de progression", "Elles restent sur ton téléphone, jamais envoyées."]]}, {"k": ["history"], "t": "Historique", "p": "Retrouve tes séances passées et ton suivi, du plus récent au plus ancien.", "b": []}, {"k": ["more"], "t": "Plus", "p": "Tout ce qui n'est pas dans les onglets principaux.", "b": [["Réglages", "Jours de séance, voix, sons, rappels, langue, affichage et données."], ["Lecteur de musique", "Écoute la musique de ton téléphone (MP3, M4A). Rien n'est copié ni envoyé."], ["Verrouillage par mot de passe", "Cache l'application à l'ouverture. Voir la section Mot de passe."], ["Boîte à avis", "Ton avis est chiffré avant l'envoi ; tu choisis toi-même comment l'envoyer."], ["Sources et limites", "D'où viennent les repères du programme, et les précautions à connaître."], ["Partager et À propos", "Partage le lien ou le QR code ; À propos donne la version et les mentions KVES."]]}, {"k": ["settings"], "t": "Réglages", "p": "Les réglages se sauvegardent tout seuls.", "b": [["Jours de séance", "Touche les jours où tu veux t'entraîner."], ["Coach et signaux", "Voix Normale, Forte ou Très forte, avec « Tester la voix » et « Tester la vibration ». Choisis les sons : fin de série, de repos, alerte 10 s."], ["Profil et objectif", "Modifie ton profil, ton poids visé et refais le questionnaire de santé."], ["Heures des repas et rappels", "Règle les heures des repas et active les rappels (eau, repas, séance, sauvegarde) si ton téléphone les autorise."], ["Langue et affichage", "Français, English, العربية ou Darija ; thème clair, sombre ou automatique."], ["Données", "Exporter, importer et effacer tes données. Voir la section Sauvegarde."]]}, {"k": ["backup"], "t": "Sauvegarde et données", "p": "Tes données restent uniquement sur ton téléphone. Si tu changes de téléphone ou effaces le navigateur, elles sont perdues sans sauvegarde.", "b": [["Déménager vers la nouvelle adresse", "Visible seulement à l'ancienne adresse, dans Réglages. Les étapes sont guidées : sauvegarder, importer à la nouvelle adresse, comparer les nombres, puis confirmer. Rien n'est effacé et tu peux revenir en arrière."], ["Exporter", "Crée un fichier de sauvegarde que tu gardes où tu veux."], ["Exporter chiffré", "Même chose, protégée par une phrase secrète que toi seul connais."], ["Importer", "Remet tes données depuis un fichier de sauvegarde."], ["Synchroniser mes appareils", "« Envoyer mes données » sur un appareil, « Recevoir et fusionner » sur l'autre : les séances des deux appareils sont gardées."], ["Copie automatique dans un fichier", "Sur ordinateur, l'appli écrit toute seule tes données dans un fichier de ton choix, qui survit à tout."], ["Copies automatiques", "L'application garde quelques copies sur ce téléphone. Ce n'est pas une vraie sauvegarde : exporte aussi un fichier."], ["Stockage non protégé", "Si cet avertissement apparaît, installe l'application (menu ⋮ puis « Installer l'application ») et exporte une sauvegarde."]]}, {"k": ["lock"], "t": "Mot de passe", "p": "Un mot de passe de 6 à 32 caractères (lettres et chiffres) cache l'application à l'ouverture et après une minute d'absence.", "b": [["Ce que c'est", "Un verrou d'écran : il cache l'application mais ne chiffre pas les données."], ["Trop d'essais", "Après 5 erreurs, il faut attendre 30 secondes."], ["Mot de passe oublié", "La seule issue est d'effacer toutes les données de l'application : exporte donc une sauvegarde avant."]]}, {"k": ["install"], "t": "Installer, hors ligne, mises à jour", "p": "Coach-Mass est une application web installable.", "b": [["Installer", "Dans le navigateur, ouvre le menu ⋮ puis « Installer l'application » : une icône apparaît sur ton écran d'accueil."], ["Hors ligne", "Une fois chargée, l'application fonctionne sans Internet."], ["Mises à jour", "Une nouvelle version s'installe seulement quand tu l'acceptes. La version actuelle est dans À propos."], ["Forcer la mise à jour", "Dans À propos. Ne désinstalle jamais l'appli et n'efface pas les données du site pour la mettre à jour : tu perdrais tout."]]}, {"k": ["help"], "t": "Si quelque chose ne va pas", "p": "Les cas les plus fréquents.", "b": [["Message « stockage plein »", "Exporte une sauvegarde tout de suite, puis libère de la place sur ton téléphone."], ["Pas de voix", "Vérifie le volume du téléphone, puis Réglages > Coach > « Tester la voix »."], ["L'écran ne se met pas à jour", "Ferme complètement l'application et rouvre-la : la mise à jour proposée s'installe."], ["Un problème, une idée", "Utilise la Boîte à avis dans Plus : ton message est chiffré."]]}];
 
 var helpFrom = 'today';
 var HELPMAP = { avis: 'more', sources: 'more', adapt: 'more', sante: 'more', confid: 'more', cond: 'more', player: 'more', owner: 'more' };
@@ -2267,7 +2270,7 @@ function rmMealHM() {
 function rmMealStr() { var n = rmMealHM(); if (n === null) return P.rmM; n = Math.min(n, 23 * 60 + 59); return pad(Math.floor(n / 60)) + ':' + pad(n % 60); }
 function rmDue() {
   var out = [];
-  if (!P.rmOn) return out;
+  if (!P.rmOn || movOn()) return out;
   var d = new Date(), n = d.getHours() * 60 + d.getMinutes(), w = hm(P.rmW), m = rmMealHM(), l = D.logs[today()] || {};
   if (w !== null && n >= w && !l.weight && P.rmLw !== today()) out.push('w');
   if (m !== null && n >= m && !mealsAllDone() && P.rmLm !== today()) out.push('m');
@@ -2579,7 +2582,7 @@ function importObj(o) {
     if (o && o.coachMasse && o.data) o = o.data;
     if (schemaOf(o) > SCHEMA) { toast('Cette sauvegarde vient d\'une version plus récente de l\'appli : mets l\'appli à jour d\'abord.'); return; }
     if (!validData(o)) throw 0;
-    if (IMPMODE === 'merge' || !hasData(D)) { if (hasData(D)) mergeGo(o); else { applyData(o, 'avant-import'); toast('Sauvegarde importée.'); } return; }
+    if (IMPMODE === 'merge' || !hasData(D)) { if (hasData(D)) mergeGo(o); else { closeModal(); applyData(o, 'avant-import'); toast('Sauvegarde importée.'); } return; } /* 21.3 : ferme le questionnaire de départ, resté ouvert jusque-là après l'import */
     IMPO = o;
     modal('<h2>Importer ce fichier</h2><p class="small">Fusionner garde tes données actuelles et ajoute celles du fichier : aucune séance n\'est perdue. Remplacer efface tes données actuelles (une copie est gardée dans les copies automatiques).</p><button class="btn go" data-act="impmerge">Fusionner avec mes données (conseillé)</button><button class="btn alt" data-act="impreplace">Remplacer mes données</button><button class="btn alt" data-act="impcancel">Annuler</button>');
   } catch (e) { toast('Fichier invalide : rien n\'a été modifié.'); }
@@ -3090,7 +3093,7 @@ function kvesBadge() {
   sv.appendChild(pa); b.appendChild(sv); b.appendChild(sp); return b;
 }
 function lockShow() {
-  if (!pinRec() || lockEl) return;
+  if (!pinRec() || lockEl || movOn()) return;
   var el = lockMk('div', 'lockscr'), inp = lockMk('input'), msg = lockMk('p', 'small');
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
   inp.type = 'password'; inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocapitalize', 'none'); inp.maxLength = 32; inp.id = 'lockpin'; inp.setAttribute('aria-label', 'Mot de passe');
@@ -3108,7 +3111,7 @@ function lockShow() {
 }
 /* écran d'ouverture (comme Auto-Manag) : logo, nom, fondu ; sans blocage des touches */
 function introShow() {
-  if (pinRec() || (navigator.webdriver && !/[?&]intro\b/.test(location.search))) return;
+  if (pinRec() || movOn() || (navigator.webdriver && !/[?&]intro\b/.test(location.search))) return;
   var el = lockMk('div', 'lockscr intro'), ic = lockMk('img', 'lockico'), nm = lockMk('p', 'lockname', 'Coach-Mass-'), br = lockMk('div', 'lockbrand');
   el.setAttribute('aria-hidden', 'true'); ic.src = 'icon-512.png'; ic.alt = ''; ic.width = 96; ic.height = 96; nm.appendChild(lockMk('b', '', 'KVES'));
   br.appendChild(ic); br.appendChild(nm); br.appendChild(kvesBadge()); el.appendChild(br); document.body.appendChild(el);
@@ -3865,8 +3868,61 @@ document.addEventListener('click', function (ev) {
   } else if (a === 'obsave') saveOnboarding();
 });
 /* © KVES · Coach-Mass-KVES */
+/* ====================== 21.3 : déménagement vers une adresse propre à l'application ======================
+   L'ancienne adresse est partagée avec les autres applis KVES : effacer les données de l'une effaçait toutes les autres.
+   Rien ne part tout seul : la personne sauvegarde, importe là-bas, compare, puis confirme. Après « J'ai déménagé », l'ancienne appli
+   n'enregistre plus rien (voir save) ; ses données restent intactes et on peut revenir en arrière. */
+var MOV_KEY = 'coach-masse-moved', movEl = null;
+function movOld() { return location.origin === new URL(OLD_URL).origin; }
+function movNew() { return location.origin === new URL(NEW_URL).origin; }
+function movOn() { try { return movOld() && !!localStorage.getItem(MOV_KEY); } catch (e) { return false; } }
+function movLien(c) { return '<a class="btn linkbtn ' + (c || '') + '" href="' + NEW_URL + '" target="_blank" rel="noopener">' + 'Ouvrir la nouvelle adresse' + '</a>'; }
+function movSum() {
+  function li(a, n) { return '<li><span>' + a + '</span> <b>' + n + '</b></li>'; }
+  return '<ul class="list" id="mvsum">' + li('Séances enregistrées', D.sessions.length) + li('Jours de suivi', Object.keys(D.logs).filter(function (k) { return D.logs[k] && Object.keys(D.logs[k]).length; }).length) + li('Mesures enregistrées', D.measures.length) + li('Photos enregistrées', (PH.list || []).length) + '</ul>';
+}
+function movCard() {
+  if (!movOld() && !movNew()) return '';
+  phLoad();
+  if (movNew()) return '<div class="card"><h2>' + 'Contrôle du déménagement' + '</h2><p class="small">' + 'Après l\'import, compare ces nombres avec ceux de l\'ancienne adresse.' + '</p>' + movSum() + '</div>';
+  return '<div class="card"><h2>' + 'Déménager vers la nouvelle adresse' + '</h2><p>' + 'Cette adresse est partagée avec d\'autres applis KVES : effacer les données de l\'une efface aussi celles-ci. La nouvelle adresse est réservée à Coach-Mass.' + '</p><p class="small">' + 'Rien n\'est effacé ici. Tu peux t\'arrêter à tout moment et continuer à utiliser l\'application à cette adresse.' + '</p>' +
+    '<h3>' + '1. Sauvegarder' + '</h3><p class="small">' + 'Crée une sauvegarde toute fraîche. N\'ajoute plus rien ici ensuite, sinon recommence cette étape.' + '</p><button class="btn sm" data-act="bkexport">Sauvegarder maintenant</button>' +
+    ((PH.list || []).length ? '<p class="small">' + 'Les photos ne sont pas dans la sauvegarde : exporte-les aussi, chiffrées de préférence.' + '</p><div class="row"><button class="btn alt sm" data-act="phexpenc">Exporter chiffré</button><button class="btn alt sm" data-act="phexp">Exporter les photos</button></div>' : '') +
+    '<h3>' + '2. Ouvrir la nouvelle adresse' + '</h3><p class="small">' + 'Choisis « J\'ai déjà une sauvegarde », puis le fichier que tu viens de créer. Importe ensuite tes photos dans Suivi, puis installe l\'application depuis cette page.' + '</p>' + movLien('alt sm') +
+    '<h3>' + '3. Comparer' + '</h3><p class="small">' + 'À la nouvelle adresse, ouvre Plus, Réglages, puis Contrôle du déménagement. Tu dois y lire les mêmes nombres qu\'ici :' + '</p>' + movSum() +
+    '<h3>' + '4. Confirmer' + '</h3><p class="small">' + 'Cette ancienne application ne permettra plus d\'ajouter de données, pour éviter les erreurs. Ses données restent gardées et tu peux revenir en arrière. Remets ensuite ton mot de passe et tes rappels à la nouvelle adresse.' + '</p><label class="mvck"><input type="checkbox" id="mvok"> <span>' + 'J\'ai comparé : les nombres sont les mêmes.' + '</span></label><button class="btn" id="mvdone" data-act="mvdone" disabled>' + 'J\'ai déménagé' + '</button></div>';
+}
+function movShow() {
+  if (movEl) return;
+  var el = lockMk('div', 'lockscr moved'), br = lockMk('div', 'lockbrand'), ic = lockMk('img', 'lockico'), nm = lockMk('p', 'lockname', 'Coach-Mass-'), card = lockMk('div', 'lockcard');
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'mvtit');
+  ic.src = 'icon-512.png'; ic.alt = ''; ic.width = 96; ic.height = 96; nm.appendChild(lockMk('b', '', 'KVES'));
+  br.appendChild(ic); br.appendChild(nm); br.appendChild(kvesBadge());
+  var h = lockMk('h2', '', 'Coach-Mass a déménagé'), a = lockMk('a', 'btn linkbtn', 'Ouvrir la nouvelle adresse'), b = lockMk('button', 'btn alt sm', 'Revenir à cette ancienne application');
+  h.id = 'mvtit'; a.href = NEW_URL; a.target = '_blank'; a.rel = 'noopener'; b.setAttribute('data-act', 'mvno');
+  [h, lockMk('p', '', 'Utilise maintenant la nouvelle application. Celle-ci est fermée pour éviter de saisir au mauvais endroit.'), a, lockMk('p', 'small', 'Après quelques jours sans problème, tu peux retirer cette ancienne icône de ton écran. N\'efface pas les données du site : d\'autres applis KVES les partagent.'), b].forEach(function (n) { card.appendChild(n); });
+  [].forEach.call(document.body.children, function (n) { n.inert = true; });
+  el.appendChild(br); el.appendChild(card); document.body.appendChild(el); movEl = el;
+  try { card.querySelector('a').focus(); } catch (e) {}
+}
+document.addEventListener('change', function (ev) { if (ev.target && ev.target.id === 'mvok') $('#mvdone').disabled = !ev.target.checked; });
+document.addEventListener('click', function (ev) {
+  var t = ev.target && ev.target.closest ? ev.target.closest('[data-act="mvdone"], [data-act="mvno"]') : null;
+  if (!t) return;
+  try {
+    if (t.getAttribute('data-act') === 'mvdone') {
+      if (!movOld() || !$('#mvok').checked) return;
+      localStorage.setItem(MOV_KEY, new Date().toISOString());
+      if (localStorage.getItem(MOV_KEY)) { try { caches.delete('coach-masse-remind').catch(function () {}); } catch (e) {} movShow(); }
+    } else if (!t.hasAttribute('data-sure')) { t.setAttribute('data-sure', '1'); t.textContent = 'Confirmer : rouvrir l\'ancienne application'; } else { localStorage.removeItem(MOV_KEY); location.reload(); }
+  } catch (e) { toast('Enregistrement impossible sur cet appareil. Rien n\'a changé.'); }
+});
+/* deux fenêtres ouvertes : l'autre se ferme ou se rouvre aussi */
+window.addEventListener('storage', function (e) { if (e.key === MOV_KEY && movOld()) { if (e.newValue) movShow(); else location.reload(); } });
+
+/* © KVES · Coach-Mass-KVES */
 /* ====================== partager l'application : message, lien, QR code ====================== */
-var APP_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/';
+var APP_URL = movNew() ? NEW_URL : OLD_URL;
 var VITRINE_URL = 'https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/?ref=app';   /* 20.2 : lien vers le site de présentation, ?ref=app compté par le tableau de bord */
 var SHARE_TEXT = NOM + ' : ton coach de musculation à la maison. Séances guidées à la voix, repas adaptés à ton objectif, suivi du poids et des mensurations. Sans matériel, hors ligne, 100 % privé.';
 /* plein écran « Montrer à un ami » : QR agrandi sur fond marine, écran maintenu allumé, touche pour fermer */
@@ -4098,7 +4154,7 @@ render();
 requestAnimationFrame(frame);
 /* données chiffrées mais verrou absent (retrait interrompu dans une autre fenêtre) : l'enveloppe des données remet le verrou en place */
 if (ENC_RAW && !ENC_DEV && !pinRec()) { try { localStorage.setItem(PIN_KEY, JSON.stringify(vRec(vEnvOf(ENC_RAW).w))); } catch (e) {} }
-lockShow(); introShow();
+if (movOn()) movShow(); else { lockShow(); introShow(); }
 if (NEWER) setTimeout(function () { toast('Tes données viennent d\'une version plus récente : une copie a été gardée à part.'); }, 900);
 if (ENC_RAW && !ENC_DEV) { /* données chiffrées : la suite du démarrage attend le mot de passe (vAfter) */ }
 else if (ENC_DEV) {

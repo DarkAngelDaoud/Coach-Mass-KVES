@@ -1,5 +1,5 @@
 /* © KVES · Coach-Mass-KVES */
-var CACHE = 'coach-masse-v21-2';
+var CACHE = 'coach-masse-v21-3';
 /* Fichiers indispensables : tout est mis en cache ou rien (pas de mélange d'anciens et de nouveaux fichiers). */
 var FILES = ['./', 'index.html', 'styles.css', 'theme-init.js', 'app.js', 'langues.js', 'donnees.js', 'version.json', 'banner.jpg', 'logo-kves.svg', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'fete-neige.svg', 'fete-zellige.svg', 'fete-feux.svg', 'fete-toits.svg'];
 var OPTIONAL = ['avis-config.js', 'SIGNATURE-KVES.txt', 'SIGNATURE-KVES.sig', 'kves-cle-publique.txt'];

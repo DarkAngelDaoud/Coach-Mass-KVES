@@ -1,7 +1,7 @@
 {
- "version": "21.2",
+ "version": "21.3",
  "notes": [
-  "L'application est claire au départ ; Sombre et Auto restent dans Réglages, Affichage. Sur ordinateur, la navigation est à gauche.",
-  "Les fichiers créés finissent par -O (ordinateur) ou -M (mobile). Tes données ne changent pas."
+  "Coach-Mass aura bientôt sa propre adresse. Dans Réglages, les étapes du déménagement sont guidées : rien ne part tout seul.",
+  "Tes données restent ici et tu peux revenir en arrière."
  ]
 }

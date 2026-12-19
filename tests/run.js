@@ -1766,6 +1766,42 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   await mb.click('#nav [data-v=more]'); await mb.click('[data-act=tab][data-v=settings]'); var [dm1] = await Promise.all([mb.waitForEvent('download', { timeout: 15000 }), (async function () { await mb.click('#view [data-act=bkexport]'); await mb.waitForSelector('[data-act=bkplain]', { state: 'visible' }); await mb.click('[data-act=bkplain]'); })()]);
   t('21.2 : mobile : sauvegarde en -M', /-M\.json$/.test(dm1.suggestedFilename()), dm1.suggestedFilename()); await mb.context().close();
 
+  /* 21.3 : déménagement entre deux adresses réelles, servies ici depuis le dossier */
+  var OLD = 'https://darkangeldaoud.github.io', NEW = 'https://coach-mass-kves.github.io', BASE = '/Coach-Mass-KVES/', MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
+  var mc = await br.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block', acceptDownloads: true }), merr = [];
+  mc.on('page', function (p) { p.on('pageerror', function (e) { merr.push(e.message); }); });
+  await mc.route('**/*', function (r) { var u = new URL(r.request().url()); if ([OLD, NEW].indexOf(u.origin) < 0 || u.pathname.indexOf(BASE) !== 0) return r.abort(); var f = path.join(root, decodeURIComponent(u.pathname.slice(BASE.length)) || 'index.html'); return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: MIME[path.extname(f)] || 'application/octet-stream' }) : r.fulfill({ status: 404, body: '' }); });
+  await mc.addInitScript(function () { try { if (location.hostname.indexOf('darkangel') === 0 && !localStorage.getItem('coach-masse-v1')) localStorage.setItem('coach-masse-v1', JSON.stringify({ profile: { onboarded: true } })); } catch (e) {} new MutationObserver(function () { document.querySelectorAll('details[data-sec]:not([open])').forEach(function (d) { d.open = true; }); }).observe(document, { childList: true, subtree: true }); });
+  var reg = async function (p) { await p.click('#nav [data-v=more]'); await p.click('[data-act=tab][data-v=settings]'); await p.waitForTimeout(500); }, nb = function (p) { return p.evaluate(function () { return document.querySelector('#mvsum').innerText; }); }, etat = function (p) { return p.evaluate(function () { var d = window.__coach.D(); return JSON.stringify([d.sessions, d.logs, d.measures]); }); };
+  var mo1 = await mc.newPage(); await mo1.goto(OLD + BASE); await mo1.waitForSelector('#nav'); await mo1.waitForTimeout(1500);
+  await mo1.evaluate(function () { var D = window.__coach.D(); D.sessions.push({ date: '2026-12-18', min: 30, sets: 9, rpe: 3 }, { date: '2026-12-17', min: 20, sets: 6, rpe: 3 }); D.logs['2026-12-18'] = { weight: 76.5 }; window.__coach.save();
+    return new Promise(function (res) { var q = indexedDB.open('coach-masse-ph', 1); q.onupgradeneeded = function () { q.result.createObjectStore('p', { keyPath: 'id' }); }; q.onsuccess = function () { var x = q.result.transaction('p', 'readwrite'); x.objectStore('p').put({ id: 'p1', date: '2026-12-18', blob: new Blob([new Uint8Array([255, 216, 255, 1])], { type: 'image/jpeg' }) }); x.oncomplete = function () { q.result.close(); res(); }; }; }); });
+  await mo1.waitForTimeout(800); await mo1.reload(); await mo1.waitForTimeout(1800); await reg(mo1);
+  t('21.3 : ancienne adresse : déménagement proposé', (await mo1.textContent('#view')).includes('Déménager vers la nouvelle adresse') && await mo1.getAttribute('a.linkbtn[href^="https://coach-mass"]', 'href') === NEW + BASE);
+  t('21.3 : nombres affichés (séances, jours, photo)', /Séances enregistrées\s*2/.test(await nb(mo1)) && /Jours de suivi\s*1/.test(await nb(mo1)) && /Photos enregistrées\s*1/.test(await nb(mo1)), await nb(mo1));
+  t('21.3 : confirmation impossible avant comparaison', await mo1.isDisabled('#mvdone'));
+  var mcard = mo1.locator('[data-sec="Déménager vers la nouvelle adresse"]');
+  var [md1] = await Promise.all([mo1.waitForEvent('download', { timeout: 15000 }), (async function () { await mcard.locator('[data-act=bkexport]').click(); await mo1.click('[data-act=bkplain]'); })()]), mf1 = path.join(TMP, 'dem.json'); await md1.saveAs(mf1); await mo1.waitForTimeout(400);
+  var [md2] = await Promise.all([mo1.waitForEvent('download', { timeout: 15000 }), mcard.locator('[data-act=phexp]').click()]), mf2 = path.join(TMP, 'demph.json'); await md2.saveAs(mf2);
+  var mn = await mc.newPage(); await mn.goto(NEW + BASE); await mn.waitForTimeout(1500);
+  t('21.3 : nouvelle adresse : vide, stockage séparé', await mn.evaluate(function () { return window.__coach.D().sessions.length === 0; }) && /Ton profil/.test(await mn.textContent('#modal')));
+  var [mfc] = await Promise.all([mn.waitForEvent('filechooser'), mn.click('#modal [data-act=import]')]); await mfc.setFiles(mf1);
+  await mn.waitForTimeout(900); t('21.3 : import au premier lancement : le questionnaire se ferme', !await mn.isVisible('#modal'), await mn.textContent('#modal'));
+  await mn.click('#nav [data-v=track]'); await mn.waitForTimeout(400); await mn.setInputFiles('[data-ph=imp]', mf2); await mn.waitForTimeout(1200); await reg(mn);
+  t('21.3 : mêmes nombres aux deux adresses', await nb(mn) === await nb(mo1), [await nb(mn), await nb(mo1)]); t('21.3 : mêmes données aux deux adresses', await etat(mn) === await etat(mo1));
+  t('21.3 : nouvelle adresse : contrôle, sans déménagement', /Contrôle du déménagement/.test(await mn.textContent('#view')) && !await mn.$('#mvdone'));
+  var mo2 = await mc.newPage(); await mo2.goto(OLD + BASE); await mo2.waitForTimeout(1500);
+  var mavant = await mo1.evaluate(function () { return localStorage.getItem('coach-masse-v1'); });
+  await mo1.check('#mvok'); await mo1.click('#mvdone'); await mo1.waitForTimeout(600);
+  t('21.3 : ancienne application fermée', await mo1.isVisible('.moved') && await mo1.evaluate(function () { return document.querySelector('#nav').inert && document.querySelector('#view').inert; })); t('21.3 : autre fenêtre fermée aussi', await mo2.isVisible('.moved'));
+  await mo1.evaluate(function () { window.__coach.D().sessions.push({ date: '2026-12-19', min: 1, sets: 1, rpe: 1 }); window.__coach.save(); }); await mo1.waitForTimeout(800);
+  t('21.3 : plus aucun enregistrement', await mo1.evaluate(function () { return localStorage.getItem('coach-masse-v1'); }) === mavant);
+  await mo1.reload(); await mo1.waitForTimeout(1800); t('21.3 : toujours fermée après réouverture', await mo1.isVisible('.moved') && await mo1.evaluate(function () { return document.documentElement.scrollWidth <= innerWidth; }));
+  await mo1.click('[data-act=mvno]'); t('21.3 : retour : confirmation demandée', /Confirmer/.test(await mo1.textContent('[data-act=mvno]')) && await mo1.isVisible('.moved'));
+  await Promise.all([mo1.waitForNavigation(), mo1.click('[data-act=mvno]')]); await mo1.waitForTimeout(1800);
+  t('21.3 : retour : données intactes, saisie possible', !await mo1.$('.moved') && (await mo1.evaluate(function () { return window.__coach.D().sessions.length; })) === 2);
+  t('21.3 : aucune erreur', !merr.length, merr); await mc.close();
+
   await br.close(); server.close();
   console.log(ok + ' vérifications réussies, ' + fails + ' échec(s)');
   process.exit(fails ? 1 : 0);

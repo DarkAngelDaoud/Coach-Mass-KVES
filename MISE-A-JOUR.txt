@@ -439,3 +439,12 @@ Version 19.20 : nettete. Logo KVES Services & Tech (1800 px) et banniere de l ec
  - Noms des fichiers crees : -O (ordinateur) ou -M (telephone, tablette). Les anciens fichiers s'ouvrent comme avant.
  - Format des donnees inchange (2). Textes arabes et darija a faire relire.
  - Nouveau fichier : aucun. Modifies : app.js, langues.js, theme-init.js, styles.css, sw.js, version.json, README.md.
+
+--- Version 21.3 : demenagement guide vers une adresse propre ---
+ - A publier seulement quand https://coach-mass-kves.github.io/Coach-Mass-KVES/ est en ligne et controlee.
+ - Reglages > Demenager : sauvegarder (et exporter les photos), importer a la nouvelle adresse, comparer les nombres, confirmer.
+ - Apres confirmation, l'ancienne application n'enregistre plus rien. Ses donnees restent, retour en arriere possible.
+ - Corrige : apres l'import d'une sauvegarde au premier lancement, le questionnaire de depart restait affiche.
+ - Le mot de passe, les rappels et la cle du proprietaire ne sont pas dans la sauvegarde : a remettre a la nouvelle adresse.
+ - Format des donnees inchange (2). Textes arabes et darija a faire relire.
+ - Nouveau fichier : aucun. Modifies : app.js, langues.js, styles.css, sw.js, version.json, README.md.
