@@ -4,7 +4,7 @@
 
 Un coach de poche pour prendre du muscle et du poids à la maison, sans salle de sport, sans compte et sans connexion internet.
 
-Version 21.3 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
+Version 21.4 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
 
 <p align="center">
   <img src="capture-aujourdhui.png" alt="Écran Aujourd'hui" width="23%">
@@ -192,6 +192,7 @@ Chaque fichier source porte la marque `© KVES · Coach-Mass-KVES`, qui apparaî
 | 21.1 | Données abîmées : message clair et reprise de la dernière copie lisible |
 | 21.2 | Clair par défaut, navigation à gauche sur ordinateur, noms de fichiers en -O ou -M |
 | 21.3 | Déménagement guidé vers une adresse propre à l'application |
+| 21.4 | Menu Plus en rubriques, carte vitrine, navigation à droite sur ordinateur et toujours en bas sur mobile |
 | 20.9 | Thème aligné sur Auto Manag KVES : fond clair uni, progression du poids en jauge |
 | 20.8 | Raccourcis de l'icône (séance, repas, suivi) et fiche d'installation complète avec captures |
 | 20.7 | Contrôle renforcé des données importées (sauvegarde, synchronisation, copies) |

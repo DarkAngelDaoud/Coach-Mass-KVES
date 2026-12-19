@@ -449,3 +449,11 @@ Version 19.20 : nettete. Logo KVES Services & Tech (1800 px) et banniere de l ec
  - Format des donnees inchange (2). Textes arabes et darija a faire relire.
  - index.html : adresse officielle (Google) et image de partage a la nouvelle adresse.
  - Nouveau fichier : aucun. Modifies : index.html, app.js, langues.js, styles.css, sw.js, version.json, README.md.
+
+--- Version 21.4 : menu Plus commun KVES et navigation a droite ---
+ - Contient aussi la 21.2 et la 21.3 : une seule signature suffit.
+ - Menu Plus : rubriques courtes (Mon programme, Aide, Securite, Application), une icone par ligne, volets replies, carte vers le site vitrine.
+ - Ordinateur (1024 px et plus) : navigation a droite, dans toutes les langues. Mobile : toujours en bas, aussi en paysage.
+ - Banniere : nouvelle adresse de l'application.
+ - Format des donnees inchange (2). Textes arabes et darija a faire relire.
+ - Nouveau fichier : aucun. Modifies : app.js, langues.js, styles.css, banner.jpg, sw.js, version.json, README.md.

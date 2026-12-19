@@ -1753,9 +1753,10 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   for (var lg of ['fr', 'en', 'ma', 'ar']) {
     if (lg !== 'fr') { await pc.setViewportSize({ width: 1280, height: 800 }); await pc.click('#nav [data-v=more]'); await pc.click('[data-act=tab][data-v=settings]'); await Promise.all([pc.waitForNavigation(), pc.click('[data-act=lang][data-v=' + lg + ']')]); await pc.waitForTimeout(1500); }
     var malg = [];
-    for (var wg of [1024, 1280, 1920]) for (var hg of [500, 800]) { await pc.setViewportSize({ width: wg, height: hg }); for (var og of ['today', 'train', 'meals', 'track', 'history', 'more']) { await pc.click('#nav [data-v=' + og + ']'); var gg = await geo(); if (!(gg.h === hg && gg.col && gg.haut && gg.sc && (lg === 'ar' ? gg.r === 0 && gg.mr <= gg.nl : gg.l === 0 && gg.ml >= gg.nr))) malg.push([wg, hg, og, gg]); } }
-    t('21.2 : ordinateur, ' + lg + ' : navigation sur le côté, contenu jamais caché', !malg.length, malg[0]);
+    for (var wg of [1024, 1280, 1920]) for (var hg of [500, 800]) { await pc.setViewportSize({ width: wg, height: hg }); for (var og of ['today', 'train', 'meals', 'track', 'history', 'more']) { await pc.click('#nav [data-v=' + og + ']'); var gg = await geo(); if (!(gg.h === hg && gg.col && gg.haut && gg.sc && gg.r === 0 && gg.mr <= gg.nl)) malg.push([wg, hg, og, gg]); } }
+    t('21.4 : ordinateur, ' + lg + ' : navigation à droite, contenu jamais caché', !malg.length, malg[0]);
   }
+  for (var pz of [[915, 412], [740, 360]]) { await pc.setViewportSize({ width: pz[0], height: pz[1] }); var gp = await geo(); t('21.4 : téléphone en paysage ' + pz.join('x') + ' : navigation en bas', gp.bas && !gp.col && gp.sc && gp.haut, gp); }
   await pc.setViewportSize({ width: 1023, height: 800 }); t('21.2 : 1023 px : navigation en bas', (await geo()).bas && !(await geo()).col);
   await pc.setViewportSize({ width: 1280, height: 800 }); await pc.click('#nav [data-v=more]'); await pc.click('[data-act=tab][data-v=settings]');
   var [do1] = await Promise.all([pc.waitForEvent('download', { timeout: 15000 }), (async function () { await pc.click('#view [data-act=bkexport]'); await pc.waitForSelector('[data-act=bkplain]', { state: 'visible' }); await pc.click('[data-act=bkplain]'); })()]);
@@ -1768,6 +1769,17 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
 
   var tete = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), ici = (tete.match(/(?:canonical" href|og:url" content|og:image" content|twitter:image" content)="https:\/\/coach-mass-kves\.github\.io\/Coach-Mass-KVES\/(?:share\.jpg)?"/g) || []).length;
   t('21.3 : adresse officielle et image de partage à la nouvelle adresse', ici === 4 && !/darkangeldaoud\.github\.io/.test(tete), ici);
+  /* 21.4 : menu Plus commun, volets repliés, carte vitrine, 4 langues */
+  var mp = await newPage(br, { closed: true }); await mp.goto(url); await mp.click('#nav [data-v=more]'); await mp.waitForTimeout(400);
+  t('21.4 : menu Plus : 4 rubriques, volets repliés au départ', await mp.evaluate(function () { return document.querySelectorAll('.mgrp').length === 4 && document.querySelectorAll('.mdet').length >= 4 && !document.querySelector('.mdet[open]'); }));
+  t('21.4 : chaque ligne a une icône et au moins 44 px', await mp.evaluate(function () { return [].every.call(document.querySelectorAll('.mrow, .mdet > summary'), function (x) { return x.querySelector('.mic svg path, .mic svg circle, .mic svg rect') && x.getBoundingClientRect().height >= 44; }); }));
+  await mp.click('.mdet[data-sec="À propos"] > summary'); await mp.waitForTimeout(400);
+  t('21.4 : À propos : bannière, logo KVES et signature visibles', await mp.isVisible('.abn') && await mp.isVisible('.klogo') && await mp.isVisible('#sigstat'));
+  await mp.click('.mdet[data-sec="Légal"] > summary'); await mp.click('[data-act=tab][data-v=cond]'); await mp.click('.back[data-v=more]'); await mp.waitForTimeout(200);
+  t('21.4 : au retour, le volet reste ouvert', await mp.evaluate(function () { return document.querySelector('.mdet[data-sec="Légal"]').open; }));
+  for (var ml of ['en', 'ar', 'ma']) { await mp.evaluate(function (l) { window.__coach.D().profile.lang = l; window.__coach.save && window.__coach.save(); }, ml); await mp.click('#nav [data-v=more]'); await mp.click('[data-act=tab][data-v=settings]'); await mp.evaluate(function () { document.querySelectorAll('details').forEach(function (d) { d.open = true; }); }); await Promise.all([mp.waitForNavigation(), mp.click('[data-act=lang][data-v=' + ml + ']')]); await mp.waitForSelector('#nav'); await mp.click('#nav [data-v=more]'); await mp.waitForTimeout(500);
+    var mt = await mp.textContent('#view'); for (var mw of [320, 412, 1280]) { await mp.setViewportSize({ width: mw, height: 900 }); t('21.4 : menu Plus ' + ml + ' ' + mw + ' px : traduit, sans débordement', !/Mon programme|Sécurité|Découvrir|Voir le site|Ton corps/.test(mt) && await mp.evaluate(function () { return document.documentElement.scrollWidth <= innerWidth; }), mt.slice(0, 200)); } await mp.setViewportSize({ width: 412, height: 915 }); }
+  t('21.4 : aucune erreur', mp.errs.length === 0, mp.errs); await mp.context().close();
   /* 21.3 : déménagement entre deux adresses réelles, servies ici depuis le dossier */
   var OLD = 'https://darkangeldaoud.github.io', NEW = 'https://coach-mass-kves.github.io', BASE = '/Coach-Mass-KVES/', MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
   var mc = await br.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block', acceptDownloads: true }), merr = [];

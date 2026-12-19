@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '21.3';
+var VERSION = '21.4';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Coach-Mass aura bientôt sa propre adresse. Dans Réglages, les étapes du déménagement sont guidées : rien ne part tout seul.', 'Tes données restent ici et tu peux revenir en arrière.'];
+var NOTES = ['Menu Plus refait : des rubriques courtes, une icône par ligne, et une carte pour découvrir le site de Coach-Mass.', 'Sur ordinateur, la navigation est à droite ; sur mobile, elle reste toujours en bas. Tes données ne changent pas.'];
 /* 21.3 : adresse actuelle, partagée, et adresse propre à l'application (voir movCard) */
 var OLD_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/', NEW_URL = 'https://coach-mass-kves.github.io/Coach-Mass-KVES/';
 var CD = window.CM_DATA;
@@ -1989,19 +1989,23 @@ function viewManuel() {
   });
   return h;
 }
-function helpCard() { return '<div class="card"><h2>Mode d\'emploi</h2><p class="small">Appuie sur « ? » en haut de chaque écran pour ouvrir l\'aide de cet écran.</p><button class="btn" data-act="help">Lire le mode d\'emploi</button></div>'; }
+/* 21.4 : menu Plus en rubriques, même modèle dans toutes les applis KVES ; les volets (details) gardent leur état ouvert ou fermé */
+var MIC = {"reglages": "<path d=\"M4 7h9M17 7h3M4 17h3M11 17h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/>", "niveau": "<path d=\"M5 20v-5M12 20V10M19 20V4\"/>", "musique": "<path d=\"M9 18V6l10-2v12\"/><circle cx=\"6.5\" cy=\"18\" r=\"2.5\"/><circle cx=\"16.5\" cy=\"16\" r=\"2.5\"/>", "adapte": "<path d=\"M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5\"/>", "cadenas": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "alerte": "<path d=\"M12 4 21 19.5H3Z\"/><path d=\"M12 10v4M12 16.8v.1\"/>", "aide": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M9.7 9.6a2.4 2.4 0 1 1 3.4 2.2c-.8.4-1.1.9-1.1 1.7M12 16.3v.1\"/>", "avis": "<path d=\"M4 5h16v11H10l-4.5 3.5V16H4Z\"/>", "livre": "<path d=\"M5 4.5h12a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2Z\"/><path d=\"M5 17.5a2 2 0 0 1 2-2h12\"/>", "partage": "<circle cx=\"6\" cy=\"12\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"6\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"18\" r=\"2.5\"/><path d=\"m8.3 10.9 7-3.7M8.3 13.1l7 3.7\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 11v5.5M12 7.6v.1\"/>", "legal": "<path d=\"M12 4v16M7.5 20h9M5 7h14M5 7l-2.5 6h5ZM19 7l-2.5 6h5Z\"/>"};
+function mic(k) { return '<span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true">' + MIC[k] + '</svg></span>'; }
+function mrow(k, label, act) { return '<button class="mrow" ' + act + '>' + mic(k) + '<span class="mtx">' + label + '</span></button>'; }
+function mtab(k, label, v) { return mrow(k, label, 'data-act="tab" data-v="' + v + '"'); }
+function mdet(k, label, body) { return body ? '<details class="card mdet" data-sec="' + label + '"' + (SEC[label] ? ' open' : '') + '><summary>' + mic(k) + '<h2 class="mtx">' + label + '</h2></summary><div class="mbody">' + body + '</div></details>' : ''; }
+function mgrp(label, rows, cls) { return rows ? '<section class="mgrp' + (cls || '') + '"><h2 class="mgt">' + label + '</h2><div class="mlist">' + rows + '</div></section>' : ''; }
 function viewMore() {
   return '<h1>Plus</h1>' + (PEND ? '<div class="card"><h2>Mise à jour disponible</h2>' + (PEND.v ? '<p class="small">Version ' + esc(PEND.v) + '</p>' : '') + '<button class="btn" data-act="updopen">Voir les nouveautés</button></div>' : '') +
-    helpCard() +
-    '<div class="card"><h2>Réglages</h2><p class="small">Jours de séance, voix, sons, objectif de poids, rotation de l\'écran.</p><button class="btn alt" data-act="tab" data-v="settings">Ouvrir les réglages</button></div>' +
-    '<div class="card"><h2>Lecteur de musique</h2><p class="small">Écoute la musique de ton téléphone (MP3, M4A). Rien n\'est copié ni envoyé.</p><button class="btn alt" data-act="tab" data-v="player">Ouvrir le lecteur</button></div>' +
-    persistCard() + pinCard() + lvlCard() +
-    '<div class="card"><h2>Sources et limites</h2><p class="small">D\'où viennent les repères du programme, et les précautions à connaître.</p><button class="btn alt" data-act="tab" data-v="sources">Lire</button></div>' +
-    '<div class="card"><h2>Comment le programme s\'adapte</h2><p class="small">Ce qui change selon ton objectif, et ce qui reste fixe.</p><button class="btn alt" data-act="tab" data-v="adapt">Lire</button></div>' +
-    '<div class="card"><h2>Boîte à avis</h2><p class="small">Une idée, un problème, un merci ? Ton avis est chiffré sur ton téléphone avant l\'envoi : seul le propriétaire de l\'application peut le lire.</p><button class="btn" data-act="tab" data-v="avis">Donner mon avis</button></div>' +
-    shareCard() +
-    '<div class="card"><h2>À propos</h2><img class="banner" src="banner.jpg" alt="' + NOM + '" width="1200" height="593"><img class="klogo" src="logo-kves.svg" alt="KVES Services &amp; Tech" width="4800" height="1688"><p class="small">Une application de KVES Services &amp; Tech.</p><p class="small" id="sigstat" role="status">' + SIG_MSG[SIG.s] + '</p><p class="small" id="sigfp" hidden><span>Empreinte de la clé KVES :</span> <code id="sigfpv"></code></p><p class="small">' + NOM + ' · version ' + VERSION + ' · © ' + AUTEUR + '. Tes données restent sur ton téléphone.</p><p class="small" id="copyr">© 2026 Ernest Stéphane VONDO (KVES Services &amp; Tech). Tous droits réservés.</p><button class="btn alt sm" data-act="forceupd">Forcer la mise à jour</button><p class="small">Pour mettre à jour, n\'efface jamais les données du site et ne désinstalle pas l\'appli : utilise ce bouton. Tes données restent.</p><button class="btn alt sm" data-act="vitrine">Découvrir KVES (site de présentation)</button><button class="btn alt sm back" data-act="tab" data-v="owner">Espace propriétaire</button></div>' +
-    '<div class="card"><h2>Légal</h2><div class="links"><button class="linkrow" data-act="tab" data-v="sante">Avertissement santé</button><button class="linkrow" data-act="tab" data-v="confid">Politique de confidentialité</button><button class="linkrow" data-act="tab" data-v="cond">Conditions d\'utilisation</button></div></div>';
+    '<div class="mgrid">' +
+    mgrp('Mon programme', mtab('reglages', 'Réglages', 'settings') + mrow('niveau', 'Niveau de départ', 'data-act="lvlopen"') + mtab('adapte', 'Comment le programme s\'adapte', 'adapt') + mtab('musique', 'Lecteur de musique', 'player')) +
+    mgrp('Aide', mrow('aide', 'Mode d\'emploi', 'data-act="help"') + mtab('avis', 'Boîte à avis', 'avis') + mtab('livre', 'Sources et limites', 'sources'), ' vert') +
+    mgrp('Sécurité', mdet('cadenas', 'Verrouillage par mot de passe', pinBody()) + mdet('alerte', 'Stockage non protégé', persistBody()), ' vert') +
+    mgrp('Application', mdet('partage', 'Partager l\'application', shareBody()) +
+      mdet('info', 'À propos', '<img class="banner abn" src="banner.jpg" alt="' + NOM + '" width="1200" height="593"><img class="klogo" src="logo-kves.svg" alt="KVES Services &amp; Tech" width="4800" height="1688"><p class="small">Une application de KVES Services &amp; Tech.</p><p class="small" id="sigstat" role="status">' + SIG_MSG[SIG.s] + '</p><p class="small" id="sigfp" hidden><span>Empreinte de la clé KVES :</span> <code id="sigfpv"></code></p><p class="small">' + NOM + ' · version ' + VERSION + ' · © ' + AUTEUR + '. Tes données restent sur ton téléphone.</p><p class="small" id="copyr">© 2026 Ernest Stéphane VONDO (KVES Services &amp; Tech). Tous droits réservés.</p><button class="btn alt sm" data-act="forceupd">Forcer la mise à jour</button><p class="small">Pour mettre à jour, n\'efface jamais les données du site et ne désinstalle pas l\'appli : utilise ce bouton. Tes données restent.</p><button class="btn alt sm back" data-act="tab" data-v="owner">Espace propriétaire</button>') +
+      mdet('legal', 'Légal', '<div class="links"><button class="linkrow" data-act="tab" data-v="sante">Avertissement santé</button><button class="linkrow" data-act="tab" data-v="confid">Politique de confidentialité</button><button class="linkrow" data-act="tab" data-v="cond">Conditions d\'utilisation</button></div>')) +
+    '<button class="vitcard" data-act="vitrine"><img src="icon-192.png" alt="" width="60" height="60"><b>Découvrir Coach-Mass</b><small>Ton corps. Ton rythme. Ton coach.</small><span class="vgo">Voir le site de présentation</span></button></div>';
 }
 function avItem(it, i) {
   var share = navigator.share ? '<button class="btn sm grow" data-act="avshare" data-i="' + i + '" data-via="share">Partager</button>' : '';
@@ -3134,11 +3138,11 @@ function lockForgotGo(btn) {
   ENC_RAW = null; VK = null; VW = null; corDone(); try { localStorage.removeItem(PIN_KEY); } catch (e) {}
   safeWipe(); phWipe(); D = defaults(); P = D.profile; save(); lockHide(); applyTheme(); render();
 }
-function pinCard() {
+function pinBody() {
   if (!pinOk()) return '';
   var on = !!pinRec();
-  return '<div class="card"><h2>Verrouillage par mot de passe</h2><p class="small">Un mot de passe de 6 à 32 caractères (lettres et chiffres) cache l\'application à l\'ouverture et après une minute d\'absence.</p><p class="small">Il chiffre aussi tes données sur l\'appareil (séances, suivi, photos, copies de secours) : sans lui, elles sont illisibles. Mot de passe oublié = données effacées : garde une sauvegarde à jour.</p>' +
-    (on ? '<p class="small"><b>Mot de passe actif.</b></p><button class="btn" data-act="locknow">Verrouiller maintenant</button> <button class="btn alt" data-act="pinoff">Retirer le mot de passe</button>' : '<button class="btn alt" data-act="pinset">Activer le mot de passe</button>') + '</div>';
+  return '<p class="small">Un mot de passe de 6 à 32 caractères (lettres et chiffres) cache l\'application à l\'ouverture et après une minute d\'absence.</p><p class="small">Il chiffre aussi tes données sur l\'appareil (séances, suivi, photos, copies de secours) : sans lui, elles sont illisibles. Mot de passe oublié = données effacées : garde une sauvegarde à jour.</p>' +
+    (on ? '<p class="small"><b>Mot de passe actif.</b></p><button class="btn" data-act="locknow">Verrouiller maintenant</button> <button class="btn alt" data-act="pinoff">Retirer le mot de passe</button>' : '<button class="btn alt" data-act="pinset">Activer le mot de passe</button>') + '';
 }
 function pinSetOpen() {
   modal('<h2>Choisir un mot de passe</h2><label class="f">Mot de passe (6 à 32 caractères, lettres et chiffres)<input type="password" autocomplete="off" autocapitalize="none" maxlength="32" id="pin1"></label><p class="small" id="pinstr" aria-live="polite"></p><label class="f">Répète le mot de passe<input type="password" autocomplete="off" autocapitalize="none" maxlength="32" id="pin2"></label><p class="small" id="pinmsg" role="alert"></p><button class="btn" data-act="pinsave">Enregistrer</button> <button class="btn alt" data-act="modalclose">Annuler</button>');
@@ -3206,9 +3210,6 @@ function lvlOpen() {
 function lvlSave() {
   EX.filter(function (e) { return e.core; }).forEach(function (e) { if (TL[e.id] !== undefined && TL[e.id] !== lv(e.id).level) { lv(e.id).level = TL[e.id]; lv(e.id).off = 0; } });
   P.lvlDone = today(); save(); closeModal(); render(); toast('Niveau enregistré.');
-}
-function lvlCard() {
-  return '<div class="card"><h2>Niveau de départ</h2><p class="small">Règle la variante de chaque exercice selon ce que tu sais déjà faire.</p><button class="btn alt" data-act="lvlopen">Régler mon niveau</button></div>';
 }
 /* signature KVES (18.4) : vérifie que les fichiers viennent bien de KVES (Ed25519 + empreintes SHA-256) */
 var SIG = { s: 'idle', fp: '', run: false };
@@ -3362,10 +3363,10 @@ function corDl(id) {
   var r = id ? (BK_LIST || []).filter(function (x) { return x.id === id; })[0] : null, txt = r ? r.json : COR ? COR.raw : '';
   if (txt) download('coach-mass-kves-donnees-abimees-' + today() + '.txt', txt);
 }
-function persistCard() {
+function persistBody() {
   var standalone = false; try { standalone = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); } catch (e) {}
   if (PERSIST !== false || standalone) return '';
-  return '<div class="card"><h2>Stockage non protégé</h2><p class="small">Ton navigateur peut effacer les données de ce site. Installe l\'application (menu ⋮ puis « Installer l\'application ») et pense à exporter une sauvegarde.</p></div>';
+  return '<p class="small">Ton navigateur peut effacer les données de ce site. Installe l\'application (menu ⋮ puis « Installer l\'application ») et pense à exporter une sauvegarde.</p>';
 }
 /* ====================== 20.3 : synchronisation entre appareils, copie automatique dans un fichier, mise à jour forcée ====================== */
 function syncCard() {
@@ -3938,10 +3939,10 @@ function qrFull() {
   document.body.appendChild(ov);
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { wl = l; }).catch(function () {}); } catch (e) {}
 }
-function shareCard() {
-  return '<div class="card"><h2>Partager l\'application</h2><p class="small">Envoie ' + esc(NOM) + ' à un ami pour qu\'il l\'essaie : le lien affiche le logo et les fonctionnalités clés.</p>' +
+function shareBody() {
+  return '<p class="small">Envoie ' + esc(NOM) + ' à un ami pour qu\'il l\'essaie : le lien affiche le logo et les fonctionnalités clés.</p>' +
     '<div class="row"><button class="btn grow" data-act="appshare">Partager</button><button class="btn alt" data-act="appcopy">Copier le lien</button></div>' +
-    '<details class="cfg" open><summary>Afficher le QR code</summary><div class="qrbox">' + QR.svg(APP_URL) + '</div><p class="qrcta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5"/></svg>Scanne-moi</p><p class="small">Ton ami scanne ce code avec l\'appareil photo de son téléphone.</p><button class="btn alt" data-act="qrshow">Montrer à un ami</button></details></div>';
+    '<details class="cfg" open><summary>Afficher le QR code</summary><div class="qrbox">' + QR.svg(APP_URL) + '</div><p class="qrcta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5"/></svg>Scanne-moi</p><p class="small">Ton ami scanne ce code avec l\'appareil photo de son téléphone.</p><button class="btn alt" data-act="qrshow">Montrer à un ami</button></details>';
 }
 document.addEventListener('click', function (ev) {
   var t = ev.target.closest('[data-act]');

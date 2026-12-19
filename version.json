@@ -1,7 +1,7 @@
 {
- "version": "21.3",
+ "version": "21.4",
  "notes": [
-  "Coach-Mass aura bientôt sa propre adresse. Dans Réglages, les étapes du déménagement sont guidées : rien ne part tout seul.",
-  "Tes données restent ici et tu peux revenir en arrière."
+  "Menu Plus refait : des rubriques courtes, une icône par ligne, et une carte pour découvrir le site de Coach-Mass.",
+  "Sur ordinateur, la navigation est à droite ; sur mobile, elle reste toujours en bas. Tes données ne changent pas."
  ]
 }
