@@ -305,9 +305,9 @@ function snaps(pg) {
   pg = await newPage(br, { colorScheme: 'dark' }); await pg.goto(url);
   t('barre du bas : 6 icônes', (await pg.$$('#nav button svg')).length === 6);
   await pg.evaluate(function () { window.__coach.setTab('train'); });
-  t('couleur Séance (vert KVES)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('3dd68c') >= 0; }));
+  t('couleur Séance (vert KVES)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('0b6b3e') >= 0; }));
   await pg.evaluate(function () { window.__coach.setTab('meals'); });
-  t('couleur Repas (vert KVES)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('3dd68c') >= 0; }));
+  t('couleur Repas (vert KVES)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('0b6b3e') >= 0; }));
   await pg.evaluate(function () { window.__coach.setTab('train'); });
   await pg.click('[data-ex=pompes] details.cfg >> nth=0 >> summary');
   await pg.click('[data-act=excfg][data-id=pompes][data-k=sets][data-d="-1"]');
@@ -441,7 +441,7 @@ function snaps(pg) {
   var vo = await pg.evaluate(function () { var o = window.__opened; window.open = window.__open0; return o; });
   t('à propos : « Découvrir KVES » ouvre la vitrine dans un nouvel onglet', vo && vo[0] === 'https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/?ref=app' && vo[1] === '_blank' && /noopener/.test(vo[2]), vo);
   var html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
-  t('aperçu du lien : balises Open Graph', /og:title/.test(html) && /og:description/.test(html) && /og:image" content="https:\/\/darkangeldaoud\.github\.io\/Coach-Mass-KVES\/share\.jpg/.test(html) && /twitter:card/.test(html));
+  t('aperçu du lien : balises Open Graph', /og:title/.test(html) && /og:description/.test(html) && /og:image" content="https:\/\/coach-mass-kves\.github\.io\/Coach-Mass-KVES\/share\.jpg/.test(html) && /twitter:card/.test(html));
   var jpg = fs.readFileSync(path.join(root, 'share.jpg'));
   t('image de partage : JPEG 1200x630 légère', jpg[0] === 0xff && jpg.length < 300000 && (function () { for (var i = 2; i < jpg.length; i += 2 + jpg.readUInt16BE(i + 2)) { if (jpg[i] === 0xff && (jpg[i + 1] === 0xc0 || jpg[i + 1] === 0xc2)) return jpg.readUInt16BE(i + 7) === 1200 && jpg.readUInt16BE(i + 5) === 630; if (jpg[i] !== 0xff) break; } return false; })(), jpg.length);
   await pg.evaluate(function () { window.__coach.setTab('sources'); });
@@ -1266,7 +1266,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   t('bilan image : poids non inclus par défaut', !(await pg.isChecked('[data-wki=w]')));
   var [dlw] = await Promise.all([pg.waitForEvent('download', { timeout: 6000 }), pg.click('[data-act=weekimg]')]);
   var dlp = await dlw.path(), dsz = require('fs').statSync(dlp).size, dhd = require('fs').readFileSync(dlp).slice(1, 4).toString();
-  t('bilan image : PNG téléchargé', /^bilan-semaine-\d+\.png$/.test(dlw.suggestedFilename()) && dsz > 2000 && dhd === 'PNG', [dlw.suggestedFilename(), dsz, dhd]);
+  t('bilan image : PNG téléchargé', /^bilan-semaine-\d+-M\.png$|^bilan-semaine-\d+-O\.png$/.test(dlw.suggestedFilename()) && dsz > 2000 && dhd === 'PNG', [dlw.suggestedFilename(), dsz, dhd]);
   await pg.context().close();
 
   /* 15.9 : étirements */
@@ -1735,6 +1735,86 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   await pn.reload(); await pn.waitForSelector('#lockpin'); await pn.fill('#lockpin', 'Kves2026'); await pn.click('[data-act=lockgo]'); await pn.waitForTimeout(2000);
   t('20.6 : panne au retrait : séance ajoutée ensuite conservée', (await dataOf(pn)).sessions.length === 2);
   await pn.context().close();
+
+  /* 21.2 : clair par défaut, navigation sur le côté, lettre O ou M dans les noms */
+  var CLAIR = 'rgb(238, 243, 247)', NUIT = 'rgb(11, 22, 33)', fond = function (p) { return p.evaluate(function () { return getComputedStyle(document.body).backgroundColor; }); };
+  var pc = await newPage(br, { viewport: { width: 1280, height: 800 }, colorScheme: 'dark' }); await pc.goto(url); await pc.waitForSelector('#nav'); await pc.waitForTimeout(1200);
+  t('21.2 : appareil sombre, aucun choix : clair', await fond(pc) === CLAIR);
+  await pc.click('#nav [data-v=more]'); await pc.click('[data-act=tab][data-v=settings]');
+  t('21.2 : Clair indiqué comme choisi', await pc.evaluate(function () { return document.querySelector('[data-act=theme].on').getAttribute('data-v'); }) === 'light');
+  await pc.click('[data-act=theme][data-v=dark]'); await pc.waitForTimeout(600); await pc.reload(); await pc.waitForTimeout(1500); t('21.2 : Sombre gardé après rechargement', await fond(pc) === NUIT);
+  await pc.click('#nav [data-v=more]'); await pc.click('[data-act=tab][data-v=settings]'); await pc.click('[data-act=theme][data-v=auto]'); await pc.waitForTimeout(600); await pc.reload(); await pc.waitForTimeout(1500); t('21.2 : Auto choisi : suit l\'appareil', await fond(pc) === NUIT);
+  await pc.emulateMedia({ colorScheme: 'light' }); await pc.waitForTimeout(200); t('21.2 : Auto : change avec l\'appareil', await fond(pc) === CLAIR);
+  await pc.click('#nav [data-v=more]'); await pc.click('[data-act=tab][data-v=settings]'); await pc.click('[data-act=theme][data-v=light]'); await pc.waitForTimeout(600);
+  var geo = function () { return pc.evaluate(function () {
+    var n = document.querySelector('#nav').getBoundingClientRect(), m = document.querySelector('#view').getBoundingClientRect(), e = document.querySelector('.top').getBoundingClientRect(), B = [].map.call(document.querySelectorAll('#nav button'), function (x) { return x.getBoundingClientRect(); });
+    return { l: n.left, r: document.documentElement.clientWidth - n.right, h: n.height, nl: n.left, nr: n.right, ml: Math.min(m.left, e.left), mr: Math.max(m.right, e.right), bas: Math.round(n.bottom) === innerHeight, col: B.every(function (x, i) { return !i || x.top >= B[i - 1].bottom - 1; }), haut: B.every(function (x) { return x.height >= 44; }), sc: document.documentElement.scrollWidth <= document.documentElement.clientWidth };
+  }); };
+  for (var lg of ['fr', 'en', 'ma', 'ar']) {
+    if (lg !== 'fr') { await pc.setViewportSize({ width: 1280, height: 800 }); await pc.click('#nav [data-v=more]'); await pc.click('[data-act=tab][data-v=settings]'); await Promise.all([pc.waitForNavigation(), pc.click('[data-act=lang][data-v=' + lg + ']')]); await pc.waitForTimeout(1500); }
+    var malg = [];
+    for (var wg of [1024, 1280, 1920]) for (var hg of [500, 800]) { await pc.setViewportSize({ width: wg, height: hg }); for (var og of ['today', 'train', 'meals', 'track', 'history', 'more']) { await pc.click('#nav [data-v=' + og + ']'); var gg = await geo(); if (!(gg.h === hg && gg.col && gg.haut && gg.sc && gg.r === 0 && gg.mr <= gg.nl)) malg.push([wg, hg, og, gg]); } }
+    t('21.4 : ordinateur, ' + lg + ' : navigation à droite, contenu jamais caché', !malg.length, malg[0]);
+  }
+  for (var pz of [[915, 412], [740, 360]]) { await pc.setViewportSize({ width: pz[0], height: pz[1] }); var gp = await geo(); t('21.4 : téléphone en paysage ' + pz.join('x') + ' : navigation en bas', gp.bas && !gp.col && gp.sc && gp.haut, gp); }
+  await pc.setViewportSize({ width: 1023, height: 800 }); t('21.2 : 1023 px : navigation en bas', (await geo()).bas && !(await geo()).col);
+  await pc.setViewportSize({ width: 1280, height: 800 }); await pc.click('#nav [data-v=more]'); await pc.click('[data-act=tab][data-v=settings]');
+  var [do1] = await Promise.all([pc.waitForEvent('download', { timeout: 15000 }), (async function () { await pc.click('#view [data-act=bkexport]'); await pc.waitForSelector('[data-act=bkplain]', { state: 'visible' }); await pc.click('[data-act=bkplain]'); })()]);
+  t('21.2 : ordinateur : sauvegarde en -O', /-O\.json$/.test(do1.suggestedFilename()), do1.suggestedFilename());
+  t('21.2 : ordinateur : aucune erreur', pc.errs.length === 0, pc.errs); await pc.context().close();
+  var mb = await newPage(br, { colorScheme: 'dark', userAgent: 'Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36' }); await mb.goto(url); await mb.waitForTimeout(1500);
+  t('21.2 : mobile : clair, navigation en bas', await fond(mb) === CLAIR && await mb.evaluate(function () { return Math.round(document.querySelector('#nav').getBoundingClientRect().bottom) === innerHeight; }));
+  await mb.click('#nav [data-v=more]'); await mb.click('[data-act=tab][data-v=settings]'); var [dm1] = await Promise.all([mb.waitForEvent('download', { timeout: 15000 }), (async function () { await mb.click('#view [data-act=bkexport]'); await mb.waitForSelector('[data-act=bkplain]', { state: 'visible' }); await mb.click('[data-act=bkplain]'); })()]);
+  t('21.2 : mobile : sauvegarde en -M', /-M\.json$/.test(dm1.suggestedFilename()), dm1.suggestedFilename()); await mb.context().close();
+
+  var tete = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), ici = (tete.match(/(?:canonical" href|og:url" content|og:image" content|twitter:image" content)="https:\/\/coach-mass-kves\.github\.io\/Coach-Mass-KVES\/(?:share\.jpg)?"/g) || []).length;
+  t('21.3 : adresse officielle et image de partage à la nouvelle adresse', ici === 4 && !/darkangeldaoud\.github\.io/.test(tete), ici);
+  /* 21.4 : menu Plus commun, volets repliés, carte vitrine, 4 langues */
+  var mp = await newPage(br, { closed: true }); await mp.goto(url); await mp.click('#nav [data-v=more]'); await mp.waitForTimeout(400);
+  t('21.4 : menu Plus : 4 rubriques, volets repliés au départ', await mp.evaluate(function () { return document.querySelectorAll('.mgrp').length === 4 && document.querySelectorAll('.mdet').length >= 4 && !document.querySelector('.mdet[open]'); }));
+  t('21.4 : chaque ligne a une icône et au moins 44 px', await mp.evaluate(function () { return [].every.call(document.querySelectorAll('.mrow, .mdet > summary'), function (x) { return x.querySelector('.mic svg path, .mic svg circle, .mic svg rect') && x.getBoundingClientRect().height >= 44; }); }));
+  await mp.click('.mdet[data-sec="À propos"] > summary'); await mp.waitForTimeout(400);
+  t('21.4 : À propos : bannière, logo KVES et signature visibles', await mp.isVisible('.abn') && await mp.isVisible('.klogo') && await mp.isVisible('#sigstat'));
+  await mp.click('.mdet[data-sec="Légal"] > summary'); await mp.click('[data-act=tab][data-v=cond]'); await mp.click('.back[data-v=more]'); await mp.waitForTimeout(200);
+  t('21.4 : au retour, le volet reste ouvert', await mp.evaluate(function () { return document.querySelector('.mdet[data-sec="Légal"]').open; }));
+  for (var ml of ['en', 'ar', 'ma']) { await mp.evaluate(function (l) { window.__coach.D().profile.lang = l; window.__coach.save && window.__coach.save(); }, ml); await mp.click('#nav [data-v=more]'); await mp.click('[data-act=tab][data-v=settings]'); await mp.evaluate(function () { document.querySelectorAll('details').forEach(function (d) { d.open = true; }); }); await Promise.all([mp.waitForNavigation(), mp.click('[data-act=lang][data-v=' + ml + ']')]); await mp.waitForSelector('#nav'); await mp.click('#nav [data-v=more]'); await mp.waitForTimeout(500);
+    var mt = await mp.textContent('#view'); for (var mw of [320, 412, 1280]) { await mp.setViewportSize({ width: mw, height: 900 }); t('21.4 : menu Plus ' + ml + ' ' + mw + ' px : traduit, sans débordement', !/Mon programme|Sécurité|Découvrir|Voir le site|Ton corps/.test(mt) && await mp.evaluate(function () { return document.documentElement.scrollWidth <= innerWidth; }), mt.slice(0, 200)); } await mp.setViewportSize({ width: 412, height: 915 }); }
+  t('21.4 : aucune erreur', mp.errs.length === 0, mp.errs); await mp.context().close();
+  /* 21.3 : déménagement entre deux adresses réelles, servies ici depuis le dossier */
+  var OLD = 'https://darkangeldaoud.github.io', NEW = 'https://coach-mass-kves.github.io', BASE = '/Coach-Mass-KVES/', MIME = { '.html': 'text/html;charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
+  var mc = await br.newContext({ viewport: { width: 412, height: 915 }, serviceWorkers: 'block', acceptDownloads: true }), merr = [];
+  mc.on('page', function (p) { p.on('pageerror', function (e) { merr.push(e.message); }); });
+  await mc.route('**/*', function (r) { var u = new URL(r.request().url()); if ([OLD, NEW].indexOf(u.origin) < 0 || u.pathname.indexOf(BASE) !== 0) return r.abort(); var f = path.join(root, decodeURIComponent(u.pathname.slice(BASE.length)) || 'index.html'); return fs.existsSync(f) ? r.fulfill({ body: fs.readFileSync(f), contentType: MIME[path.extname(f)] || 'application/octet-stream' }) : r.fulfill({ status: 404, body: '' }); });
+  await mc.addInitScript(function () { try { if (location.hostname.indexOf('darkangel') === 0 && !localStorage.getItem('coach-masse-v1')) localStorage.setItem('coach-masse-v1', JSON.stringify({ profile: { onboarded: true } })); } catch (e) {} new MutationObserver(function () { document.querySelectorAll('details[data-sec]:not([open])').forEach(function (d) { d.open = true; }); }).observe(document, { childList: true, subtree: true }); });
+  var reg = async function (p) { await p.click('#nav [data-v=more]'); await p.click('[data-act=tab][data-v=settings]'); await p.waitForTimeout(500); }, nb = function (p) { return p.evaluate(function () { return document.querySelector('#mvsum').innerText; }); }, etat = function (p) { return p.evaluate(function () { var d = window.__coach.D(); return JSON.stringify([d.sessions, d.logs, d.measures]); }); };
+  var mo1 = await mc.newPage(); await mo1.goto(OLD + BASE); await mo1.waitForSelector('#nav'); await mo1.waitForTimeout(1500);
+  await mo1.evaluate(function () { var D = window.__coach.D(); D.sessions.push({ date: '2026-12-18', min: 30, sets: 9, rpe: 3 }, { date: '2026-12-17', min: 20, sets: 6, rpe: 3 }); D.logs['2026-12-18'] = { weight: 76.5 }; window.__coach.save();
+    return new Promise(function (res) { var q = indexedDB.open('coach-masse-ph', 1); q.onupgradeneeded = function () { q.result.createObjectStore('p', { keyPath: 'id' }); }; q.onsuccess = function () { var x = q.result.transaction('p', 'readwrite'); x.objectStore('p').put({ id: 'p1', date: '2026-12-18', blob: new Blob([new Uint8Array([255, 216, 255, 1])], { type: 'image/jpeg' }) }); x.oncomplete = function () { q.result.close(); res(); }; }; }); });
+  await mo1.waitForTimeout(800); await mo1.reload(); await mo1.waitForTimeout(1800); await reg(mo1);
+  t('21.3 : ancienne adresse : déménagement proposé', (await mo1.textContent('#view')).includes('Déménager vers la nouvelle adresse') && await mo1.getAttribute('a.linkbtn[href^="https://coach-mass"]', 'href') === NEW + BASE);
+  t('21.3 : nombres affichés (séances, jours, photo)', /Séances enregistrées\s*2/.test(await nb(mo1)) && /Jours de suivi\s*1/.test(await nb(mo1)) && /Photos enregistrées\s*1/.test(await nb(mo1)), await nb(mo1));
+  t('21.3 : confirmation impossible avant comparaison', await mo1.isDisabled('#mvdone'));
+  var mcard = mo1.locator('[data-sec="Déménager vers la nouvelle adresse"]');
+  var [md1] = await Promise.all([mo1.waitForEvent('download', { timeout: 15000 }), (async function () { await mcard.locator('[data-act=bkexport]').click(); await mo1.click('[data-act=bkplain]'); })()]), mf1 = path.join(TMP, 'dem.json'); await md1.saveAs(mf1); await mo1.waitForTimeout(400);
+  var [md2] = await Promise.all([mo1.waitForEvent('download', { timeout: 15000 }), mcard.locator('[data-act=phexp]').click()]), mf2 = path.join(TMP, 'demph.json'); await md2.saveAs(mf2);
+  var mn = await mc.newPage(); await mn.goto(NEW + BASE); await mn.waitForTimeout(1500);
+  t('21.3 : nouvelle adresse : vide, stockage séparé', await mn.evaluate(function () { return window.__coach.D().sessions.length === 0; }) && /Ton profil/.test(await mn.textContent('#modal')));
+  var [mfc] = await Promise.all([mn.waitForEvent('filechooser'), mn.click('#modal [data-act=import]')]); await mfc.setFiles(mf1);
+  await mn.waitForTimeout(900); t('21.3 : import au premier lancement : le questionnaire se ferme', !await mn.isVisible('#modal'), await mn.textContent('#modal'));
+  await mn.click('#nav [data-v=track]'); await mn.waitForTimeout(400); await mn.setInputFiles('[data-ph=imp]', mf2); await mn.waitForTimeout(1200); await reg(mn);
+  t('21.3 : mêmes nombres aux deux adresses', await nb(mn) === await nb(mo1), [await nb(mn), await nb(mo1)]); t('21.3 : mêmes données aux deux adresses', await etat(mn) === await etat(mo1));
+  t('21.3 : nouvelle adresse : contrôle, sans déménagement', /Contrôle du déménagement/.test(await mn.textContent('#view')) && !await mn.$('#mvdone'));
+  var mo2 = await mc.newPage(); await mo2.goto(OLD + BASE); await mo2.waitForTimeout(1500);
+  var mavant = await mo1.evaluate(function () { return localStorage.getItem('coach-masse-v1'); });
+  await mo1.check('#mvok'); await mo1.click('#mvdone'); await mo1.waitForTimeout(600);
+  t('21.3 : ancienne application fermée', await mo1.isVisible('.moved') && await mo1.evaluate(function () { return document.querySelector('#nav').inert && document.querySelector('#view').inert; })); t('21.3 : autre fenêtre fermée aussi', await mo2.isVisible('.moved'));
+  await mo1.evaluate(function () { window.__coach.D().sessions.push({ date: '2026-12-19', min: 1, sets: 1, rpe: 1 }); window.__coach.save(); }); await mo1.waitForTimeout(800);
+  t('21.3 : plus aucun enregistrement', await mo1.evaluate(function () { return localStorage.getItem('coach-masse-v1'); }) === mavant);
+  await mo1.reload(); await mo1.waitForTimeout(1800); t('21.3 : toujours fermée après réouverture', await mo1.isVisible('.moved') && await mo1.evaluate(function () { return document.documentElement.scrollWidth <= innerWidth; }));
+  await mo1.click('[data-act=mvno]'); t('21.3 : retour : confirmation demandée', /Confirmer/.test(await mo1.textContent('[data-act=mvno]')) && await mo1.isVisible('.moved'));
+  await Promise.all([mo1.waitForNavigation(), mo1.click('[data-act=mvno]')]); await mo1.waitForTimeout(1800);
+  t('21.3 : retour : données intactes, saisie possible', !await mo1.$('.moved') && (await mo1.evaluate(function () { return window.__coach.D().sessions.length; })) === 2);
+  t('21.3 : aucune erreur', !merr.length, merr); await mc.close();
 
   await br.close(); server.close();
   console.log(ok + ' vérifications réussies, ' + fails + ' échec(s)');

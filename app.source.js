@@ -8,9 +8,11 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '21.1';
+var VERSION = '21.4';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Si tes données enregistrées sont abîmées, l\'appli te prévient et propose de reprendre la dernière copie lisible, au lieu de repartir de zéro sans rien dire.', 'Le texte abîmé est gardé : tu peux le télécharger. Tes données ne changent pas.'];
+var NOTES = ['Menu Plus refait : des rubriques courtes, une icône par ligne, et une carte pour découvrir le site de Coach-Mass.', 'Sur ordinateur, la navigation est à droite ; sur mobile, elle reste toujours en bas. Tes données ne changent pas.'];
+/* 21.3 : adresse actuelle, partagée, et adresse propre à l'application (voir movCard) */
+var OLD_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/', NEW_URL = 'https://coach-mass-kves.github.io/Coach-Mass-KVES/';
 var CD = window.CM_DATA;
 if (!CD) { document.body.textContent = 'Fichier donnees.js introuvable : recharge la page ou réinstalle l\'application.'; return; }
 var STRETCH = CD.STRETCH, WARM = CD.WARM, EX = CD.EX, LEGS = CD.LEGS, FIG = CD.FIG, FIGS = CD.FIGS, MEALS = CD.MEALS, EXTRA = CD.EXTRA, BASE_KCAL = CD.BASE_KCAL, SHOPN = CD.SHOPN, SHOP_ORDER = CD.SHOP_ORDER, SLOTS = CD.SLOTS, EXTRA_OPTS = CD.EXTRA_OPTS, ZONES = CD.ZONES, MUSCLE_NAMES = CD.MUSCLE_NAMES, META = CD.META, HL = CD.HL, RISK = CD.RISK;
@@ -21,6 +23,9 @@ function inSession(e) { return selected(e); }
 /* surbrillance des muscles sur le corps de profil : [numéro du tracé, début, fin] en fraction de sa longueur */
 /* © KVES · Coach-Mass-KVES */
 /* ====================== état ====================== */
+/* 21.2 : lettre de l'appareil dans le nom des fichiers créés : O = ordinateur, M = téléphone ou tablette */
+function lettreApp() { var n = navigator, u = n.userAgent || ''; return (n.userAgentData && n.userAgentData.mobile) || /Android|iPhone|iPad|iPod|Mobile/i.test(u) || (/Mac/.test(u) && n.maxTouchPoints > 1) ? 'M' : 'O'; }
+function nomApp(n) { return /-[OM]\.[a-z0-9]+$/.test(n) ? n : n.replace(/(\.[a-z0-9]+)$/i, '-' + lettreApp() + '$1'); }
 function pad(n) { return String(n).padStart(2, '0'); }
 function dstr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function today() { return dstr(new Date()); }
@@ -180,6 +185,7 @@ function saveFlag(ok) {
 /* 20.3 : avant d'écrire, on note ce qui a changé (stamp) ; si une autre fenêtre a écrit entre-temps (jeton KEY-w différent),
    on fusionne ses données au lieu de les écraser. */
 function save() {
+  if (movOn()) return; /* 21.3 : déménagé : plus rien n'est enregistré ici */
   if (ENC_RAW) { /* coffre non ouvert : prévenir sans toucher à la copie chiffrée. */
     if (!ENC_WARNED) { ENC_WARNED = true; try { toast('Données chiffrées non ouvertes : aucune modification ne sera enregistrée. Vérifie le stockage sécurisé de cet appareil.'); } catch (e) {} }
     return;
@@ -942,7 +948,7 @@ document.addEventListener('click', function (ev) {
   if (!t) return;
   weekImage(function (b) {
     if (!b) return;
-    var name = 'bilan-semaine-' + wkNo() + '.png', f = null;
+    var name = nomApp('bilan-semaine-' + wkNo() + '.png'), f = null;
     function dl() { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
     try { f = new File([b], name, { type: 'image/png' }); } catch (e) { f = null; }
     if (f && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'Coach-Mass-KVES' }).catch(function (e) { if (!e || e.name !== 'AbortError') dl(); });
@@ -1176,7 +1182,7 @@ function settingsRaw() {
   h += rmCard();
   h += '<div class="card"><h2>Langue</h2>' + shopSeg('lang', lang(), Object.keys(LANGS).map(function (k) { return [k, LANGS[k]]; })) + '</div>';
   h += '<div class="card"><h2>Affichage</h2>' + themeCard() + tog('rotate', 'Forcer la rotation de l\'écran', 'À activer si l\'application reste bloquée en portrait. Elle suit alors le capteur du téléphone.') + '</div>';
-  h += bkCard() + syncCard() + fsCard();
+  h += bkCard() + movCard() + syncCard() + fsCard();
   h += '<div class="card"><h2>Données</h2><button class="btn bad sm" data-act="reset">' + (resetArmed ? 'Confirmer : tout effacer' : 'Effacer toutes les données') + '</button><p class="small">Version ' + VERSION + '</p></div>';
   return h;
 }
@@ -1603,7 +1609,7 @@ function phLoad() {
   PH.list = [];
   phTx('readonly', function (st) { return st.getAll(); }).then(function (a) { return Promise.all((a || []).map(phOpen)); }).then(function (a) {
     PH.list = a.filter(Boolean).sort(function (x, y) { return x.date < y.date ? -1 : x.date > y.date ? 1 : (x.id < y.id ? -1 : 1); });
-    if (PH.list.length && tab === 'track') render();
+    if (PH.list.length && (tab === 'track' || tab === 'settings')) render();
   }).catch(function () {});
 }
 /* 20.4 : avec un mot de passe, la photo est chiffrée dans IndexedDB (eb + iv) ; en mémoire, elle redevient une image (blob) */
@@ -1667,7 +1673,7 @@ function phExport(pass) {
     var plain = JSON.stringify({ app: 'coach-masse-photos', v: 1, items: items });
     return pass ? encPack(plain, pass) : plain;
   }).then(function (txt) {
-    var b = new Blob([txt], { type: 'application/json' }), name = 'photos-coach-mass-' + (pass ? 'chiffrees-' : '') + today() + '.json', f = null;
+    var b = new Blob([txt], { type: 'application/json' }), name = nomApp('photos-coach-mass-' + (pass ? 'chiffrees-' : '') + today() + '.json'), f = null;
     function dl() { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
     P.phExp = today(); save(); render();
     try { f = new File([b], name, { type: 'application/json' }); } catch (e) { f = null; }
@@ -1784,6 +1790,7 @@ function copyText(t) {
   });
 }
 function download(name, text, mime) {
+  name = nomApp(name);
   try {
     var b = new Blob([text], { type: mime || 'text/plain' }), a = document.createElement('a');
     a.href = URL.createObjectURL(b); a.download = name;
@@ -1969,7 +1976,7 @@ function viewSante() { return viewLegal('sante'); }
 function viewConfid() { return viewLegal('confid'); }
 function viewCond() { return viewLegal('cond'); }
 function viewAdapt() { return viewLegal('adapt'); }
-var MAN = [{"k": ["start"], "t": "Première utilisation", "p": "Au premier lancement, l'application te pose quelques questions pour calibrer le programme.", "b": [["Profil", "Genre, âge (18 ans minimum), taille, poids actuel et objectif : prise de masse, perte de poids, tonification ou maintien. Les calories et les conseils s'adaptent."], ["Questionnaire de santé", "7 questions pour savoir si un avis médical est utile avant de commencer. Tu peux le faire depuis Aujourd'hui."], ["Niveau de départ", "Dis ce que tu sais déjà faire (pompes, squats…) : les premières séances sont adaptées. Tu peux le régler plus tard dans Plus."]]}, {"k": ["today"], "t": "Aujourd'hui", "p": "Ton tableau de bord du jour : poids, objectif, séance, eau et repas.", "b": [["Anneau de poids", "Elle montre ton poids actuel, ton objectif et ce qu'il reste à gagner ou à perdre."], ["Lancer la séance", "Lance la séance du jour. Si aucune séance n'est prévue, la prochaine date est indiquée."], ["Pastilles", "Séances de la semaine, série de semaines, eau et repas du jour en pourcentage."], ["Bilan du jour", "Note ton poids à jeun, ton sommeil, tes pas et ton énergie de 1 à 5."], ["Eau", "« + 250 ml » ajoute un verre ; « − 250 » corrige une erreur."], ["Repas validés", "Coche tes repas dans l'onglet Repas : la jauge se remplit."]]}, {"k": ["train"], "t": "Séance", "p": "Tous les exercices du programme, avec le lancement de la séance.", "b": [["Lancer la séance", "Séance complète guidée à la voix : échauffement, séries, repos et étirements."], ["Séance express", "Environ 15 minutes, 2 séries par exercice, sans montée de niveau."], ["Cartes d'exercice", "Chaque carte donne le niveau, les répétitions visées, les précautions et une animation. Décoche « Dans ma séance complète » pour retirer un exercice."], ["Animer et curseur", "« Animer » joue le mouvement ; le curseur le décompose étape par étape."], ["Lancer seul", "Fait un seul exercice, avec ses propres réglages."]]}, {"k": ["run"], "t": "Pendant la séance", "p": "Les boutons de l'écran de séance.", "b": [["Commencer", "Lance l'exercice. Un compte à rebours te laisse le temps de te placer."], ["Terminé ou Arrêter ici", "Valide la série. Sur un exercice chronométré, arrête quand tu ne peux plus tenir."], ["Passer", "Saute l'exercice ou le repos en cours."], ["Pause", "Met la séance en pause sans rien perdre."], ["J'ai mal", "Arrête et respire. Tu peux passer l'exercice, terminer la séance ou reprendre. Ne force jamais à travers une douleur vive."], ["Quitter", "Ferme la séance ; ce qui est déjà fait est conservé."]]}, {"k": ["meals"], "t": "Repas", "p": "Les repas adaptés à ton objectif et à tes calories, et la liste de courses.", "b": [["Repas du jour", "Coche chaque repas mangé : ta jauge de calories se met à jour."], ["Variantes", "Choisis la version du plat : Poulet, Sardines ou Alterné ; Lentilles ou Pois chiches."], ["Régime et budget", "Normal ou Serré (moins de viande) pour le budget. Les exclusions (œuf, lait, noix, gluten, végétarien) se règlent dans ton profil."], ["Liste de courses", "Sur 3, 7 ou 14 jours. « Copier la liste » l'envoie vers tes notes ; « Tout décocher » la remet à zéro."]]}, {"k": ["track"], "t": "Suivi", "p": "Tes chiffres et tes progrès dans le temps.", "b": [["Bilan de la semaine", "Un résumé à copier ou à partager en image."], ["Évolution du poids", "La courbe sur 4 semaines, 8 semaines, 6 mois ou tout l'historique."], ["Performance par séance", "Choisis Total ou un exercice pour voir sa progression."], ["Mensurations", "Saisis tes mesures puis « Enregistrer » pour suivre l'évolution."], ["Photos de progression", "Elles restent sur ton téléphone, jamais envoyées."]]}, {"k": ["history"], "t": "Historique", "p": "Retrouve tes séances passées et ton suivi, du plus récent au plus ancien.", "b": []}, {"k": ["more"], "t": "Plus", "p": "Tout ce qui n'est pas dans les onglets principaux.", "b": [["Réglages", "Jours de séance, voix, sons, rappels, langue, affichage et données."], ["Lecteur de musique", "Écoute la musique de ton téléphone (MP3, M4A). Rien n'est copié ni envoyé."], ["Verrouillage par mot de passe", "Cache l'application à l'ouverture. Voir la section Mot de passe."], ["Boîte à avis", "Ton avis est chiffré avant l'envoi ; tu choisis toi-même comment l'envoyer."], ["Sources et limites", "D'où viennent les repères du programme, et les précautions à connaître."], ["Partager et À propos", "Partage le lien ou le QR code ; À propos donne la version et les mentions KVES."]]}, {"k": ["settings"], "t": "Réglages", "p": "Les réglages se sauvegardent tout seuls.", "b": [["Jours de séance", "Touche les jours où tu veux t'entraîner."], ["Coach et signaux", "Voix Normale, Forte ou Très forte, avec « Tester la voix » et « Tester la vibration ». Choisis les sons : fin de série, de repos, alerte 10 s."], ["Profil et objectif", "Modifie ton profil, ton poids visé et refais le questionnaire de santé."], ["Heures des repas et rappels", "Règle les heures des repas et active les rappels (eau, repas, séance, sauvegarde) si ton téléphone les autorise."], ["Langue et affichage", "Français, English, العربية ou Darija ; thème clair, sombre ou automatique."], ["Données", "Exporter, importer et effacer tes données. Voir la section Sauvegarde."]]}, {"k": ["backup"], "t": "Sauvegarde et données", "p": "Tes données restent uniquement sur ton téléphone. Si tu changes de téléphone ou effaces le navigateur, elles sont perdues sans sauvegarde.", "b": [["Exporter", "Crée un fichier de sauvegarde que tu gardes où tu veux."], ["Exporter chiffré", "Même chose, protégée par une phrase secrète que toi seul connais."], ["Importer", "Remet tes données depuis un fichier de sauvegarde."], ["Synchroniser mes appareils", "« Envoyer mes données » sur un appareil, « Recevoir et fusionner » sur l'autre : les séances des deux appareils sont gardées."], ["Copie automatique dans un fichier", "Sur ordinateur, l'appli écrit toute seule tes données dans un fichier de ton choix, qui survit à tout."], ["Copies automatiques", "L'application garde quelques copies sur ce téléphone. Ce n'est pas une vraie sauvegarde : exporte aussi un fichier."], ["Stockage non protégé", "Si cet avertissement apparaît, installe l'application (menu ⋮ puis « Installer l'application ») et exporte une sauvegarde."]]}, {"k": ["lock"], "t": "Mot de passe", "p": "Un mot de passe de 6 à 32 caractères (lettres et chiffres) cache l'application à l'ouverture et après une minute d'absence.", "b": [["Ce que c'est", "Un verrou d'écran : il cache l'application mais ne chiffre pas les données."], ["Trop d'essais", "Après 5 erreurs, il faut attendre 30 secondes."], ["Mot de passe oublié", "La seule issue est d'effacer toutes les données de l'application : exporte donc une sauvegarde avant."]]}, {"k": ["install"], "t": "Installer, hors ligne, mises à jour", "p": "Coach-Mass est une application web installable.", "b": [["Installer", "Dans le navigateur, ouvre le menu ⋮ puis « Installer l'application » : une icône apparaît sur ton écran d'accueil."], ["Hors ligne", "Une fois chargée, l'application fonctionne sans Internet."], ["Mises à jour", "Une nouvelle version s'installe seulement quand tu l'acceptes. La version actuelle est dans À propos."], ["Forcer la mise à jour", "Dans À propos. Ne désinstalle jamais l'appli et n'efface pas les données du site pour la mettre à jour : tu perdrais tout."]]}, {"k": ["help"], "t": "Si quelque chose ne va pas", "p": "Les cas les plus fréquents.", "b": [["Message « stockage plein »", "Exporte une sauvegarde tout de suite, puis libère de la place sur ton téléphone."], ["Pas de voix", "Vérifie le volume du téléphone, puis Réglages > Coach > « Tester la voix »."], ["L'écran ne se met pas à jour", "Ferme complètement l'application et rouvre-la : la mise à jour proposée s'installe."], ["Un problème, une idée", "Utilise la Boîte à avis dans Plus : ton message est chiffré."]]}];
+var MAN = [{"k": ["start"], "t": "Première utilisation", "p": "Au premier lancement, l'application te pose quelques questions pour calibrer le programme.", "b": [["Profil", "Genre, âge (18 ans minimum), taille, poids actuel et objectif : prise de masse, perte de poids, tonification ou maintien. Les calories et les conseils s'adaptent."], ["Questionnaire de santé", "7 questions pour savoir si un avis médical est utile avant de commencer. Tu peux le faire depuis Aujourd'hui."], ["Niveau de départ", "Dis ce que tu sais déjà faire (pompes, squats…) : les premières séances sont adaptées. Tu peux le régler plus tard dans Plus."]]}, {"k": ["today"], "t": "Aujourd'hui", "p": "Ton tableau de bord du jour : poids, objectif, séance, eau et repas.", "b": [["Anneau de poids", "Elle montre ton poids actuel, ton objectif et ce qu'il reste à gagner ou à perdre."], ["Lancer la séance", "Lance la séance du jour. Si aucune séance n'est prévue, la prochaine date est indiquée."], ["Pastilles", "Séances de la semaine, série de semaines, eau et repas du jour en pourcentage."], ["Bilan du jour", "Note ton poids à jeun, ton sommeil, tes pas et ton énergie de 1 à 5."], ["Eau", "« + 250 ml » ajoute un verre ; « − 250 » corrige une erreur."], ["Repas validés", "Coche tes repas dans l'onglet Repas : la jauge se remplit."]]}, {"k": ["train"], "t": "Séance", "p": "Tous les exercices du programme, avec le lancement de la séance.", "b": [["Lancer la séance", "Séance complète guidée à la voix : échauffement, séries, repos et étirements."], ["Séance express", "Environ 15 minutes, 2 séries par exercice, sans montée de niveau."], ["Cartes d'exercice", "Chaque carte donne le niveau, les répétitions visées, les précautions et une animation. Décoche « Dans ma séance complète » pour retirer un exercice."], ["Animer et curseur", "« Animer » joue le mouvement ; le curseur le décompose étape par étape."], ["Lancer seul", "Fait un seul exercice, avec ses propres réglages."]]}, {"k": ["run"], "t": "Pendant la séance", "p": "Les boutons de l'écran de séance.", "b": [["Commencer", "Lance l'exercice. Un compte à rebours te laisse le temps de te placer."], ["Terminé ou Arrêter ici", "Valide la série. Sur un exercice chronométré, arrête quand tu ne peux plus tenir."], ["Passer", "Saute l'exercice ou le repos en cours."], ["Pause", "Met la séance en pause sans rien perdre."], ["J'ai mal", "Arrête et respire. Tu peux passer l'exercice, terminer la séance ou reprendre. Ne force jamais à travers une douleur vive."], ["Quitter", "Ferme la séance ; ce qui est déjà fait est conservé."]]}, {"k": ["meals"], "t": "Repas", "p": "Les repas adaptés à ton objectif et à tes calories, et la liste de courses.", "b": [["Repas du jour", "Coche chaque repas mangé : ta jauge de calories se met à jour."], ["Variantes", "Choisis la version du plat : Poulet, Sardines ou Alterné ; Lentilles ou Pois chiches."], ["Régime et budget", "Normal ou Serré (moins de viande) pour le budget. Les exclusions (œuf, lait, noix, gluten, végétarien) se règlent dans ton profil."], ["Liste de courses", "Sur 3, 7 ou 14 jours. « Copier la liste » l'envoie vers tes notes ; « Tout décocher » la remet à zéro."]]}, {"k": ["track"], "t": "Suivi", "p": "Tes chiffres et tes progrès dans le temps.", "b": [["Bilan de la semaine", "Un résumé à copier ou à partager en image."], ["Évolution du poids", "La courbe sur 4 semaines, 8 semaines, 6 mois ou tout l'historique."], ["Performance par séance", "Choisis Total ou un exercice pour voir sa progression."], ["Mensurations", "Saisis tes mesures puis « Enregistrer » pour suivre l'évolution."], ["Photos de progression", "Elles restent sur ton téléphone, jamais envoyées."]]}, {"k": ["history"], "t": "Historique", "p": "Retrouve tes séances passées et ton suivi, du plus récent au plus ancien.", "b": []}, {"k": ["more"], "t": "Plus", "p": "Tout ce qui n'est pas dans les onglets principaux.", "b": [["Réglages", "Jours de séance, voix, sons, rappels, langue, affichage et données."], ["Lecteur de musique", "Écoute la musique de ton téléphone (MP3, M4A). Rien n'est copié ni envoyé."], ["Verrouillage par mot de passe", "Cache l'application à l'ouverture. Voir la section Mot de passe."], ["Boîte à avis", "Ton avis est chiffré avant l'envoi ; tu choisis toi-même comment l'envoyer."], ["Sources et limites", "D'où viennent les repères du programme, et les précautions à connaître."], ["Partager et À propos", "Partage le lien ou le QR code ; À propos donne la version et les mentions KVES."]]}, {"k": ["settings"], "t": "Réglages", "p": "Les réglages se sauvegardent tout seuls.", "b": [["Jours de séance", "Touche les jours où tu veux t'entraîner."], ["Coach et signaux", "Voix Normale, Forte ou Très forte, avec « Tester la voix » et « Tester la vibration ». Choisis les sons : fin de série, de repos, alerte 10 s."], ["Profil et objectif", "Modifie ton profil, ton poids visé et refais le questionnaire de santé."], ["Heures des repas et rappels", "Règle les heures des repas et active les rappels (eau, repas, séance, sauvegarde) si ton téléphone les autorise."], ["Langue et affichage", "Français, English, العربية ou Darija ; thème clair, sombre ou automatique."], ["Données", "Exporter, importer et effacer tes données. Voir la section Sauvegarde."]]}, {"k": ["backup"], "t": "Sauvegarde et données", "p": "Tes données restent uniquement sur ton téléphone. Si tu changes de téléphone ou effaces le navigateur, elles sont perdues sans sauvegarde.", "b": [["Déménager vers la nouvelle adresse", "Visible seulement à l'ancienne adresse, dans Réglages. Les étapes sont guidées : sauvegarder, importer à la nouvelle adresse, comparer les nombres, puis confirmer. Rien n'est effacé et tu peux revenir en arrière."], ["Exporter", "Crée un fichier de sauvegarde que tu gardes où tu veux."], ["Exporter chiffré", "Même chose, protégée par une phrase secrète que toi seul connais."], ["Importer", "Remet tes données depuis un fichier de sauvegarde."], ["Synchroniser mes appareils", "« Envoyer mes données » sur un appareil, « Recevoir et fusionner » sur l'autre : les séances des deux appareils sont gardées."], ["Copie automatique dans un fichier", "Sur ordinateur, l'appli écrit toute seule tes données dans un fichier de ton choix, qui survit à tout."], ["Copies automatiques", "L'application garde quelques copies sur ce téléphone. Ce n'est pas une vraie sauvegarde : exporte aussi un fichier."], ["Stockage non protégé", "Si cet avertissement apparaît, installe l'application (menu ⋮ puis « Installer l'application ») et exporte une sauvegarde."]]}, {"k": ["lock"], "t": "Mot de passe", "p": "Un mot de passe de 6 à 32 caractères (lettres et chiffres) cache l'application à l'ouverture et après une minute d'absence.", "b": [["Ce que c'est", "Un verrou d'écran : il cache l'application mais ne chiffre pas les données."], ["Trop d'essais", "Après 5 erreurs, il faut attendre 30 secondes."], ["Mot de passe oublié", "La seule issue est d'effacer toutes les données de l'application : exporte donc une sauvegarde avant."]]}, {"k": ["install"], "t": "Installer, hors ligne, mises à jour", "p": "Coach-Mass est une application web installable.", "b": [["Installer", "Dans le navigateur, ouvre le menu ⋮ puis « Installer l'application » : une icône apparaît sur ton écran d'accueil."], ["Hors ligne", "Une fois chargée, l'application fonctionne sans Internet."], ["Mises à jour", "Une nouvelle version s'installe seulement quand tu l'acceptes. La version actuelle est dans À propos."], ["Forcer la mise à jour", "Dans À propos. Ne désinstalle jamais l'appli et n'efface pas les données du site pour la mettre à jour : tu perdrais tout."]]}, {"k": ["help"], "t": "Si quelque chose ne va pas", "p": "Les cas les plus fréquents.", "b": [["Message « stockage plein »", "Exporte une sauvegarde tout de suite, puis libère de la place sur ton téléphone."], ["Pas de voix", "Vérifie le volume du téléphone, puis Réglages > Coach > « Tester la voix »."], ["L'écran ne se met pas à jour", "Ferme complètement l'application et rouvre-la : la mise à jour proposée s'installe."], ["Un problème, une idée", "Utilise la Boîte à avis dans Plus : ton message est chiffré."]]}];
 
 var helpFrom = 'today';
 var HELPMAP = { avis: 'more', sources: 'more', adapt: 'more', sante: 'more', confid: 'more', cond: 'more', player: 'more', owner: 'more' };
@@ -1982,19 +1989,23 @@ function viewManuel() {
   });
   return h;
 }
-function helpCard() { return '<div class="card"><h2>Mode d\'emploi</h2><p class="small">Appuie sur « ? » en haut de chaque écran pour ouvrir l\'aide de cet écran.</p><button class="btn" data-act="help">Lire le mode d\'emploi</button></div>'; }
+/* 21.4 : menu Plus en rubriques, même modèle dans toutes les applis KVES ; les volets (details) gardent leur état ouvert ou fermé */
+var MIC = {"reglages": "<path d=\"M4 7h9M17 7h3M4 17h3M11 17h9\"/><circle cx=\"15\" cy=\"7\" r=\"2\"/><circle cx=\"9\" cy=\"17\" r=\"2\"/>", "niveau": "<path d=\"M5 20v-5M12 20V10M19 20V4\"/>", "musique": "<path d=\"M9 18V6l10-2v12\"/><circle cx=\"6.5\" cy=\"18\" r=\"2.5\"/><circle cx=\"16.5\" cy=\"16\" r=\"2.5\"/>", "adapte": "<path d=\"M4 12a8 8 0 0 1 13.7-5.6L20 8.5M20 4v4.5h-4.5M20 12a8 8 0 0 1-13.7 5.6L4 15.5M4 20v-4.5h4.5\"/>", "cadenas": "<rect x=\"5\" y=\"11\" width=\"14\" height=\"9\" rx=\"2\"/><path d=\"M8 11V8a4 4 0 0 1 8 0v3\"/>", "alerte": "<path d=\"M12 4 21 19.5H3Z\"/><path d=\"M12 10v4M12 16.8v.1\"/>", "aide": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M9.7 9.6a2.4 2.4 0 1 1 3.4 2.2c-.8.4-1.1.9-1.1 1.7M12 16.3v.1\"/>", "avis": "<path d=\"M4 5h16v11H10l-4.5 3.5V16H4Z\"/>", "livre": "<path d=\"M5 4.5h12a2 2 0 0 1 2 2v13H7a2 2 0 0 1-2-2Z\"/><path d=\"M5 17.5a2 2 0 0 1 2-2h12\"/>", "partage": "<circle cx=\"6\" cy=\"12\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"6\" r=\"2.5\"/><circle cx=\"17.5\" cy=\"18\" r=\"2.5\"/><path d=\"m8.3 10.9 7-3.7M8.3 13.1l7 3.7\"/>", "info": "<circle cx=\"12\" cy=\"12\" r=\"8.5\"/><path d=\"M12 11v5.5M12 7.6v.1\"/>", "legal": "<path d=\"M12 4v16M7.5 20h9M5 7h14M5 7l-2.5 6h5ZM19 7l-2.5 6h5Z\"/>"};
+function mic(k) { return '<span class="mic"><svg viewBox="0 0 24 24" aria-hidden="true">' + MIC[k] + '</svg></span>'; }
+function mrow(k, label, act) { return '<button class="mrow" ' + act + '>' + mic(k) + '<span class="mtx">' + label + '</span></button>'; }
+function mtab(k, label, v) { return mrow(k, label, 'data-act="tab" data-v="' + v + '"'); }
+function mdet(k, label, body) { return body ? '<details class="card mdet" data-sec="' + label + '"' + (SEC[label] ? ' open' : '') + '><summary>' + mic(k) + '<h2 class="mtx">' + label + '</h2></summary><div class="mbody">' + body + '</div></details>' : ''; }
+function mgrp(label, rows, cls) { return rows ? '<section class="mgrp' + (cls || '') + '"><h2 class="mgt">' + label + '</h2><div class="mlist">' + rows + '</div></section>' : ''; }
 function viewMore() {
   return '<h1>Plus</h1>' + (PEND ? '<div class="card"><h2>Mise à jour disponible</h2>' + (PEND.v ? '<p class="small">Version ' + esc(PEND.v) + '</p>' : '') + '<button class="btn" data-act="updopen">Voir les nouveautés</button></div>' : '') +
-    helpCard() +
-    '<div class="card"><h2>Réglages</h2><p class="small">Jours de séance, voix, sons, objectif de poids, rotation de l\'écran.</p><button class="btn alt" data-act="tab" data-v="settings">Ouvrir les réglages</button></div>' +
-    '<div class="card"><h2>Lecteur de musique</h2><p class="small">Écoute la musique de ton téléphone (MP3, M4A). Rien n\'est copié ni envoyé.</p><button class="btn alt" data-act="tab" data-v="player">Ouvrir le lecteur</button></div>' +
-    persistCard() + pinCard() + lvlCard() +
-    '<div class="card"><h2>Sources et limites</h2><p class="small">D\'où viennent les repères du programme, et les précautions à connaître.</p><button class="btn alt" data-act="tab" data-v="sources">Lire</button></div>' +
-    '<div class="card"><h2>Comment le programme s\'adapte</h2><p class="small">Ce qui change selon ton objectif, et ce qui reste fixe.</p><button class="btn alt" data-act="tab" data-v="adapt">Lire</button></div>' +
-    '<div class="card"><h2>Boîte à avis</h2><p class="small">Une idée, un problème, un merci ? Ton avis est chiffré sur ton téléphone avant l\'envoi : seul le propriétaire de l\'application peut le lire.</p><button class="btn" data-act="tab" data-v="avis">Donner mon avis</button></div>' +
-    shareCard() +
-    '<div class="card"><h2>À propos</h2><img class="banner" src="banner.jpg" alt="' + NOM + '" width="1200" height="593"><img class="klogo" src="logo-kves.svg" alt="KVES Services &amp; Tech" width="4800" height="1688"><p class="small">Une application de KVES Services &amp; Tech.</p><p class="small" id="sigstat" role="status">' + SIG_MSG[SIG.s] + '</p><p class="small" id="sigfp" hidden><span>Empreinte de la clé KVES :</span> <code id="sigfpv"></code></p><p class="small">' + NOM + ' · version ' + VERSION + ' · © ' + AUTEUR + '. Tes données restent sur ton téléphone.</p><p class="small" id="copyr">© 2026 Ernest Stéphane VONDO (KVES Services &amp; Tech). Tous droits réservés.</p><button class="btn alt sm" data-act="forceupd">Forcer la mise à jour</button><p class="small">Pour mettre à jour, n\'efface jamais les données du site et ne désinstalle pas l\'appli : utilise ce bouton. Tes données restent.</p><button class="btn alt sm" data-act="vitrine">Découvrir KVES (site de présentation)</button><button class="btn alt sm back" data-act="tab" data-v="owner">Espace propriétaire</button></div>' +
-    '<div class="card"><h2>Légal</h2><div class="links"><button class="linkrow" data-act="tab" data-v="sante">Avertissement santé</button><button class="linkrow" data-act="tab" data-v="confid">Politique de confidentialité</button><button class="linkrow" data-act="tab" data-v="cond">Conditions d\'utilisation</button></div></div>';
+    '<div class="mgrid">' +
+    mgrp('Mon programme', mtab('reglages', 'Réglages', 'settings') + mrow('niveau', 'Niveau de départ', 'data-act="lvlopen"') + mtab('adapte', 'Comment le programme s\'adapte', 'adapt') + mtab('musique', 'Lecteur de musique', 'player')) +
+    mgrp('Aide', mrow('aide', 'Mode d\'emploi', 'data-act="help"') + mtab('avis', 'Boîte à avis', 'avis') + mtab('livre', 'Sources et limites', 'sources'), ' vert') +
+    mgrp('Sécurité', mdet('cadenas', 'Verrouillage par mot de passe', pinBody()) + mdet('alerte', 'Stockage non protégé', persistBody()), ' vert') +
+    mgrp('Application', mdet('partage', 'Partager l\'application', shareBody()) +
+      mdet('info', 'À propos', '<img class="banner abn" src="banner.jpg" alt="' + NOM + '" width="1200" height="593"><img class="klogo" src="logo-kves.svg" alt="KVES Services &amp; Tech" width="4800" height="1688"><p class="small">Une application de KVES Services &amp; Tech.</p><p class="small" id="sigstat" role="status">' + SIG_MSG[SIG.s] + '</p><p class="small" id="sigfp" hidden><span>Empreinte de la clé KVES :</span> <code id="sigfpv"></code></p><p class="small">' + NOM + ' · version ' + VERSION + ' · © ' + AUTEUR + '. Tes données restent sur ton téléphone.</p><p class="small" id="copyr">© 2026 Ernest Stéphane VONDO (KVES Services &amp; Tech). Tous droits réservés.</p><button class="btn alt sm" data-act="forceupd">Forcer la mise à jour</button><p class="small">Pour mettre à jour, n\'efface jamais les données du site et ne désinstalle pas l\'appli : utilise ce bouton. Tes données restent.</p><button class="btn alt sm back" data-act="tab" data-v="owner">Espace propriétaire</button>') +
+      mdet('legal', 'Légal', '<div class="links"><button class="linkrow" data-act="tab" data-v="sante">Avertissement santé</button><button class="linkrow" data-act="tab" data-v="confid">Politique de confidentialité</button><button class="linkrow" data-act="tab" data-v="cond">Conditions d\'utilisation</button></div>')) +
+    '<button class="vitcard" data-act="vitrine"><img src="icon-192.png" alt="" width="60" height="60"><b>Découvrir Coach-Mass</b><small>Ton corps. Ton rythme. Ton coach.</small><span class="vgo">Voir le site de présentation</span></button></div>';
 }
 function avItem(it, i) {
   var share = navigator.share ? '<button class="btn sm grow" data-act="avshare" data-i="' + i + '" data-via="share">Partager</button>' : '';
@@ -2168,16 +2179,21 @@ document.addEventListener('visibilitychange', function () {
 /* © KVES · Coach-Mass-KVES */
 /* ====================== v7 : thème, courses, rappels, mini-compteurs ====================== */
 /* thème */
-function applyTheme() {
-  var th = P.theme || 'auto', r = document.documentElement;
+/* 21.2 : clair par défaut ; Sombre gardé ; Auto seulement s'il est choisi (themeAuto), car il était la valeur d'origine sans choix.
+   Le choix est aussi noté hors du coffre (THEME_KEY) pour ne pas afficher la mauvaise couleur avant l'ouverture des données. */
+var THEME_KEY = 'coach-masse-theme';
+function themeNow() { return P.theme === 'dark' ? 'dark' : P.theme === 'auto' && P.themeAuto ? 'auto' : 'light'; }
+function applyTheme(debut) {
+  var th = themeNow(), r = document.documentElement;
+  try { if (debut === true) { var vu = localStorage.getItem(THEME_KEY); if (vu === 'dark' || vu === 'auto' || vu === 'light') th = vu; } else localStorage.setItem(THEME_KEY, th); } catch (e) {}
   if (th === 'light' || th === 'dark') r.setAttribute('data-theme', th); else r.removeAttribute('data-theme');
   var light = th === 'light' || (th === 'auto' && window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches);
   document.querySelectorAll('meta[name="theme-color"]').forEach(function (m) { m.removeAttribute('media'); m.setAttribute('content', light ? '#EEF3F7' : '#0B1621'); });
 }
 if (window.matchMedia) {
-  try { window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () { if ((P.theme || 'auto') === 'auto') applyTheme(); }); } catch (e) {}
+  try { window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () { if (!document.documentElement.hasAttribute('data-theme')) applyTheme(true); }); } catch (e) {}
 }
-applyTheme();
+applyTheme(true);
 /* 21.0 : thème de fête temporaire, mêmes dates que les autres applis KVES ; choisi par la date de l'appareil, même hors ligne */
 var FETES = [['neige', '2026-12-17', '2026-12-24'], ['zellige', '2026-12-25', '2026-12-31'], ['feux', '2027-01-01', '2027-01-10']], FETE_KEY = 'coach-masse-fete';
 function feteJour() { var d = dstr(new Date()), f = FETES.filter(function (x) { return d >= x[1] && d <= x[2]; })[0]; return f ? f[0] : null; }
@@ -2194,8 +2210,8 @@ function feteSeg() {
   return '<div class="seg" role="group" aria-label="Thème de fête">' + [['1', 'Thème de fête : oui'], ['0', 'Thème de fête : non']].map(function (x) { return '<button data-act="fete" data-v="' + x[0] + '" class="' + (feteOk() === (x[0] === '1') ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><p class="small">Décor jusqu\'au 10 janvier 2027, puis retour automatique au thème habituel.</p>';
 }
 function themeCard() {
-  var th = P.theme || 'auto';
-  return '<div class="seg" role="group" aria-label="Thème">' + [['auto', 'Auto'], ['light', 'Clair'], ['dark', 'Sombre']].map(function (x) { return '<button data-act="theme" data-v="' + x[0] + '" class="' + (th === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><p class="small">Auto suit le mode clair ou sombre d\'Android. Le fond, la barre d\'état et les graphiques suivent ton choix.</p>' + feteSeg();
+  var th = themeNow();
+  return '<div class="seg" role="group" aria-label="Thème">' + [['light', 'Clair'], ['dark', 'Sombre'], ['auto', 'Auto']].map(function (x) { return '<button data-act="theme" data-v="' + x[0] + '" class="' + (th === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><p class="small">L\'application est claire au départ. Auto suit le mode clair ou sombre de l\'appareil. Le fond, la barre d\'état et les graphiques suivent ton choix.</p>' + feteSeg();
 }
 
 /* © KVES · Coach-Mass-KVES */
@@ -2258,7 +2274,7 @@ function rmMealHM() {
 function rmMealStr() { var n = rmMealHM(); if (n === null) return P.rmM; n = Math.min(n, 23 * 60 + 59); return pad(Math.floor(n / 60)) + ':' + pad(n % 60); }
 function rmDue() {
   var out = [];
-  if (!P.rmOn) return out;
+  if (!P.rmOn || movOn()) return out;
   var d = new Date(), n = d.getHours() * 60 + d.getMinutes(), w = hm(P.rmW), m = rmMealHM(), l = D.logs[today()] || {};
   if (w !== null && n >= w && !l.weight && P.rmLw !== today()) out.push('w');
   if (m !== null && n >= m && !mealsAllDone() && P.rmLm !== today()) out.push('m');
@@ -2378,7 +2394,7 @@ document.addEventListener('click', function (ev) {
   if (!t) return;
   var a = t.getAttribute('data-act'), id = t.getAttribute('data-id'), v = t.getAttribute('data-v');
   if (a === 'fete') { try { localStorage.setItem(FETE_KEY, v); } catch (e) {} applyFete(); render(); return; }
-  if (a === 'theme') { P.theme = v; save(); applyTheme(); render(); return; }
+  if (a === 'theme') { P.theme = v; P.themeAuto = v === 'auto'; save(); applyTheme(); render(); return; }
   if (a === 'lang') { if (LANGS[v]) { P.lang = v; save(); (VQ&&VQ.then?VQ:Promise.resolve()).then(function(){location.reload();},function(){location.reload();}); } return; }
   if (a === 'budget') { P.budget = v === 'serre' ? 'serre' : 'normal'; save(); render(); return; }
   if (a === 'diet') { var dk = t.getAttribute('data-k'); if (/^(noEgg|noMilk|noNuts|noGluten|veg)$/.test(dk)) { P[dk] = !P[dk]; save(); render(); } return; }
@@ -2570,7 +2586,7 @@ function importObj(o) {
     if (o && o.coachMasse && o.data) o = o.data;
     if (schemaOf(o) > SCHEMA) { toast('Cette sauvegarde vient d\'une version plus récente de l\'appli : mets l\'appli à jour d\'abord.'); return; }
     if (!validData(o)) throw 0;
-    if (IMPMODE === 'merge' || !hasData(D)) { if (hasData(D)) mergeGo(o); else { applyData(o, 'avant-import'); toast('Sauvegarde importée.'); } return; }
+    if (IMPMODE === 'merge' || !hasData(D)) { if (hasData(D)) mergeGo(o); else { closeModal(); applyData(o, 'avant-import'); toast('Sauvegarde importée.'); } return; } /* 21.3 : ferme le questionnaire de départ, resté ouvert jusque-là après l'import */
     IMPO = o;
     modal('<h2>Importer ce fichier</h2><p class="small">Fusionner garde tes données actuelles et ajoute celles du fichier : aucune séance n\'est perdue. Remplacer efface tes données actuelles (une copie est gardée dans les copies automatiques).</p><button class="btn go" data-act="impmerge">Fusionner avec mes données (conseillé)</button><button class="btn alt" data-act="impreplace">Remplacer mes données</button><button class="btn alt" data-act="impcancel">Annuler</button>');
   } catch (e) { toast('Fichier invalide : rien n\'a été modifié.'); }
@@ -2589,6 +2605,7 @@ function exportData(pass) {
   exportRun(plain, 'coach-mass-kves-' + k + '-' + today() + '.json');
 }
 function exportRun(txt, name) {
+  name = nomApp(name);
   var file = null;
   function dl() {
     try {
@@ -3080,7 +3097,7 @@ function kvesBadge() {
   sv.appendChild(pa); b.appendChild(sv); b.appendChild(sp); return b;
 }
 function lockShow() {
-  if (!pinRec() || lockEl) return;
+  if (!pinRec() || lockEl || movOn()) return;
   var el = lockMk('div', 'lockscr'), inp = lockMk('input'), msg = lockMk('p', 'small');
   el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
   inp.type = 'password'; inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocapitalize', 'none'); inp.maxLength = 32; inp.id = 'lockpin'; inp.setAttribute('aria-label', 'Mot de passe');
@@ -3098,7 +3115,7 @@ function lockShow() {
 }
 /* écran d'ouverture (comme Auto-Manag) : logo, nom, fondu ; sans blocage des touches */
 function introShow() {
-  if (pinRec() || (navigator.webdriver && !/[?&]intro\b/.test(location.search))) return;
+  if (pinRec() || movOn() || (navigator.webdriver && !/[?&]intro\b/.test(location.search))) return;
   var el = lockMk('div', 'lockscr intro'), ic = lockMk('img', 'lockico'), nm = lockMk('p', 'lockname', 'Coach-Mass-'), br = lockMk('div', 'lockbrand');
   el.setAttribute('aria-hidden', 'true'); ic.src = 'icon-512.png'; ic.alt = ''; ic.width = 96; ic.height = 96; nm.appendChild(lockMk('b', '', 'KVES'));
   br.appendChild(ic); br.appendChild(nm); br.appendChild(kvesBadge()); el.appendChild(br); document.body.appendChild(el);
@@ -3121,11 +3138,11 @@ function lockForgotGo(btn) {
   ENC_RAW = null; VK = null; VW = null; corDone(); try { localStorage.removeItem(PIN_KEY); } catch (e) {}
   safeWipe(); phWipe(); D = defaults(); P = D.profile; save(); lockHide(); applyTheme(); render();
 }
-function pinCard() {
+function pinBody() {
   if (!pinOk()) return '';
   var on = !!pinRec();
-  return '<div class="card"><h2>Verrouillage par mot de passe</h2><p class="small">Un mot de passe de 6 à 32 caractères (lettres et chiffres) cache l\'application à l\'ouverture et après une minute d\'absence.</p><p class="small">Il chiffre aussi tes données sur l\'appareil (séances, suivi, photos, copies de secours) : sans lui, elles sont illisibles. Mot de passe oublié = données effacées : garde une sauvegarde à jour.</p>' +
-    (on ? '<p class="small"><b>Mot de passe actif.</b></p><button class="btn" data-act="locknow">Verrouiller maintenant</button> <button class="btn alt" data-act="pinoff">Retirer le mot de passe</button>' : '<button class="btn alt" data-act="pinset">Activer le mot de passe</button>') + '</div>';
+  return '<p class="small">Un mot de passe de 6 à 32 caractères (lettres et chiffres) cache l\'application à l\'ouverture et après une minute d\'absence.</p><p class="small">Il chiffre aussi tes données sur l\'appareil (séances, suivi, photos, copies de secours) : sans lui, elles sont illisibles. Mot de passe oublié = données effacées : garde une sauvegarde à jour.</p>' +
+    (on ? '<p class="small"><b>Mot de passe actif.</b></p><button class="btn" data-act="locknow">Verrouiller maintenant</button> <button class="btn alt" data-act="pinoff">Retirer le mot de passe</button>' : '<button class="btn alt" data-act="pinset">Activer le mot de passe</button>') + '';
 }
 function pinSetOpen() {
   modal('<h2>Choisir un mot de passe</h2><label class="f">Mot de passe (6 à 32 caractères, lettres et chiffres)<input type="password" autocomplete="off" autocapitalize="none" maxlength="32" id="pin1"></label><p class="small" id="pinstr" aria-live="polite"></p><label class="f">Répète le mot de passe<input type="password" autocomplete="off" autocapitalize="none" maxlength="32" id="pin2"></label><p class="small" id="pinmsg" role="alert"></p><button class="btn" data-act="pinsave">Enregistrer</button> <button class="btn alt" data-act="modalclose">Annuler</button>');
@@ -3193,9 +3210,6 @@ function lvlOpen() {
 function lvlSave() {
   EX.filter(function (e) { return e.core; }).forEach(function (e) { if (TL[e.id] !== undefined && TL[e.id] !== lv(e.id).level) { lv(e.id).level = TL[e.id]; lv(e.id).off = 0; } });
   P.lvlDone = today(); save(); closeModal(); render(); toast('Niveau enregistré.');
-}
-function lvlCard() {
-  return '<div class="card"><h2>Niveau de départ</h2><p class="small">Règle la variante de chaque exercice selon ce que tu sais déjà faire.</p><button class="btn alt" data-act="lvlopen">Régler mon niveau</button></div>';
 }
 /* signature KVES (18.4) : vérifie que les fichiers viennent bien de KVES (Ed25519 + empreintes SHA-256) */
 var SIG = { s: 'idle', fp: '', run: false };
@@ -3349,10 +3363,10 @@ function corDl(id) {
   var r = id ? (BK_LIST || []).filter(function (x) { return x.id === id; })[0] : null, txt = r ? r.json : COR ? COR.raw : '';
   if (txt) download('coach-mass-kves-donnees-abimees-' + today() + '.txt', txt);
 }
-function persistCard() {
+function persistBody() {
   var standalone = false; try { standalone = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); } catch (e) {}
   if (PERSIST !== false || standalone) return '';
-  return '<div class="card"><h2>Stockage non protégé</h2><p class="small">Ton navigateur peut effacer les données de ce site. Installe l\'application (menu ⋮ puis « Installer l\'application ») et pense à exporter une sauvegarde.</p></div>';
+  return '<p class="small">Ton navigateur peut effacer les données de ce site. Installe l\'application (menu ⋮ puis « Installer l\'application ») et pense à exporter une sauvegarde.</p>';
 }
 /* ====================== 20.3 : synchronisation entre appareils, copie automatique dans un fichier, mise à jour forcée ====================== */
 function syncCard() {
@@ -3424,7 +3438,7 @@ function fsEncGo() {
 function fsPick(pass) {
   var handle;
   /* le choix du fichier doit suivre directement le toucher : on l'ouvre avant de calculer la clé */
-  window.showSaveFilePicker({ suggestedName: 'coach-mass-kves-copie-auto.json', types: [{ description: 'Coach-Mass-KVES', accept: { 'application/json': ['.json'] } }] }).then(function (h) {
+  window.showSaveFilePicker({ suggestedName: nomApp('coach-mass-kves-copie-auto.json'), types: [{ description: 'Coach-Mass-KVES', accept: { 'application/json': ['.json'] } }] }).then(function (h) {
     handle = h;
     if (!pass) return null;
     var salt = rnd(16), it = 250000;
@@ -3855,8 +3869,61 @@ document.addEventListener('click', function (ev) {
   } else if (a === 'obsave') saveOnboarding();
 });
 /* © KVES · Coach-Mass-KVES */
+/* ====================== 21.3 : déménagement vers une adresse propre à l'application ======================
+   L'ancienne adresse est partagée avec les autres applis KVES : effacer les données de l'une effaçait toutes les autres.
+   Rien ne part tout seul : la personne sauvegarde, importe là-bas, compare, puis confirme. Après « J'ai déménagé », l'ancienne appli
+   n'enregistre plus rien (voir save) ; ses données restent intactes et on peut revenir en arrière. */
+var MOV_KEY = 'coach-masse-moved', movEl = null;
+function movOld() { return location.origin === new URL(OLD_URL).origin; }
+function movNew() { return location.origin === new URL(NEW_URL).origin; }
+function movOn() { try { return movOld() && !!localStorage.getItem(MOV_KEY); } catch (e) { return false; } }
+function movLien(c) { return '<a class="btn linkbtn ' + (c || '') + '" href="' + NEW_URL + '" target="_blank" rel="noopener">' + 'Ouvrir la nouvelle adresse' + '</a>'; }
+function movSum() {
+  function li(a, n) { return '<li><span>' + a + '</span> <b>' + n + '</b></li>'; }
+  return '<ul class="list" id="mvsum">' + li('Séances enregistrées', D.sessions.length) + li('Jours de suivi', Object.keys(D.logs).filter(function (k) { return D.logs[k] && Object.keys(D.logs[k]).length; }).length) + li('Mesures enregistrées', D.measures.length) + li('Photos enregistrées', (PH.list || []).length) + '</ul>';
+}
+function movCard() {
+  if (!movOld() && !movNew()) return '';
+  phLoad();
+  if (movNew()) return '<div class="card"><h2>' + 'Contrôle du déménagement' + '</h2><p class="small">' + 'Après l\'import, compare ces nombres avec ceux de l\'ancienne adresse.' + '</p>' + movSum() + '</div>';
+  return '<div class="card"><h2>' + 'Déménager vers la nouvelle adresse' + '</h2><p>' + 'Cette adresse est partagée avec d\'autres applis KVES : effacer les données de l\'une efface aussi celles-ci. La nouvelle adresse est réservée à Coach-Mass.' + '</p><p class="small">' + 'Rien n\'est effacé ici. Tu peux t\'arrêter à tout moment et continuer à utiliser l\'application à cette adresse.' + '</p>' +
+    '<h3>' + '1. Sauvegarder' + '</h3><p class="small">' + 'Crée une sauvegarde toute fraîche. N\'ajoute plus rien ici ensuite, sinon recommence cette étape.' + '</p><button class="btn sm" data-act="bkexport">Sauvegarder maintenant</button>' +
+    ((PH.list || []).length ? '<p class="small">' + 'Les photos ne sont pas dans la sauvegarde : exporte-les aussi, chiffrées de préférence.' + '</p><div class="row"><button class="btn alt sm" data-act="phexpenc">Exporter chiffré</button><button class="btn alt sm" data-act="phexp">Exporter les photos</button></div>' : '') +
+    '<h3>' + '2. Ouvrir la nouvelle adresse' + '</h3><p class="small">' + 'Choisis « J\'ai déjà une sauvegarde », puis le fichier que tu viens de créer. Importe ensuite tes photos dans Suivi, puis installe l\'application depuis cette page.' + '</p>' + movLien('alt sm') +
+    '<h3>' + '3. Comparer' + '</h3><p class="small">' + 'À la nouvelle adresse, ouvre Plus, Réglages, puis Contrôle du déménagement. Tu dois y lire les mêmes nombres qu\'ici :' + '</p>' + movSum() +
+    '<h3>' + '4. Confirmer' + '</h3><p class="small">' + 'Cette ancienne application ne permettra plus d\'ajouter de données, pour éviter les erreurs. Ses données restent gardées et tu peux revenir en arrière. Remets ensuite ton mot de passe et tes rappels à la nouvelle adresse.' + '</p><label class="mvck"><input type="checkbox" id="mvok"> <span>' + 'J\'ai comparé : les nombres sont les mêmes.' + '</span></label><button class="btn" id="mvdone" data-act="mvdone" disabled>' + 'J\'ai déménagé' + '</button></div>';
+}
+function movShow() {
+  if (movEl) return;
+  var el = lockMk('div', 'lockscr moved'), br = lockMk('div', 'lockbrand'), ic = lockMk('img', 'lockico'), nm = lockMk('p', 'lockname', 'Coach-Mass-'), card = lockMk('div', 'lockcard');
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'mvtit');
+  ic.src = 'icon-512.png'; ic.alt = ''; ic.width = 96; ic.height = 96; nm.appendChild(lockMk('b', '', 'KVES'));
+  br.appendChild(ic); br.appendChild(nm); br.appendChild(kvesBadge());
+  var h = lockMk('h2', '', 'Coach-Mass a déménagé'), a = lockMk('a', 'btn linkbtn', 'Ouvrir la nouvelle adresse'), b = lockMk('button', 'btn alt sm', 'Revenir à cette ancienne application');
+  h.id = 'mvtit'; a.href = NEW_URL; a.target = '_blank'; a.rel = 'noopener'; b.setAttribute('data-act', 'mvno');
+  [h, lockMk('p', '', 'Utilise maintenant la nouvelle application. Celle-ci est fermée pour éviter de saisir au mauvais endroit.'), a, lockMk('p', 'small', 'Après quelques jours sans problème, tu peux retirer cette ancienne icône de ton écran. N\'efface pas les données du site : d\'autres applis KVES les partagent.'), b].forEach(function (n) { card.appendChild(n); });
+  [].forEach.call(document.body.children, function (n) { n.inert = true; });
+  el.appendChild(br); el.appendChild(card); document.body.appendChild(el); movEl = el;
+  try { card.querySelector('a').focus(); } catch (e) {}
+}
+document.addEventListener('change', function (ev) { if (ev.target && ev.target.id === 'mvok') $('#mvdone').disabled = !ev.target.checked; });
+document.addEventListener('click', function (ev) {
+  var t = ev.target && ev.target.closest ? ev.target.closest('[data-act="mvdone"], [data-act="mvno"]') : null;
+  if (!t) return;
+  try {
+    if (t.getAttribute('data-act') === 'mvdone') {
+      if (!movOld() || !$('#mvok').checked) return;
+      localStorage.setItem(MOV_KEY, new Date().toISOString());
+      if (localStorage.getItem(MOV_KEY)) { try { caches.delete('coach-masse-remind').catch(function () {}); } catch (e) {} movShow(); }
+    } else if (!t.hasAttribute('data-sure')) { t.setAttribute('data-sure', '1'); t.textContent = 'Confirmer : rouvrir l\'ancienne application'; } else { localStorage.removeItem(MOV_KEY); location.reload(); }
+  } catch (e) { toast('Enregistrement impossible sur cet appareil. Rien n\'a changé.'); }
+});
+/* deux fenêtres ouvertes : l'autre se ferme ou se rouvre aussi */
+window.addEventListener('storage', function (e) { if (e.key === MOV_KEY && movOld()) { if (e.newValue) movShow(); else location.reload(); } });
+
+/* © KVES · Coach-Mass-KVES */
 /* ====================== partager l'application : message, lien, QR code ====================== */
-var APP_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/';
+var APP_URL = movNew() ? NEW_URL : OLD_URL;
 var VITRINE_URL = 'https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/?ref=app';   /* 20.2 : lien vers le site de présentation, ?ref=app compté par le tableau de bord */
 var SHARE_TEXT = NOM + ' : ton coach de musculation à la maison. Séances guidées à la voix, repas adaptés à ton objectif, suivi du poids et des mensurations. Sans matériel, hors ligne, 100 % privé.';
 /* plein écran « Montrer à un ami » : QR agrandi sur fond marine, écran maintenu allumé, touche pour fermer */
@@ -3872,10 +3939,10 @@ function qrFull() {
   document.body.appendChild(ov);
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { wl = l; }).catch(function () {}); } catch (e) {}
 }
-function shareCard() {
-  return '<div class="card"><h2>Partager l\'application</h2><p class="small">Envoie ' + esc(NOM) + ' à un ami pour qu\'il l\'essaie : le lien affiche le logo et les fonctionnalités clés.</p>' +
+function shareBody() {
+  return '<p class="small">Envoie ' + esc(NOM) + ' à un ami pour qu\'il l\'essaie : le lien affiche le logo et les fonctionnalités clés.</p>' +
     '<div class="row"><button class="btn grow" data-act="appshare">Partager</button><button class="btn alt" data-act="appcopy">Copier le lien</button></div>' +
-    '<details class="cfg" open><summary>Afficher le QR code</summary><div class="qrbox">' + QR.svg(APP_URL) + '</div><p class="qrcta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5"/></svg>Scanne-moi</p><p class="small">Ton ami scanne ce code avec l\'appareil photo de son téléphone.</p><button class="btn alt" data-act="qrshow">Montrer à un ami</button></details></div>';
+    '<details class="cfg" open><summary>Afficher le QR code</summary><div class="qrbox">' + QR.svg(APP_URL) + '</div><p class="qrcta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v12m0 0-5-5m5 5 5-5"/></svg>Scanne-moi</p><p class="small">Ton ami scanne ce code avec l\'appareil photo de son téléphone.</p><button class="btn alt" data-act="qrshow">Montrer à un ami</button></details>';
 }
 document.addEventListener('click', function (ev) {
   var t = ev.target.closest('[data-act]');
@@ -4088,7 +4155,7 @@ render();
 requestAnimationFrame(frame);
 /* données chiffrées mais verrou absent (retrait interrompu dans une autre fenêtre) : l'enveloppe des données remet le verrou en place */
 if (ENC_RAW && !ENC_DEV && !pinRec()) { try { localStorage.setItem(PIN_KEY, JSON.stringify(vRec(vEnvOf(ENC_RAW).w))); } catch (e) {} }
-lockShow(); introShow();
+if (movOn()) movShow(); else { lockShow(); introShow(); }
 if (NEWER) setTimeout(function () { toast('Tes données viennent d\'une version plus récente : une copie a été gardée à part.'); }, 900);
 if (ENC_RAW && !ENC_DEV) { /* données chiffrées : la suite du démarrage attend le mot de passe (vAfter) */ }
 else if (ENC_DEV) {

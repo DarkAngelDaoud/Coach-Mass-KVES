@@ -1,7 +1,7 @@
 {
- "version": "21.1",
+ "version": "21.4",
  "notes": [
-  "Si tes données enregistrées sont abîmées, l'appli te prévient et propose de reprendre la dernière copie lisible, au lieu de repartir de zéro sans rien dire.",
-  "Le texte abîmé est gardé : tu peux le télécharger. Tes données ne changent pas."
+  "Menu Plus refait : des rubriques courtes, une icône par ligne, et une carte pour découvrir le site de Coach-Mass.",
+  "Sur ordinateur, la navigation est à droite ; sur mobile, elle reste toujours en bas. Tes données ne changent pas."
  ]
 }
