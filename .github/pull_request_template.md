@@ -1,4 +1,4 @@
-## Object de la modification
+## Objet de la modification
 
 <!-- Résumer le changement et son objectif en quelques lignes. -->
 
@@ -33,10 +33,10 @@ Résultats / preuves :
 
 ## Contrôles spécifiques — Coach-Mass-KVES
 
-- [ ] Préparer les dépendances de test avec `cd tests && npm ci` (dépendances de développement uniquement).
+- [ ] Préparer les dépendances de test avec `cd tests && npm ci` (dépendances de développement uniquement), puis installer le navigateur requis par la CI avec `cd tests && npx playwright install --with-deps chromium`.
 - [ ] Depuis la racine, `NODE_PATH=tests/node_modules node build.js --check` termine sans signaler de fichier généré obsolète; cette commande ne doit rien écrire.
 - [ ] `node tests/run.js` termine sans échec.
-- [ ] `node securite.js` termine sans alerte.
+- [ ] `node securite.js` termine sans alerte. Le workflow `securite` vérifie aussi `SIGNATURE-KVES.sig` avec `node outils/verifier.js` : toute modification du contenu signé doit être signée par le propriétaire avant que ce contrôle puisse réussir; aucun agent ne réalise cette signature.
 - [ ] Si l'application change, vérifier la cohérence de `VERSION` et `NOTES` dans `app.source.js`, de `version.json`, du nom de cache dans `sw.js`, de la version dans `README.md` et des consignes de `MISE-A-JOUR.txt`.
 - [ ] `app.js` est généré par `build.js` et n'est jamais modifié manuellement; modifier la source prévue puis régénérer selon la procédure du dépôt.
 - [ ] Les textes modifiés sont présents et cohérents dans les quatre langues.
