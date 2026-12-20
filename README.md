@@ -1,10 +1,12 @@
-<p align="center"><img src="banner.jpg" alt="Coach-Mass-KVES : ton corps, ton rythme, ton coach" width="100%"></p>
+<p align="center"><a href="https://coach-mass-kves.github.io/Coach-Mass-KVES/"><img src="banner.jpg" alt="Coach-Mass-KVES : ton corps, ton rythme, ton coach" width="100%"></a></p>
 
 # Coach-Mass-KVES
 
 Un coach de poche pour prendre du muscle et du poids à la maison, sans salle de sport, sans compte et sans connexion internet.
 
 Version 21.4 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
+
+**[Ouvrir l'application](https://coach-mass-kves.github.io/Coach-Mass-KVES/)** · [Découvrir en images et en vidéo](https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/) · [Dépôt de publication](https://github.com/Coach-Mass-KVES/Coach-Mass-KVES)
 
 <p align="center">
   <img src="capture-aujourdhui.png" alt="Écran Aujourd'hui" width="23%">
@@ -55,11 +57,14 @@ Coach-Mass-KVES s'occupe de cette organisation :
 
 L'installation se fait une seule fois, avec internet.
 
-1. Ouvre l'adresse de l'application dans **Chrome** : `https://darkangeldaoud.github.io/Coach-Mass-KVES/`
+1. Ouvre l'adresse de l'application dans **Chrome** : **[https://coach-mass-kves.github.io/Coach-Mass-KVES/](https://coach-mass-kves.github.io/Coach-Mass-KVES/)**
 2. Touche le menu **⋮** puis **Installer l'application** (ou **Ajouter à l'écran d'accueil**).
 3. Ouvre l'icône **Coach** et laisse-la charger quelques secondes avec internet.
 4. Teste en mode avion : l'application doit s'ouvrir normalement.
 5. **Voix du coach.** Dans les réglages Android, ouvre *Système > Langues > Synthèse vocale* et installe les données vocales en **français** pour le moteur Google. Dans l'application, *Réglages > Tester la voix* permet de vérifier.
+
+> [!NOTE]
+> Tu utilises l'application depuis longtemps ? Cette adresse remplace l'ancienne, `darkangeldaoud.github.io/Coach-Mass-KVES/`. Tes données ne suivent pas toutes seules : à l'ancienne adresse, ouvre **Plus > Réglages**, puis suis le **déménagement guidé**. N'efface rien avant d'avoir comparé les chiffres des deux côtés.
 
 L'application s'adapte à tous les formats d'écran, en **portrait** comme en **paysage**. Si l'écran refuse de tourner, active la rotation automatique d'Android, puis l'option *Réglages > Affichage > Forcer la rotation de l'écran*.
 
@@ -372,3 +377,27 @@ Le projet est une application web statique : du HTML, du CSS et du JavaScript, s
 - Un chiffrement facultatif des données stockées dans le téléphone avec un code secret (à l'étude ; les exports chiffrés existent déjà).
 - Un onboarding pour d'autres profils (objectif, niveau, budget) et des programmes adaptables.
 - Un rappel de séance, aujourd'hui possible seulement avec l'application Horloge du téléphone.
+
+## Les applications KVES
+
+<table>
+  <tr>
+    <td width="33%" valign="top">
+      <a href="https://darkangeldaoud.github.io/KVES-Auto-Manag-Vitrine/"><img src="https://darkangeldaoud.github.io/KVES-Auto-Manag-Vitrine/img/apercu.jpg" alt="Aperçu de Auto Manag KVES" width="100%"></a>
+      <p><b>Auto Manag KVES</b><br>Factures PDF, plafond et déclarations de l'auto-entrepreneur marocain.</p>
+      <p><a href="https://auto-manag-kves.github.io/Auto-Manag-KVES/"><b>▶ Ouvrir</b></a> · <a href="https://darkangeldaoud.github.io/KVES-Auto-Manag-Vitrine/">Vitrine</a> · <a href="https://github.com/DarkAngelDaoud/Auto-Manag-KVES">Code</a></p>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/"><img src="https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/img/apercu.jpg" alt="Aperçu de Coach-Mass KVES" width="100%"></a>
+      <p><b>Coach-Mass KVES</b><br>Séances guidées à la voix, repas et suivi, à la maison et sans matériel.</p>
+      <p><a href="https://coach-mass-kves.github.io/Coach-Mass-KVES/"><b>▶ Ouvrir</b></a> · <a href="https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/">Vitrine</a> · <a href="https://github.com/DarkAngelDaoud/Coach-Mass-KVES">Code</a></p>
+    </td>
+    <td width="33%" valign="top">
+      <a href="https://darkangeldaoud.github.io/badgequest-offline/"><img src="https://darkangeldaoud.github.io/badgequest-offline/docs/apercu.jpg" alt="Aperçu de BadgeQuest Offline" width="100%"></a>
+      <p><b>BadgeQuest Offline</b><br>Quêtes, chrono et suivi pour gagner les badges GitHub honnêtement.</p>
+      <p><a href="https://darkangeldaoud.github.io/badgequest-offline/"><b>▶ Ouvrir</b></a> · <a href="https://github.com/DarkAngelDaoud/badgequest-offline">Code</a></p>
+    </td>
+  </tr>
+</table>
+
+<p align="center">Toutes les présentations : <a href="https://github.com/DarkAngelDaoud">profil KVES Services &amp; Tech</a></p>
