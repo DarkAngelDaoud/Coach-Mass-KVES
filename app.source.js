@@ -675,10 +675,6 @@ if (REDUCED_QUERY) {
   if (REDUCED_QUERY.addEventListener) REDUCED_QUERY.addEventListener('change', onMotionChange);
   else if (REDUCED_QUERY.addListener) REDUCED_QUERY.addListener(onMotionChange);
 }
-if (window.MutationObserver && document.body) {
-  var animationObserver = new MutationObserver(syncFrame);
-  animationObserver.observe(document.body, { childList: true, subtree: true });
-}
 
 /* © KVES · Coach-Mass-KVES */
 /* ====================== mannequin : face + profil, muscles colorés ====================== */
@@ -1234,7 +1230,7 @@ function applyDyn(root) {
     if (d !== null) a[i].style.animationDelay = d + 's';
   }
 }
-try { new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (nd) { if (nd.nodeType === 1) { if (nd.hasAttribute('data-w') || nd.hasAttribute('data-d')) applyDyn({ querySelectorAll: function () { return [nd]; } }); applyDyn(nd); } }); }); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
+try { new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (nd) { if (nd.nodeType === 1) { if (nd.hasAttribute('data-w') || nd.hasAttribute('data-d')) applyDyn({ querySelectorAll: function () { return [nd]; } }); applyDyn(nd); } }); }); syncFrame(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
 function render() {
   $('#weekTag').textContent = 'Semaine ' + wkNo() + ' · ' + fmt(currentWeight()) + ' kg → ' + P.goal + ' kg';
   var map = { manuel: viewManuel, today: viewToday, train: viewTrain, meals: viewMeals, track: viewTrack, history: viewHistory, settings: viewSettings, more: viewMore, avis: viewAvis, owner: viewOwner, sources: viewSources, player: viewPlayer, sante: viewSante, confid: viewConfid, cond: viewCond, adapt: viewAdapt };
