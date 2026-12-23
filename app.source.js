@@ -542,8 +542,8 @@ function foodIcons(shop) {
 
 /* © KVES · Coach-Mass-KVES */
 /* ====================== animations ====================== */
-var REDUCED = false;
-try { REDUCED = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+var REDUCED = false, REDUCED_QUERY = null;
+try { REDUCED_QUERY = window.matchMedia('(prefers-reduced-motion: reduce)'); REDUCED = REDUCED_QUERY.matches; } catch (e) {}
 function lerp(a, b, t) { return a + (b - a) * t; }
 function resample(p, n) {
   if (p.length === n) return p;
@@ -640,24 +640,40 @@ function applyPose(sv, f, t) {
   var tx = sv.querySelector('text.lbl'), lab = t < 0.5 ? f.la : f.lb;
   if (tx && tx.textContent !== lab) tx.textContent = lab;
 }
-var lastF = 0;
+var lastF = 0, frameId = null;
+function canAnimate() {
+  return !REDUCED && document.visibilityState !== 'hidden' && !!document.querySelector('svg.anim[data-mode="loop"]');
+}
+function stopFrame() {
+  if (frameId !== null) { cancelAnimationFrame(frameId); frameId = null; }
+}
+function syncFrame() {
+  if (canAnimate()) {
+    if (frameId === null) frameId = requestAnimationFrame(frame);
+  } else stopFrame();
+}
 function frame(ts) {
-  requestAnimationFrame(frame);
-  if (ts - lastF < 33) return;
-  lastF = ts;
-  var list = document.querySelectorAll('svg.anim');
-  for (var i = 0; i < list.length; i++) {
-    var sv = list[i], f = FIGS[sv.getAttribute('data-fig')];
-    if (!f) continue;
-    var mode = sv.getAttribute('data-mode'), t = 0;
-    if (mode === 'manual') t = parseFloat(sv.getAttribute('data-t')) || 0;
-    else if (mode === 'loop' && !REDUCED) {
+  frameId = null;
+  if (!canAnimate()) return;
+  if (ts - lastF >= 33) {
+    lastF = ts;
+    var list = document.querySelectorAll('svg.anim[data-mode="loop"]');
+    for (var i = 0; i < list.length; i++) {
+      var sv = list[i], f = FIGS[sv.getAttribute('data-fig')];
+      if (!f) continue;
       var per = parseFloat(sv.getAttribute('data-period')) || 3, org = parseFloat(sv.getAttribute('data-origin')) || 0;
-      t = 0.5 - 0.5 * Math.cos(2 * Math.PI * ((ts - org) / 1000 / per));
+      var t = 0.5 - 0.5 * Math.cos(2 * Math.PI * ((ts - org) / 1000 / per));
+      sv._t = t;
+      applyPose(sv, f, t);
     }
-    sv._t = t;
-    applyPose(sv, f, t);
   }
+  syncFrame();
+}
+document.addEventListener('visibilitychange', syncFrame);
+if (REDUCED_QUERY) {
+  var onMotionChange = function (ev) { REDUCED = ev.matches; syncFrame(); };
+  if (REDUCED_QUERY.addEventListener) REDUCED_QUERY.addEventListener('change', onMotionChange);
+  else if (REDUCED_QUERY.addListener) REDUCED_QUERY.addListener(onMotionChange);
 }
 
 /* © KVES · Coach-Mass-KVES */
@@ -2799,6 +2815,7 @@ document.addEventListener('click', function (ev) {
         sv.setAttribute('data-t', sv._t || 0); sv.setAttribute('data-mode', 'manual'); t.textContent = 'Animer';
         var rg = card.querySelector('[data-scrub]'); if (rg) rg.value = Math.round((sv._t || 0) * 100);
       } else { sv.setAttribute('data-origin', performance.now()); sv.setAttribute('data-mode', 'loop'); t.textContent = 'Figer'; }
+      syncFrame();
     }
     return;
   }
@@ -2867,8 +2884,12 @@ document.addEventListener('input', function (ev) {
   if (!t.hasAttribute || !t.hasAttribute('data-scrub')) return;
   var card = t.closest('.card'), sv = card && card.querySelector('svg.anim');
   if (!sv) return;
-  sv.setAttribute('data-mode', 'manual'); sv.setAttribute('data-t', String(t.value / 100));
+  var value = parseFloat(t.value) / 100;
+  sv.setAttribute('data-mode', 'manual'); sv.setAttribute('data-t', String(value));
+  var fig = FIGS[sv.getAttribute('data-fig')];
+  if (fig) { sv._t = value; applyPose(sv, fig, value); }
   var b = card.querySelector('[data-act="animtoggle"]'); if (b) b.textContent = 'Animer';
+  syncFrame();
 });
 document.addEventListener('change', function (ev) {
   var t = ev.target;
@@ -4152,7 +4173,7 @@ startI18n();
 /* © KVES · Coach-Mass-KVES */
 applyRotate();
 render();
-requestAnimationFrame(frame);
+syncFrame();
 /* données chiffrées mais verrou absent (retrait interrompu dans une autre fenêtre) : l'enveloppe des données remet le verrou en place */
 if (ENC_RAW && !ENC_DEV && !pinRec()) { try { localStorage.setItem(PIN_KEY, JSON.stringify(vRec(vEnvOf(ENC_RAW).w))); } catch (e) {} }
 if (movOn()) movShow(); else { lockShow(); introShow(); }
