@@ -1827,7 +1827,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
     };
     window.cancelAnimationFrame = function (id) { pending.delete(id); return caf(id); };
   });
-  await pg.goto(url); await pg.waitForSelector('#nav'); await pg.waitForTimeout(250);
+  await pg.goto(url); await pg.waitForSelector('#nav'); await pg.waitForFunction(function () { return !!window.__coach; });
   t('KVES-021 : aucun RAF actif au repos', await pg.evaluate(function () { return window.__rafPending.size === 0; }), await pg.evaluate(function () { return window.__rafPending.size; }));
   await pg.click('#nav [data-v=train]'); await pg.waitForTimeout(150);
   t('KVES-021 : une seule boucle RAF pour plusieurs SVG animés', await pg.evaluate(function () { return window.__rafPending.size === 1 && document.querySelectorAll('svg.anim[data-mode="loop"]').length > 1; }), await pg.evaluate(function () { return { raf: window.__rafPending.size, loops: document.querySelectorAll('svg.anim[data-mode="loop"]').length }; }));
