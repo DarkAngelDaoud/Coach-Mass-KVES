@@ -1839,6 +1839,14 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   await animCard.locator('[data-scrub]').evaluate(function (el) { el.value = '75'; el.dispatchEvent(new Event('input', { bubbles: true })); });
   await pg.waitForTimeout(80);
   t('KVES-021 : curseur manuel applique la pose et arrête ce SVG', await animCard.locator('svg.anim').getAttribute('data-mode') === 'manual' && await animCard.locator('svg.anim').getAttribute('data-t') === '0.75' && (await animCard.locator('[data-act=animtoggle]').textContent()).trim() === 'Animer');
+  await pg.evaluate(function () {
+    document.querySelectorAll('.card.exc [data-scrub]').forEach(function (el) {
+      el.value = '50'; el.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+  });
+  t('KVES-021 : toutes les poses manuelles arrêtent le dernier RAF', await pg.evaluate(function () { return window.__rafPending.size === 0 && !document.querySelector('svg.anim[data-mode="loop"]'); }));
+  await animCard.locator('[data-act=animtoggle]').click(); await pg.waitForTimeout(80);
+  t('KVES-021 : réanimer un seul SVG relance une seule RAF', await animCard.locator('svg.anim').getAttribute('data-mode') === 'loop' && await pg.evaluate(function () { return window.__rafPending.size === 1; }));
   await pg.emulateMedia({ reducedMotion: 'reduce' }); await pg.waitForTimeout(100);
   t('KVES-021 : prefers-reduced-motion arrête le RAF', await pg.evaluate(function () { return window.__rafPending.size === 0; }), await pg.evaluate(function () { return window.__rafPending.size; }));
   await pg.emulateMedia({ reducedMotion: 'no-preference' }); await pg.waitForTimeout(100);
