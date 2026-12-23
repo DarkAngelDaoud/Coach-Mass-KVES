@@ -675,6 +675,10 @@ if (REDUCED_QUERY) {
   if (REDUCED_QUERY.addEventListener) REDUCED_QUERY.addEventListener('change', onMotionChange);
   else if (REDUCED_QUERY.addListener) REDUCED_QUERY.addListener(onMotionChange);
 }
+if (window.MutationObserver && document.body) {
+  var animationObserver = new MutationObserver(syncFrame);
+  animationObserver.observe(document.body, { childList: true, subtree: true });
+}
 
 /* © KVES · Coach-Mass-KVES */
 /* ====================== mannequin : face + profil, muscles colorés ====================== */
