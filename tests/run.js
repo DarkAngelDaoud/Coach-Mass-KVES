@@ -1856,6 +1856,10 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   await pg.evaluate(function (html) { document.querySelector('#view').insertAdjacentHTML('beforeend', html); }, savedSvg);
   await pg.waitForTimeout(100);
   t('KVES-021 : insertion dynamique d’un SVG animé relance le RAF', await pg.evaluate(function () { return window.__rafPending.size === 1; }), await pg.evaluate(function () { return window.__rafPending.size; }));
+  await pg.click('#nav [data-v=today]'); await pg.waitForTimeout(100);
+  t('KVES-021 : remplacement de #view via navigation annule le RAF', await pg.evaluate(function () { return window.__rafPending.size === 0 && !document.querySelector('svg.anim[data-mode="loop"]'); }));
+  await pg.click('#nav [data-v=train]'); await pg.waitForTimeout(100);
+  t('KVES-021 : nouvelle vue Séance relance le RAF après innerHTML', await pg.evaluate(function () { return window.__rafPending.size === 1 && !!document.querySelector('svg.anim[data-mode="loop"]'); }));
   await pg.evaluate(function () { document.querySelectorAll('svg.anim').forEach(function (el) { el.remove(); }); });
   await pg.waitForTimeout(100);
   t('KVES-021 : retrait après insertion arrête de nouveau le RAF', await pg.evaluate(function () { return window.__rafPending.size === 0; }));
