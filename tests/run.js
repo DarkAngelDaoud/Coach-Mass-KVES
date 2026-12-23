@@ -383,7 +383,7 @@ function snaps(pg) {
   t('mannequin de face : muscles colorés (pompes)', await pg.evaluate(function () { return document.querySelectorAll('[data-ex=pompes] .mfront svg.mq .mu.on').length >= 4; }));
   t('mannequin de face affiché à côté de l\'animation', (await pg.textContent('[data-ex=pompes] .mfront')).includes('Face'));
   t('profil animé : muscles qui s\'illuminent', await pg.evaluate(function () { var h = document.querySelectorAll('[data-ex=pompes] polyline.hl'); return h.length >= 2 && Array.prototype.every.call(h, function (p) { return /\d/.test(p.getAttribute('points')); }); }));
-  var pul = await pg.evaluate(function () { var sv = document.querySelector('[data-ex=pompes] svg.anim'), mu = document.querySelector('[data-ex=pompes] .mfront .mu.on'); function at(v) { sv.setAttribute('data-mode', 'manual'); sv.setAttribute('data-t', v); return new Promise(function (r) { setTimeout(function () { r(parseFloat(mu.style.opacity)); }, 150); }); } return at('0').then(function (a) { return at('1').then(function (b) { return [a, b]; }); }); });
+  var pul = await pg.evaluate(function () { var rg = document.querySelector('[data-ex=pompes] [data-scrub]'), mu = document.querySelector('[data-ex=pompes] .mfront .mu.on'); function at(v) { rg.value = v; rg.dispatchEvent(new Event('input', { bubbles: true })); return new Promise(function (r) { setTimeout(function () { r(parseFloat(mu.style.opacity)); }, 150); }); } return at('0').then(function (a) { return at('100').then(function (b) { return [a, b]; }); }); });
   t('muscles de face qui pulsent avec le mouvement', pul[0] > pul[1] + 0.3, pul);
   t('9 exercices avec précautions', (await pg.$$('[data-ex] .warn')).length === 9);
   t('17 cases (3 avancés verrouillés sans case)', (await pg.$$('[data-act=extra]')).length === 17);
@@ -1831,7 +1831,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   t('KVES-021 : aucun RAF actif au repos', await pg.evaluate(function () { return window.__rafPending.size === 0; }), await pg.evaluate(function () { return window.__rafPending.size; }));
   await pg.click('#nav [data-v=train]'); await pg.waitForTimeout(150);
   t('KVES-021 : une seule boucle RAF pour plusieurs SVG animés', await pg.evaluate(function () { return window.__rafPending.size === 1 && document.querySelectorAll('svg.anim[data-mode="loop"]').length > 1; }), await pg.evaluate(function () { return { raf: window.__rafPending.size, loops: document.querySelectorAll('svg.anim[data-mode="loop"]').length }; }));
-  var animCard = pg.locator('.card.exc').filter({ has: pg.locator('svg.anim[data-mode="loop"]') }).first();
+  var animCard = pg.locator('.card.exc').filter({ has: pg.locator('svg.anim') }).first();
   await animCard.locator('[data-act=animtoggle]').click(); await pg.waitForTimeout(80);
   t('KVES-021 : Figer bascule le SVG en manuel sans créer une seconde boucle', await animCard.locator('svg.anim').getAttribute('data-mode') === 'manual' && await pg.evaluate(function () { return window.__rafPending.size === 1; }));
   await animCard.locator('[data-act=animtoggle]').click(); await pg.waitForTimeout(80);

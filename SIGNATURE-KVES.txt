@@ -2,7 +2,7 @@ Signature KVES · Coach-Mass-KVES · version 21.4
 Empreintes SHA-256 des fichiers publiés. Pour vérifier un fichier : sha256sum <fichier>. Une empreinte différente = fichier modifié.
 
 87a8cf0cd8e305637291e1bbf7fa1954fce3bc8370cd8d93b23a98fb8438bcc9  index.html
-34b8039d738bfcb4f74201c20effa2fe9f3475ac7030054760f0e6ef6541b5b7  app.js
+5e623a3bbe5add51044161a5c07ee2b5d6d6ae427bcf77a3a1e5af02f17d345a  app.js
 dcadfb473b42b4346e32f1c08a9149d57cf40b056b459552719c808381bea333  langues.js
 5a7c7c8630feb6267cf30539ff3d6dd9a8b94ed288e02a875450000ab9dbd573  donnees.js
 13565dab8989636dd1095ebc371ac3cb55bc3477ab3df7c973c4a80499eae288  theme-init.js
