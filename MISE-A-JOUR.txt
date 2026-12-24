@@ -1,5 +1,5 @@
 COACH-MASS-KVES - JOURNAL DES MISES A JOUR ET MODE D'EMPLOI
-(c) KVES - Etat au 15 novembre 2026 : version 13.8
+(c) KVES - Etat au 24 decembre 2026 : version 21.7 (Lot 3 menu Plus harmonise ; Lot 4 themes/fetes inclus depuis 21.6)
 Adresse : https://darkangeldaoud.github.io/Coach-Mass-KVES/   Depot : github.com/darkangeldaoud/Coach-Mass-KVES
 
 =====================================================================
