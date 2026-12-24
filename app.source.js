@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '21.5';
+var VERSION = '21.6';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['L\'application est maintenant en trois langues : français, anglais et arabe. Si tu utilisais la darija, elle s\'ouvre en arabe ; tu peux changer de langue dans Réglages.', 'Textes arabes corrigés, et message des notifications traduit. Tes données et tes séances ne changent pas.'];
+var NOTES = ['Nouveau moteur de thèmes saisonniers, fêtes officielles du Maroc et calendrier musulman hors ligne (réglage manuel et ajustement lunaire −1/0/+1 jour).', 'Le Royaume des Mille Étoiles s\'affiche du 17 décembre au 10 janvier ; les anciens décors restent au choix dans le menu. Tes données et tes séances ne changent pas.'];
 /* 21.3 : adresse actuelle, partagée, et adresse propre à l'application (voir movCard) */
 var OLD_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/', NEW_URL = 'https://coach-mass-kves.github.io/Coach-Mass-KVES/';
 var CD = window.CM_DATA;
@@ -379,6 +379,14 @@ document.addEventListener('change', function (ev) {
   var a = []; for (var k = 0; k < 5; k++) a.push(k === i ? v : mealMin(k));
   if (!mealTimesOk(a)) { toast('Les heures doivent rester dans l\'ordre, avec au moins 2 h d\'écart.'); render(); return; }
   P['mt' + (i + 1)] = t.value; save(); render();
+});
+
+document.addEventListener('change', function (ev) {
+  var t = ev.target;
+  if (t && t.id === 'fete-mode') {
+    try { localStorage.setItem(FETE_KEY, t.value); } catch (e) {}
+    applyFete(); render();
+  }
 });
 document.addEventListener('click', function (ev) {
   var t = ev.target.closest('[data-act=mtreset]');
@@ -1231,7 +1239,7 @@ function applyDyn(root) {
   }
 }
 try { new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (nd) { if (nd.nodeType === 1) { if (nd.hasAttribute('data-w') || nd.hasAttribute('data-d')) applyDyn({ querySelectorAll: function () { return [nd]; } }); applyDyn(nd); } }); }); syncFrame(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
-function render() {
+function render() { applyFete();
   $('#weekTag').textContent = 'Semaine ' + wkNo() + ' · ' + fmt(currentWeight()) + ' kg → ' + P.goal + ' kg';
   var map = { manuel: viewManuel, today: viewToday, train: viewTrain, meals: viewMeals, track: viewTrack, history: viewHistory, settings: viewSettings, more: viewMore, avis: viewAvis, owner: viewOwner, sources: viewSources, player: viewPlayer, sante: viewSante, confid: viewConfid, cond: viewCond, adapt: viewAdapt };
   view.innerHTML = map[tab]();
@@ -2210,20 +2218,88 @@ if (window.matchMedia) {
   try { window.matchMedia('(prefers-color-scheme: light)').addEventListener('change', function () { if (!document.documentElement.hasAttribute('data-theme')) applyTheme(true); }); } catch (e) {}
 }
 applyTheme(true);
-/* 21.0 : thème de fête temporaire, mêmes dates que les autres applis KVES ; choisi par la date de l'appareil, même hors ligne */
-var FETES = [['neige', '2026-12-17', '2026-12-24'], ['zellige', '2026-12-25', '2026-12-31'], ['feux', '2027-01-01', '2027-01-10']], FETE_KEY = 'coach-masse-fete';
-function feteJour() { var d = dstr(new Date()), f = FETES.filter(function (x) { return d >= x[1] && d <= x[2]; })[0]; return f ? f[0] : null; }
-function feteOk() { try { return localStorage.getItem(FETE_KEY) !== '0'; } catch (e) { return true; } }
+/* 21.6 : Lot 4 — moteur commun de thèmes saisonniers, fêtes officielles marocaines et calendrier musulman hors ligne */
+var KF = window.KVES_FETES;
+var FETES = KF ? KF.FETES : [['neige', '12-17', '12-24'], ['zellige', '12-25', '12-31'], ['feux', '01-01', '01-10']];
+var FETE_KEY = 'coach-masse-fete', FETE_OFF_KEY = 'coach-masse-fete-offset';
+var FETE_VOEUX = {
+  'fete.v.printemps': "L'Éveil des jardins royaux",
+  'fete.v.ete': "L'Empire des jardins solaires",
+  'fete.v.automne': "Les Palais d'ambre",
+  'fete.v.hiver': "Le Palais de cristal",
+  'fete.v.ramadan': "Ramadan Mubarak",
+  'fete.v.aid_fitr': "Aïd Mubarak",
+  'fete.v.aid_adha': "Aïd al-Adha Mubarak",
+  'fete.v.moharrem': "Bonne année hégirienne",
+  'fete.v.mawlid': "Mawlid Mubarak",
+  'fete.v.yennayer': "Bonne année amazighe — Yennayer",
+  'fete.v.mille_etoiles': "Le Royaume des Mille Étoiles",
+  'fete.v.maroc': "Royaume du Maroc — Héritage et fierté",
+  'fete.v.neige': "Bonnes fêtes de fin d'année",
+  'fete.v.zellige': "Bonnes fêtes de fin d'année",
+  'fete.v.feux': "Bonne année !",
+  'fete.fin': "Bonnes fêtes de fin d'année",
+  'fete.an': "Bonne année !",
+  'fete.maroc.manifeste': "Manifeste de l'Indépendance",
+  'fete.maroc.trone': "Fête du Trône",
+  'fete.maroc.oued': "Récupération de Oued Eddahab",
+  'fete.maroc.revolution': "Révolution du Roi et du Peuple",
+  'fete.maroc.jeunesse': "Fête de la Jeunesse",
+  'fete.maroc.unite': "Fête de l'Unité",
+  'fete.maroc.marche': "Marche Verte",
+  'fete.maroc.independance': "Fête de l'Indépendance"
+};
+var FETE_LABELS = [
+  ['printemps', "Printemps — Jardins royaux"],
+  ['ete', "Été — Jardins solaires"],
+  ['automne', "Automne — Palais d'ambre"],
+  ['hiver', "Hiver — Palais de cristal"],
+  ['ramadan', "Ramadan — Lanternes"],
+  ['aid_fitr', "Aïd al-Fitr"],
+  ['aid_adha', "Aïd al-Adha"],
+  ['moharrem', "1er Moharrem"],
+  ['mawlid', "Mawlid"],
+  ['maroc', "Fête nationale marocaine"],
+  ['yennayer', "Yennayer (14 janvier)"],
+  ['mille_etoiles', "Nouvel An — Mille Étoiles"],
+  ['neige', "Fin d'année — Neige"],
+  ['zellige', "Fin d'année — Zellige"],
+  ['feux', "Nouvel An — Feux"]
+];
+function feteRawMode() { try { return KF ? KF.normalizeMode(localStorage.getItem(FETE_KEY)) : (localStorage.getItem(FETE_KEY) === '0' ? 'off' : 'auto'); } catch (e) { return 'auto'; } }
+function feteOffset() { try { return KF ? KF.normalizeOffset(localStorage.getItem(FETE_OFF_KEY)) : 0; } catch (e) { return 0; } }
+function feteState() { return KF ? KF.resolve(new Date(), { mode: feteRawMode(), offset: feteOffset() }) : { key: null, mode: 'off', voeu: null }; }
+function feteJour() { return KF ? KF.resolveAuto(new Date(), { offset: feteOffset() }).key : null; }
+function feteOk() { return feteRawMode() !== 'off'; }
 function applyFete() {
-  var k = feteOk() ? feteJour() : null, r = document.documentElement, v = $('#fetev'), tx = k === 'feux' ? 'Bonne année 2027' : 'Bonnes fêtes de fin d\'année';
+  var st = feteState(), k = st.key, r = document.documentElement, v = $('#fetev'), tx = st.voeu && FETE_VOEUX[st.voeu] ? FETE_VOEUX[st.voeu] : '';
   if (k) r.setAttribute('data-fete', k); else r.removeAttribute('data-fete');
   if (v) { v.hidden = !k; if (v.getAttribute('data-k') !== tx) { v.setAttribute('data-k', tx); v.textContent = tx; } }
 }
 document.addEventListener('visibilitychange', function () { if (!document.hidden) applyFete(); });
+window.addEventListener('pageshow', function () { applyFete(); });
 applyFete();
 function feteSeg() {
-  if (!feteJour()) return '';
-  return '<div class="seg" role="group" aria-label="Thème de fête">' + [['1', 'Thème de fête : oui'], ['0', 'Thème de fête : non']].map(function (x) { return '<button data-act="fete" data-v="' + x[0] + '" class="' + (feteOk() === (x[0] === '1') ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><p class="small">Décor jusqu\'au 10 janvier 2027, puis retour automatique au thème habituel.</p>';
+  var raw = feteRawMode(), off = feteOffset(), st = feteState();
+  var badge = st.mode === 'off' ? 'Désactivé' : (st.mode === 'manual' ? 'Manuel' : 'Automatique');
+  var opt = function (val, lbl) { return '<option value="' + val + '"' + (raw === val ? ' selected' : '') + '>' + lbl + '</option>'; };
+  var saisons = FETE_LABELS.slice(0, 4).map(function (x) { return opt(x[0], x[1]); }).join('');
+  var fetes = FETE_LABELS.slice(4).map(function (x) { return opt(x[0], x[1]); }).join('');
+  return '<div id="fete-card"><div class="frow"><b>Thème de fête</b><span id="fete-state">' + badge + '</span></div>' +
+    '<label for="fete-mode" class="small">Thème affiché</label>' +
+    '<select id="fete-mode" data-act="fete-mode" aria-label="Thème affiché">' +
+      opt('auto', 'Automatique (saisons et fêtes)') +
+      opt('season', 'Saison actuelle') +
+      '<optgroup label="Saisons">' + saisons + '</optgroup>' +
+      '<optgroup label="Fêtes et célébrations">' + fetes + '</optgroup>' +
+      opt('off', 'Désactiver les décorations') +
+    '</select>' +
+    '<p class="small">Ajustement lunaire (jours)</p>' +
+    '<div class="seg" role="group" aria-label="Ajustement lunaire (jours)">' +
+      [-1, 0, 1].map(function (n) { return '<button data-act="fete-off" data-v="' + n + '" class="' + (off === n ? 'on' : '') + '">' + (n > 0 ? '+1' : '' + n) + '</button>'; }).join('') +
+    '</div>' +
+    '<p class="small">Change automatiquement selon la saison, les fêtes officielles du Maroc et le calendrier musulman (hors ligne). Le choix manuel reste actif jusqu\'au retour à Automatique.</p>' +
+    '<p class="small">Décoratif uniquement : dates calculées selon le calendrier Umm al-Qura (peut différer d\'un jour de l\'observation officielle au Maroc).</p></div>';
 }
 function themeCard() {
   var th = themeNow();
@@ -2410,6 +2486,7 @@ document.addEventListener('click', function (ev) {
   if (!t) return;
   var a = t.getAttribute('data-act'), id = t.getAttribute('data-id'), v = t.getAttribute('data-v');
   if (a === 'fete') { try { localStorage.setItem(FETE_KEY, v); } catch (e) {} applyFete(); render(); return; }
+  if (a === 'fete-off') { try { localStorage.setItem(FETE_OFF_KEY, v); } catch (e) {} applyFete(); render(); return; }
   if (a === 'theme') { P.theme = v; P.themeAuto = v === 'auto'; save(); applyTheme(); render(); return; }
   if (a === 'lang') { if (LANGS[v]) { P.lang = v; save(); (VQ&&VQ.then?VQ:Promise.resolve()).then(function(){location.reload();},function(){location.reload();}); } return; }
   if (a === 'budget') { P.budget = v === 'serre' ? 'serre' : 'normal'; save(); render(); return; }
