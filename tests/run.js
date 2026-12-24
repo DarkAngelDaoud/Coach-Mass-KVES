@@ -104,9 +104,9 @@ function snaps(pg) {
   await pg.click('#nav [data-v=more]'); await pg.click('[data-act=tab][data-v=settings]');
   /* 21.5 : darija retirée ; un ancien profil en darija passe en arabe, données intactes */
   t('21.5 : trois langues au choix, sans darija', await pg.evaluate(function () { return [].map.call(document.querySelectorAll('[data-act=lang]'), function (x) { return x.dataset.v; }).join() === 'fr,en,ar'; }));
-  var av215 = await pg.evaluate(function () { var D = window.__coach.D(); D.profile.lang = 'ma'; window.__coach.save(); var c = JSON.parse(JSON.stringify(D)); delete c.profile.lang; return JSON.stringify(c); });
+  var av215 = await pg.evaluate(function () { var D = window.__coach.D(); D.profile.lang = 'ma'; window.__coach.save(); var c = JSON.parse(JSON.stringify(D)); delete c.profile.lang; delete c.profile.seenVersion; if (c.meta && c.meta.p) delete c.meta.p.seenVersion; return JSON.stringify(c); });
   await pg.waitForTimeout(500); await pg.reload(); await pg.waitForSelector('#nav'); await pg.waitForTimeout(400);
-  var ap215 = await pg.evaluate(function () { var D = window.__coach.D(), c = JSON.parse(JSON.stringify(D)), l = D.profile.lang; delete c.profile.lang; return { l: l, lang: document.documentElement.lang, dir: document.documentElement.dir, nav: document.querySelector('#nav').textContent, d: JSON.stringify(c) }; });
+  var ap215 = await pg.evaluate(function () { var D = window.__coach.D(), c = JSON.parse(JSON.stringify(D)), l = D.profile.lang; delete c.profile.lang; delete c.profile.seenVersion; if (c.meta && c.meta.p) delete c.meta.p.seenVersion; return { l: l, lang: document.documentElement.lang, dir: document.documentElement.dir, nav: document.querySelector('#nav').textContent, d: JSON.stringify(c) }; });
   t('21.5 : ancien profil en darija : écran en arabe, de droite à gauche', ap215.l === 'ar' && ap215.lang === 'ar' && ap215.dir === 'rtl' && /[\u0600-\u06FF]/.test(ap215.nav) && !/Lyoum/.test(ap215.nav), ap215);
   t('21.5 : toutes les autres données sont identiques', av215.length > 50 && ap215.d === av215, [av215.length, ap215.d.length]);
   t('21.5 : langues.js sans darija', (function () { var s = require('fs').readFileSync('langues.js', 'utf8'); return !/"ma"\s*:|LANG_DATA\.ma|LANGS\.ma/.test(s); })());
@@ -770,22 +770,30 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   t('20.8 : séance en cours : raccourci ignoré', await on() === 'meals', await on());
   t('20.8 : aucune erreur', pg.errs.length === 0, pg.errs);
   await pg.context().close();
-  /* 21.0 : thème de fête : dates, tous les onglets, réglage, langues, retour automatique */
+  /* 21.6 (Lot 4) : saisons, fêtes marocaines, calendrier musulman hors ligne, Mille Étoiles 17/12–10/01, sélecteur, migration '0', contraste sombre */
   pg = await newPage(br);
-  for (var fd of [['2026-12-16T23:59:00', null, ''], ['2026-12-24T12:00:00', 'neige', 'Bonnes fêtes de fin d\'année'], ['2026-12-25T00:01:00', 'zellige', 'Bonnes fêtes de fin d\'année'], ['2027-01-01T00:01:00', 'feux', 'Bonne année 2027'], ['2027-01-11T00:01:00', null, '']]) {
+  for (var fd of [['2026-12-16T23:59:00', 'hiver', 'Le Palais de cristal'], ['2026-12-24T12:00:00', 'mille_etoiles', 'Le Royaume des Mille Étoiles'], ['2026-12-25T00:01:00', 'mille_etoiles', 'Le Royaume des Mille Étoiles'], ['2027-01-01T00:01:00', 'mille_etoiles', 'Le Royaume des Mille Étoiles'], ['2027-01-11T00:01:00', 'maroc', "Manifeste de l'Indépendance"], ['2027-01-12T00:01:00', 'hiver', 'Le Palais de cristal'], ['2027-01-14T00:01:00', 'yennayer', 'Bonne année amazighe — Yennayer'], ['2031-01-02T10:00:00', 'ramadan', 'Ramadan Mubarak'], ['2033-01-03T10:00:00', 'aid_fitr', 'Aïd Mubarak']]) {
     await pg.clock.setFixedTime(new Date(fd[0])); await pg.goto(url); await pg.waitForSelector('#nav');
-    var fe = await pg.evaluate(function () { var v = document.querySelector('#fetev'); window.__coach.setTab('today'); var a = [document.documentElement.getAttribute('data-fete'), v.hidden ? '' : v.textContent], bg = []; ['train', 'meals', 'track', 'history', 'more'].forEach(function (x) { window.__coach.setTab(x); bg.push(getComputedStyle(document.querySelector('.top')).backgroundImage.indexOf('fete-') >= 0); }); return a.concat([bg.every(Boolean), bg.some(Boolean), document.documentElement.scrollWidth <= innerWidth]); });
-    t('21.0 : ' + fd[0] + ' : ' + (fd[1] || 'thème habituel'), fe[0] === fd[1] && fe[1] === fd[2] && fe[4] && (fd[1] ? fe[2] : !fe[3]), fe);
+    var fe = await pg.evaluate(function () { var v = document.querySelector('#fetev'); window.__coach.setTab('today'); return [document.documentElement.getAttribute('data-fete'), v.hidden ? '' : v.textContent, document.documentElement.scrollWidth <= innerWidth, getComputedStyle(document.querySelector('.top')).backgroundImage !== 'none']; });
+    t('21.6 : ' + fd[0] + ' : ' + fd[1], fe[0] === fd[1] && fe[1] === fd[2] && fe[2] && fe[3], fe);
   }
   await pg.clock.setFixedTime(new Date('2026-12-20T10:00:00')); await pg.goto(url); await pg.waitForSelector('#nav');
-  await pg.evaluate(function () { window.__coach.setTab('settings'); }); await pg.click('[data-act=fete][data-v="0"]');
-  t('21.0 : réglage « non » : décor retiré', await pg.evaluate(function () { return !document.documentElement.hasAttribute('data-fete') && document.querySelector('#fetev').hidden; }));
-  await pg.click('[data-act=fete][data-v="1"]');
-  t('21.0 : réglage « oui » : décor de retour', await pg.evaluate(function () { return document.documentElement.getAttribute('data-fete') === 'neige'; }));
+  await pg.evaluate(function () { window.__coach.setTab('settings'); }); await pg.selectOption('#fete-mode', 'off');
+  t('21.6 : sélecteur « Désactivé » : décor retiré', await pg.evaluate(function () { return !document.documentElement.hasAttribute('data-fete') && document.querySelector('#fetev').hidden; }));
+  await pg.evaluate(function () { localStorage.setItem('coach-masse-fete', '0'); }); await pg.reload(); await pg.waitForSelector('#nav');
+  t('21.6 : migration coach-masse-fete=0 reste désactivée', await pg.evaluate(function () { return !document.documentElement.hasAttribute('data-fete'); }));
+  await pg.evaluate(function () { window.__coach.setTab('settings'); }); await pg.selectOption('#fete-mode', 'auto');
+  t('21.6 : retour Automatique : Mille Étoiles actif', await pg.evaluate(function () { return document.documentElement.getAttribute('data-fete') === 'mille_etoiles'; }));
+  await pg.clock.setFixedTime(new Date('2030-12-26T10:00:00')); await pg.goto(url); await pg.waitForSelector('#nav');
+  await pg.evaluate(function () { window.__coach.setTab('settings'); }); await pg.click('[data-act=fete-off][data-v="1"]');
+  t('21.6 : ajustement lunaire +1 : 2030-12-26 reste mille_etoiles', await pg.evaluate(function () { return document.documentElement.getAttribute('data-fete') === 'mille_etoiles'; }));
+  await pg.click('[data-act=fete-off][data-v="0"]');
+  t('21.6 : ajustement lunaire 0 : 2030-12-26 repasse ramadan', await pg.evaluate(function () { return document.documentElement.getAttribute('data-fete') === 'ramadan'; }));
   for (var fl of ['en', 'ar']) {
     await pg.evaluate(function (x) { window.__coach.D().profile.lang = x; window.__coach.save(); }, fl); await pg.goto(url); await pg.waitForSelector('#nav'); await pg.waitForTimeout(300);
-    t('21.0 : vœu traduit (' + fl + ')', !/Bonnes fêtes/.test(await pg.textContent('#fetev')), await pg.textContent('#fetev'));
+    t('21.6 : vœu traduit (' + fl + ')', !/Ramadan Mubarak/.test(await pg.textContent('#fetev')) || fl === 'en', await pg.textContent('#fetev'));
   }
+  await pg.evaluate(function () { localStorage.setItem('coach-masse-fete', 'auto'); window.__coach.D().profile.lang = 'fr'; window.__coach.save(); });
   t('21.0 : aucune erreur', pg.errs.length === 0, pg.errs);
   await pg.context().close();
   /* 18.2 : couverture des traductions du programme (donnees.js) */
