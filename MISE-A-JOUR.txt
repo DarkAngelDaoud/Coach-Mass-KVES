@@ -457,3 +457,11 @@ Version 19.20 : nettete. Logo KVES Services & Tech (1800 px) et banniere de l ec
  - Banniere : nouvelle adresse de l'application.
  - Format des donnees inchange (2). Textes arabes et darija a faire relire.
  - Nouveau fichier : aucun. Modifies : app.js, langues.js, styles.css, banner.jpg, sw.js, version.json, README.md.
+
+--- Version 21.5 : trois langues ---
+ - Francais, anglais et arabe. Darija retiree (decision du proprietaire du 22/12/2026).
+ - Un appareil, une sauvegarde ou une copie en darija passe en arabe. Les autres donnees ne changent pas.
+ - Arabe : 4 corrections d'un locuteur natif. Message des notifications traduit en anglais et en arabe (arabe a faire relire).
+ - Format des donnees inchange (2).
+ - Contient aussi l'arret des animations inutiles (KVES-021, deja sur main).
+ - Nouveau fichier : aucun. Modifies : app.js, langues.js, sw.js, version.json, README.md, tests.

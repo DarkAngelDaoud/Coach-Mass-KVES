@@ -39,7 +39,7 @@ Résultats / preuves :
 - [ ] `node securite.js` termine sans alerte. Le workflow `securite` vérifie aussi `SIGNATURE-KVES.sig` avec `node outils/verifier.js` : toute modification du contenu signé doit être signée par le propriétaire avant que ce contrôle puisse réussir; aucun agent ne réalise cette signature.
 - [ ] Si l'application change, vérifier la cohérence de `VERSION` et `NOTES` dans `app.source.js`, de `version.json`, du nom de cache dans `sw.js`, de la version dans `README.md` et des consignes de `MISE-A-JOUR.txt`.
 - [ ] `app.js` est généré par `build.js` et n'est jamais modifié manuellement; modifier la source prévue puis régénérer selon la procédure du dépôt.
-- [ ] Les textes modifiés sont présents et cohérents dans les quatre langues.
+- [ ] Les textes modifiés sont présents et cohérents dans les trois langues.
 
 ## Revue et fusion
 
