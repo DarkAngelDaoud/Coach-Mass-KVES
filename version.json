@@ -1,7 +1,7 @@
 {
- "version": "21.4",
+ "version": "21.5",
  "notes": [
-  "Menu Plus refait : des rubriques courtes, une icône par ligne, et une carte pour découvrir le site de Coach-Mass.",
-  "Sur ordinateur, la navigation est à droite ; sur mobile, elle reste toujours en bas. Tes données ne changent pas."
+  "L'application est maintenant en trois langues : français, anglais et arabe. Si tu utilisais la darija, elle s'ouvre en arabe ; tu peux changer de langue dans Réglages.",
+  "Textes arabes corrigés, et message des notifications traduit. Tes données et tes séances ne changent pas."
  ]
 }

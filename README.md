@@ -4,7 +4,7 @@
 
 Un coach de poche pour prendre du muscle et du poids à la maison, sans salle de sport, sans compte et sans connexion internet.
 
-Version 21.4 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
+Version 21.5 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
 
 **[Ouvrir l'application](https://coach-mass-kves.github.io/Coach-Mass-KVES/)** · [Découvrir en images et en vidéo](https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/) · [Dépôt de publication](https://github.com/Coach-Mass-KVES/Coach-Mass-KVES)
 
@@ -198,6 +198,7 @@ Chaque fichier source porte la marque `© KVES · Coach-Mass-KVES`, qui apparaî
 | 21.2 | Clair par défaut, navigation à gauche sur ordinateur, noms de fichiers en -O ou -M |
 | 21.3 | Déménagement guidé vers une adresse propre à l'application |
 | 21.4 | Menu Plus en rubriques, carte vitrine, navigation à droite sur ordinateur et toujours en bas sur mobile |
+| 21.5 | Trois langues : français, anglais, arabe ; un appareil en darija passe en arabe ; textes arabes corrigés, message des notifications traduit |
 | 20.9 | Thème aligné sur Auto Manag KVES : fond clair uni, progression du poids en jauge |
 | 20.8 | Raccourcis de l'icône (séance, repas, suivi) et fiche d'installation complète avec captures |
 | 20.7 | Contrôle renforcé des données importées (sauvegarde, synchronisation, copies) |
@@ -356,7 +357,7 @@ Le projet est une application web statique : du HTML, du CSS et du JavaScript, s
 | `logo-kves.svg` | Logo KVES Services & Tech vectoriel (page À propos), couvert par la signature |
 | `outils/SIGNER-KVES.html` | Outil PRIVÉ hors ligne, volontairement absent du dépôt : crée la clé et signe chaque version |
 | `kves-cle-publique.txt`, `SIGNATURE-KVES.sig` | Clé publique et signature de la version (créés par l'outil, mis en ligne avec le site) |
-| `langues.js` | Traductions (anglais, arabe, darija), lisible, chargé avant `app.js` |
+| `langues.js` | Traductions (anglais, arabe), lisible, chargé avant `app.js` |
 | `tests/run.js` | Tests automatiques : `node tests/run.js` |
 | `styles.css` | Styles, thèmes clair et sombre, adaptation portrait et paysage |
 | `banner.jpg` | Bannière du projet (README et Plus > À propos) |

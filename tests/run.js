@@ -102,9 +102,14 @@ function snaps(pg) {
   await pg.click('#nav [data-v=more]'); await pg.click('[data-act=tab][data-v=settings]');
   await Promise.all([pg.waitForNavigation(), pg.click('[data-act=lang][data-v=fr]')]); await pg.waitForSelector('#nav');
   await pg.click('#nav [data-v=more]'); await pg.click('[data-act=tab][data-v=settings]');
-  await Promise.all([pg.waitForNavigation(), pg.click('[data-act=lang][data-v=ma]')]); await pg.waitForSelector('#nav');
-  var navMa = await pg.textContent('#nav'); await pg.click('#nav [data-v=meals]'); var mMa = await pg.textContent('#view');
-  t('langue : darija (écriture latine, de gauche à droite)', navMa.includes('Lyoum') && navMa.includes('Taqaddum') && mMa.includes('Lista dyal l-mchtariyat') && (await pg.evaluate(function () { return document.documentElement.dir; })) !== 'rtl', navMa);
+  /* 21.5 : darija retirée ; un ancien profil en darija passe en arabe, données intactes */
+  t('21.5 : trois langues au choix, sans darija', await pg.evaluate(function () { return [].map.call(document.querySelectorAll('[data-act=lang]'), function (x) { return x.dataset.v; }).join() === 'fr,en,ar'; }));
+  var av215 = await pg.evaluate(function () { var D = window.__coach.D(); D.profile.lang = 'ma'; window.__coach.save(); var c = JSON.parse(JSON.stringify(D)); delete c.profile.lang; return JSON.stringify(c); });
+  await pg.waitForTimeout(500); await pg.reload(); await pg.waitForSelector('#nav'); await pg.waitForTimeout(400);
+  var ap215 = await pg.evaluate(function () { var D = window.__coach.D(), c = JSON.parse(JSON.stringify(D)), l = D.profile.lang; delete c.profile.lang; return { l: l, lang: document.documentElement.lang, dir: document.documentElement.dir, nav: document.querySelector('#nav').textContent, d: JSON.stringify(c) }; });
+  t('21.5 : ancien profil en darija : écran en arabe, de droite à gauche', ap215.l === 'ar' && ap215.lang === 'ar' && ap215.dir === 'rtl' && /[\u0600-\u06FF]/.test(ap215.nav) && !/Lyoum/.test(ap215.nav), ap215);
+  t('21.5 : toutes les autres données sont identiques', av215.length > 50 && ap215.d === av215, [av215.length, ap215.d.length]);
+  t('21.5 : langues.js sans darija', (function () { var s = require('fs').readFileSync('langues.js', 'utf8'); return !/"ma"\s*:|LANG_DATA\.ma|LANGS\.ma/.test(s); })());
   await pg.click('#nav [data-v=more]'); await pg.click('[data-act=tab][data-v=settings]');
   await Promise.all([pg.waitForNavigation(), pg.click('[data-act=lang][data-v=fr]')]); await pg.waitForSelector('#nav');
   await pg.click('#nav [data-v=more]'); await pg.click('[data-act=tab][data-v=settings]');
@@ -777,7 +782,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   t('21.0 : réglage « non » : décor retiré', await pg.evaluate(function () { return !document.documentElement.hasAttribute('data-fete') && document.querySelector('#fetev').hidden; }));
   await pg.click('[data-act=fete][data-v="1"]');
   t('21.0 : réglage « oui » : décor de retour', await pg.evaluate(function () { return document.documentElement.getAttribute('data-fete') === 'neige'; }));
-  for (var fl of ['en', 'ar', 'ma']) {
+  for (var fl of ['en', 'ar']) {
     await pg.evaluate(function (x) { window.__coach.D().profile.lang = x; window.__coach.save(); }, fl); await pg.goto(url); await pg.waitForSelector('#nav'); await pg.waitForTimeout(300);
     t('21.0 : vœu traduit (' + fl + ')', !/Bonnes fêtes/.test(await pg.textContent('#fetev')), await pg.textContent('#fetev'));
   }
@@ -786,13 +791,13 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   /* 18.2 : couverture des traductions du programme (donnees.js) */
   pg = await newPage(br); await pg.goto(url); await pg.waitForSelector('#nav');
   var cov = await pg.evaluate(function () {
-    var LD = {}, strs = {}, miss = { en: [], ar: [], ma: [] };
+    var LD = {}, strs = {}, miss = { en: [], ar: [] };
     window.CM_I18N(LD, function (fr, en) { var parts = fr.split(/\{\d+\}/), keys = (fr.match(/\{\d+\}/g) || []), src = '^'; parts.forEach(function (p, i) { src += p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); if (i < keys.length) src += '(.+?)'; }); return { re: new RegExp(src + '$'), en: en }; }, {});
     (function walk(o) { if (typeof o === 'string') { if (/[A-Za-zÀ-ÿ]{3,}/.test(o) && !/^[a-z][A-Za-z0-9]*$/.test(o)) strs[o] = 1; } else if (Array.isArray(o)) o.forEach(walk); else if (o && typeof o === 'object') Object.keys(o).forEach(function (k) { walk(o[k]); }); })(window.CM_DATA);
-    Object.keys(strs).forEach(function (s) { ['en', 'ar', 'ma'].forEach(function (l) { var d = LD[l]; if (!(Object.prototype.hasOwnProperty.call(d.w, s) || d.p.some(function (p) { return p.re.test(s); }))) miss[l].push(s); }); });
+    Object.keys(strs).forEach(function (s) { ['en', 'ar'].forEach(function (l) { var d = LD[l]; if (!(Object.prototype.hasOwnProperty.call(d.w, s) || d.p.some(function (p) { return p.re.test(s); }))) miss[l].push(s); }); });
     return { n: Object.keys(strs).length, miss: miss };
   });
-  t('traductions : tout texte du programme (' + cov.n + ') est traduit en anglais, arabe et darija', cov.n > 200 && !cov.miss.en.length && !cov.miss.ar.length && !cov.miss.ma.length, [cov.miss.en.slice(0, 3), cov.miss.ar.length, cov.miss.ma.length]);
+  t('traductions : tout texte du programme (' + cov.n + ') est traduit en anglais et arabe', cov.n > 200 && !cov.miss.en.length && !cov.miss.ar.length, [cov.miss.en.slice(0, 3), cov.miss.ar.length]);
   await pg.context().close();
   /* 17.9 : export de photos chiffré */
   var jpg79 = (await (async function () { var pp = await br.newPage(); var u = await pp.evaluate(function () { var c = document.createElement('canvas'); c.width = 40; c.height = 40; var x = c.getContext('2d'); x.fillStyle = '#3a7'; x.fillRect(0, 0, 40, 40); return c.toDataURL('image/jpeg'); }); await pp.close(); return u; })());
@@ -1474,7 +1479,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   /* 14.9 : carte Légal en liste */
   pg = await newPage(br); await pg.goto(url); await pg.click('#nav [data-v=more]');
   t('19.4 : À propos affiche les droits réservés au nom du titulaire', await pg.evaluate(function () { var c = document.querySelector('#copyr'); return !!c && c.textContent === '© 2026 Ernest Stéphane VONDO (KVES Services & Tech). Tous droits réservés.' && !!c.closest('.card') && c.closest('.card').querySelector('h2').textContent === 'À propos'; }));
-  t('19.4 : mention traduite en anglais, arabe et darija', (require('fs').readFileSync('langues.js', 'utf8').split('© 2026 Ernest Stéphane VONDO (KVES Services & Tech). ').length - 1) === 6);
+  t('19.4 : mention traduite en anglais et arabe', (require('fs').readFileSync('langues.js', 'utf8').split('© 2026 Ernest Stéphane VONDO (KVES Services & Tech). ').length - 1) === 4);
   t('légal : 3 lignes de liste, sous À propos', await pg.evaluate(function () {
     var cs = [].slice.call(document.querySelectorAll('#view .card')), l = cs.filter(function (c) { return c.querySelector('h2') && c.querySelector('h2').textContent === 'Légal'; })[0], a = cs.filter(function (c) { return c.querySelector('h2') && c.querySelector('h2').textContent === 'À propos'; })[0];
     return !!l && !!a && l.querySelectorAll('.linkrow').length === 3 && cs.indexOf(l) > cs.indexOf(a) && !l.querySelector('.btn');
@@ -1750,7 +1755,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
     var n = document.querySelector('#nav').getBoundingClientRect(), m = document.querySelector('#view').getBoundingClientRect(), e = document.querySelector('.top').getBoundingClientRect(), B = [].map.call(document.querySelectorAll('#nav button'), function (x) { return x.getBoundingClientRect(); });
     return { l: n.left, r: document.documentElement.clientWidth - n.right, h: n.height, nl: n.left, nr: n.right, ml: Math.min(m.left, e.left), mr: Math.max(m.right, e.right), bas: Math.round(n.bottom) === innerHeight, col: B.every(function (x, i) { return !i || x.top >= B[i - 1].bottom - 1; }), haut: B.every(function (x) { return x.height >= 44; }), sc: document.documentElement.scrollWidth <= document.documentElement.clientWidth };
   }); };
-  for (var lg of ['fr', 'en', 'ma', 'ar']) {
+  for (var lg of ['fr', 'en', 'ar']) {
     if (lg !== 'fr') { await pc.setViewportSize({ width: 1280, height: 800 }); await pc.click('#nav [data-v=more]'); await pc.click('[data-act=tab][data-v=settings]'); await Promise.all([pc.waitForNavigation(), pc.click('[data-act=lang][data-v=' + lg + ']')]); await pc.waitForTimeout(1500); }
     var malg = [];
     for (var wg of [1024, 1280, 1920]) for (var hg of [500, 800]) { await pc.setViewportSize({ width: wg, height: hg }); for (var og of ['today', 'train', 'meals', 'track', 'history', 'more']) { await pc.click('#nav [data-v=' + og + ']'); var gg = await geo(); if (!(gg.h === hg && gg.col && gg.haut && gg.sc && gg.r === 0 && gg.mr <= gg.nl)) malg.push([wg, hg, og, gg]); } }
@@ -1769,7 +1774,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
 
   var tete = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), ici = (tete.match(/(?:canonical" href|og:url" content|og:image" content|twitter:image" content)="https:\/\/coach-mass-kves\.github\.io\/Coach-Mass-KVES\/(?:share\.jpg)?"/g) || []).length;
   t('21.3 : adresse officielle et image de partage à la nouvelle adresse', ici === 4 && !/darkangeldaoud\.github\.io/.test(tete), ici);
-  /* 21.4 : menu Plus commun, volets repliés, carte vitrine, 4 langues */
+  /* 21.4 : menu Plus commun, volets repliés, carte vitrine, 3 langues */
   var mp = await newPage(br, { closed: true }); await mp.goto(url); await mp.click('#nav [data-v=more]'); await mp.waitForTimeout(400);
   t('21.4 : menu Plus : 4 rubriques, volets repliés au départ', await mp.evaluate(function () { return document.querySelectorAll('.mgrp').length === 4 && document.querySelectorAll('.mdet').length >= 4 && !document.querySelector('.mdet[open]'); }));
   t('21.4 : chaque ligne a une icône et au moins 44 px', await mp.evaluate(function () { return [].every.call(document.querySelectorAll('.mrow, .mdet > summary'), function (x) { return x.querySelector('.mic svg path, .mic svg circle, .mic svg rect') && x.getBoundingClientRect().height >= 44; }); }));
@@ -1777,7 +1782,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   t('21.4 : À propos : bannière, logo KVES et signature visibles', await mp.isVisible('.abn') && await mp.isVisible('.klogo') && await mp.isVisible('#sigstat'));
   await mp.click('.mdet[data-sec="Légal"] > summary'); await mp.click('[data-act=tab][data-v=cond]'); await mp.click('.back[data-v=more]'); await mp.waitForTimeout(200);
   t('21.4 : au retour, le volet reste ouvert', await mp.evaluate(function () { return document.querySelector('.mdet[data-sec="Légal"]').open; }));
-  for (var ml of ['en', 'ar', 'ma']) { await mp.evaluate(function (l) { window.__coach.D().profile.lang = l; window.__coach.save && window.__coach.save(); }, ml); await mp.click('#nav [data-v=more]'); await mp.click('[data-act=tab][data-v=settings]'); await mp.evaluate(function () { document.querySelectorAll('details').forEach(function (d) { d.open = true; }); }); await Promise.all([mp.waitForNavigation(), mp.click('[data-act=lang][data-v=' + ml + ']')]); await mp.waitForSelector('#nav'); await mp.click('#nav [data-v=more]'); await mp.waitForTimeout(500);
+  for (var ml of ['en', 'ar']) { await mp.evaluate(function (l) { window.__coach.D().profile.lang = l; window.__coach.save && window.__coach.save(); }, ml); await mp.click('#nav [data-v=more]'); await mp.click('[data-act=tab][data-v=settings]'); await mp.evaluate(function () { document.querySelectorAll('details').forEach(function (d) { d.open = true; }); }); await Promise.all([mp.waitForNavigation(), mp.click('[data-act=lang][data-v=' + ml + ']')]); await mp.waitForSelector('#nav'); await mp.click('#nav [data-v=more]'); await mp.waitForTimeout(500);
     var mt = await mp.textContent('#view'); for (var mw of [320, 412, 1280]) { await mp.setViewportSize({ width: mw, height: 900 }); t('21.4 : menu Plus ' + ml + ' ' + mw + ' px : traduit, sans débordement', !/Mon programme|Sécurité|Découvrir|Voir le site|Ton corps/.test(mt) && await mp.evaluate(function () { return document.documentElement.scrollWidth <= innerWidth; }), mt.slice(0, 200)); } await mp.setViewportSize({ width: 412, height: 915 }); }
   t('21.4 : aucune erreur', mp.errs.length === 0, mp.errs); await mp.context().close();
   /* 21.3 : déménagement entre deux adresses réelles, servies ici depuis le dossier */

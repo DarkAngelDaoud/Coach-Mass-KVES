@@ -9,7 +9,7 @@ Application web installable (PWA), hors ligne, sans serveur ni dépendance d'ex�
 | `index.html` | Page unique, CSP stricte (`default-src 'self'`, pas de style ni de script en ligne), métadonnées de partage |
 | `theme-init.js` | Applique le thème (clair/sombre) avant l'affichage, pour éviter un flash |
 | `avis-config.js` | Clé publique de la Boîte à avis (messages chiffrés) et contacts |
-| `langues.js` | Textes : français (référence) → anglais, arabe, darija (écriture latine) |
+| `langues.js` | Textes : français (référence) → anglais, arabe |
 | `donnees.js` | Données fixes `window.CM_DATA` : exercices, figures animées, repas, courses, muscles |
 | `app.source.js` | Code de l'application, lisible, c'est LE fichier à modifier |
 | `app.js` | Généré par `node build.js` (minifié par terser) : ne jamais le modifier à la main |
