@@ -1,7 +1,8 @@
 {
- "version": "21.7",
+ "version": "21.9",
  "notes": [
-  "Le menu Plus est mieux rangé, avec les mêmes rubriques que les autres applications KVES.",
+  "Pendant le repos, un anneau montre les séries terminées de l'exercice et se complète à chaque série.",
+  "Textes arabes corrigés et harmonisés avec Auto-Manag.",
   "Aucune fonction supprimée et aucune donnée modifiée."
  ]
 }

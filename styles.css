@@ -648,3 +648,18 @@ button.mrow:focus-visible, .mdet > summary:focus-visible { outline-offset: -3px;
 :root[dir=rtl][data-fete=mille_etoiles] .top{background:url(fete-toits.svg) left bottom/auto 22px repeat-x,url(fete-feux.svg) left 22% top/auto 100% no-repeat,linear-gradient(225deg,#10254D,#3E1F5C)}
 :root[dir=rtl][data-fete=zellige] .top{background:url(fete-zellige.svg) left top/130px auto no-repeat,var(--fbg)}
 :root[dir=rtl][data-fete=feux] .top{background:url(fete-toits.svg) left bottom/auto 22px repeat-x,url(fete-feux.svg) left 22% top/auto 100% no-repeat,var(--fbg)}
+
+/* V21.9 : anneau des séries terminées pendant le repos */
+.resthead { display: flex; align-items: center; justify-content: center; gap: 12px; }
+.resthead .sub { margin: 0; }
+.setring { flex: none; direction: ltr; }
+.setring circle { fill: none; stroke-width: 7; }
+.setring .r0 { stroke: var(--line); }
+.setring .r1 { stroke: var(--ok); }
+.setring text { fill: var(--fg); font-size: 17px; font-weight: 800; }
+.setring .rk { fill: none; stroke: var(--ok); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: no-preference) {
+  .setring.go .r1 { transition: stroke-dasharray 0.8s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .setring.go .rk { stroke-dasharray: 60; animation: tck 0.4s 0.6s ease-out both; }
+}
+@media (orientation: landscape) and (max-height: 520px) { .setring { width: 44px; height: 44px; } }
