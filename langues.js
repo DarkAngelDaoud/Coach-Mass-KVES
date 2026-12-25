@@ -1027,7 +1027,7 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
 
 /* 21.7 : Lot 3 menu Plus harmonisé (ar à faire relire) */
 (function(){
-  var X = {"en": {"Menu Plus harmonisé (Lot 3 KVES) : fonctions métier d'abord, puis Préférences, Données et sécurité, Aide et assistance, et Application dans le même ordre sur toutes les applications.": "Harmonised More menu (KVES Lot 3): core features first, then Preferences, Data and security, Help and support, and Application in the same order across all apps.", "Aucune fonction supprimée et aucune donnée modifiée.": "No feature removed and no data changed."}, "ar": {"Menu Plus harmonisé (Lot 3 KVES) : fonctions métier d'abord, puis Préférences, Données et sécurité, Aide et assistance, et Application dans le même ordre sur toutes les applications.": "توحيد قائمة «المزيد» (الدفعة 3 من KVES): الوظائف الأساسية أولًا، ثم التفضيلات والبيانات والأمان والمساعدة والدعم والتطبيق بنفس الترتيب في جميع التطبيقات.", "Aucune fonction supprimée et aucune donnée modifiée.": "لم تُحذف أي ميزة ولم تتغيّر أي بيانات."}};
+  var X = {"en": {"Le menu Plus est mieux rangé, avec les mêmes rubriques que les autres applications KVES.": "The More menu is better organised, with the same sections as the other KVES apps.", "Aucune fonction supprimée et aucune donnée modifiée.": "No feature removed and no data changed."}, "ar": {"Le menu Plus est mieux rangé, avec les mêmes rubriques que les autres applications KVES.": "أصبحت قائمة «المزيد» أفضل تنظيمًا، بنفس الأقسام المعتمدة في تطبيقات KVES الأخرى.", "Aucune fonction supprimée et aucune donnée modifiée.": "لم تُحذف أي ميزة ولم تتغيّر أي بيانات."}};
   Object.keys(X).forEach(function (l) { if (LANG_DATA[l]) Object.keys(X[l]).forEach(function (k) { LANG_DATA[l].w[k] = X[l][k]; }); });
 })();
 };

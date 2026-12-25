@@ -1782,6 +1782,12 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
 
   var tete = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), ici = (tete.match(/(?:canonical" href|og:url" content|og:image" content|twitter:image" content)="https:\/\/coach-mass-kves\.github\.io\/Coach-Mass-KVES\/(?:share\.jpg)?"/g) || []).length;
   t('21.3 : adresse officielle et image de partage à la nouvelle adresse', ici === 4 && !/darkangeldaoud\.github\.io/.test(tete), ici);
+  /* 21.7 : NOTES de app.source.js identiques à version.json */
+  var vj217 = JSON.parse(fs.readFileSync(path.join(root, 'version.json'), 'utf8'));
+  var src217 = fs.readFileSync(path.join(root, 'app.source.js'), 'utf8');
+  var nm217 = src217.match(/var NOTES\s*=\s*(\[[^;]+\]);/);
+  var notesArr217 = nm217 ? Function('return ' + nm217[1])() : [];
+  t('21.7 : NOTES (app.source.js) identiques à version.json', vj217.version === '21.7' && JSON.stringify(notesArr217) === JSON.stringify(vj217.notes), { notesArr217, vj: vj217.notes });
   /* 21.4 : menu Plus commun, volets repliés, carte vitrine, 3 langues */
   var mp = await newPage(br, { closed: true }); await mp.goto(url); await mp.click('#nav [data-v=more]'); await mp.waitForTimeout(400);
   t('21.4 : menu Plus : 5 rubriques (Lot 3), volets repliés au départ', await mp.evaluate(function () { return [...document.querySelectorAll('.mgt')].map(function (e) { return e.textContent; }).join('|') === 'Mon programme|Préférences|Données et sécurité|Aide et assistance|Application' && document.querySelectorAll('.mdet').length >= 4 && !document.querySelector('.mdet[open]'); }));
