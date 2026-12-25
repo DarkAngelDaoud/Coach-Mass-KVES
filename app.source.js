@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '21.7';
+var VERSION = '21.8';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Le menu Plus est mieux rangé, avec les mêmes rubriques que les autres applications KVES.', 'Aucune fonction supprimée et aucune donnée modifiée.'];
+var NOTES = ['Textes arabes harmonisés avec Auto-Manag (المعلومات القانونية, حول التطبيق, rappels du calendrier).', 'Aucune fonction supprimée et aucune donnée modifiée.'];
 /* 21.3 : adresse actuelle, partagée, et adresse propre à l'application (voir movCard) */
 var OLD_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/', NEW_URL = 'https://coach-mass-kves.github.io/Coach-Mass-KVES/';
 var CD = window.CM_DATA;
