@@ -1787,7 +1787,26 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   var src217 = fs.readFileSync(path.join(root, 'app.source.js'), 'utf8');
   var nm217 = src217.match(/var NOTES\s*=\s*(\[[^;]+\]);/);
   var notesArr217 = nm217 ? Function('return ' + nm217[1])() : [];
-  t('21.7 : NOTES (app.source.js) identiques à version.json', vj217.version === '21.7' && JSON.stringify(notesArr217) === JSON.stringify(vj217.notes), { notesArr217, vj: vj217.notes });
+  t('21.7 : NOTES (app.source.js) identiques à version.json', vj217.version === '21.9' && JSON.stringify(notesArr217) === JSON.stringify(vj217.notes), { notesArr217, vj: vj217.notes });
+  /* 21.9 : anneau des séries terminées pendant le repos */
+  for (var rm219 of ['no-preference', 'reduce']) {
+    var rg = await newPage(br, { reducedMotion: rm219 }); await rg.goto(url); await rg.click('#nav [data-v=train]'); await rg.click('[data-act=start]');
+    for (var zr = 0; zr < 12 && /Échauffement/.test(await rg.textContent('#runner')); zr++) { await rg.click('#runner [data-act=skip]'); await rg.waitForTimeout(120); }
+    t('21.9 : ' + rm219 + ' : pas d\'anneau avant la fin d\'une série', await rg.$('.setring') === null);
+    var tot219 = 9;
+    for (var sr = 1; sr <= tot219; sr++) {
+      await rg.click('#runner [data-act=begin]'); await rg.waitForTimeout(150); await rg.click('#runner [data-act=stopwork]'); await rg.waitForTimeout(60);
+      var a219 = await rg.evaluate(function () { var g = document.querySelector('.setring'), c = g.querySelector('.r1'), x = g.querySelector('text'); return { go: g.classList.contains('go'), v: parseFloat(getComputedStyle(c).strokeDasharray), to: +g.getAttribute('data-to'), tx: x && x.textContent, full: !!g.querySelector('.rk'), n: +(document.querySelector('.rtop .small').textContent.match(/\/(\d+)$/) || [])[1] }; });
+      tot219 = a219.n; await rg.waitForTimeout(950);
+      var f219 = await rg.evaluate(function () { return parseFloat(getComputedStyle(document.querySelector('.setring .r1')).strokeDasharray); });
+      t('21.9 : ' + rm219 + ' : série ' + sr + ' : valeur, texte ou coche', Math.abs(f219 - sr / tot219 * 100) < 0.2 && (sr < tot219 ? a219.tx === sr + '/' + tot219 && !a219.full : a219.full && !a219.tx), [a219, f219]);
+      t('21.9 : ' + rm219 + ' : série ' + sr + (rm219 === 'reduce' ? ' : sans animation' : ' : l\'anneau se remplit'), rm219 === 'reduce' ? !a219.go && Math.abs(a219.v - a219.to) < 0.2 : a219.go && a219.v < a219.to, a219);
+      if (sr === 1 && await rg.isVisible('#runner [data-act=repm]')) { await rg.click('#runner [data-act=repm]'); await rg.waitForTimeout(60); t('21.9 : ' + rm219 + ' : corriger les répétitions ne relance pas l\'anneau', await rg.evaluate(function () { var g = document.querySelector('.setring'); return Math.abs(parseFloat(getComputedStyle(g.querySelector('.r1')).strokeDasharray) - g.getAttribute('data-to')) < 0.2; })); }
+      for (var vw219 of [[320, 640], [412, 915], [844, 390], [1280, 800]]) { await rg.setViewportSize({ width: vw219[0], height: vw219[1] }); if (sr === 1) t('21.9 : ' + vw219[0] + ' px : anneau visible, rien ne déborde', await rg.evaluate(function () { var r = document.querySelector('.setring').getBoundingClientRect(); return r.width >= 44 && r.left >= 0 && r.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth; })); }
+      await rg.setViewportSize({ width: 412, height: 915 }); if (sr < tot219) { await rg.click('#runner [data-act=skip]'); await rg.waitForTimeout(150); }
+    }
+    t('21.9 : ' + rm219 + ' : aucune erreur', rg.errs.length === 0, rg.errs); await rg.context().close();
+  }
   /* 21.4 : menu Plus commun, volets repliés, carte vitrine, 3 langues */
   var mp = await newPage(br, { closed: true }); await mp.goto(url); await mp.click('#nav [data-v=more]'); await mp.waitForTimeout(400);
   t('21.4 : menu Plus : 5 rubriques (Lot 3), volets repliés au départ', await mp.evaluate(function () { return [...document.querySelectorAll('.mgt')].map(function (e) { return e.textContent; }).join('|') === 'Mon programme|Préférences|Données et sécurité|Aide et assistance|Application' && document.querySelectorAll('.mdet').length >= 4 && !document.querySelector('.mdet[open]'); }));

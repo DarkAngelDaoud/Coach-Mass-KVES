@@ -1030,4 +1030,10 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
   var X = {"en": {"Le menu Plus est mieux rangé, avec les mêmes rubriques que les autres applications KVES.": "The More menu is better organised, with the same sections as the other KVES apps.", "Aucune fonction supprimée et aucune donnée modifiée.": "No feature removed and no data changed."}, "ar": {"Le menu Plus est mieux rangé, avec les mêmes rubriques que les autres applications KVES.": "أصبحت قائمة «المزيد» أفضل تنظيمًا، بنفس الأقسام المعتمدة في تطبيقات KVES الأخرى.", "Aucune fonction supprimée et aucune donnée modifiée.": "لم تُحذف أي ميزة ولم تتغيّر أي بيانات."}};
   Object.keys(X).forEach(function (l) { if (LANG_DATA[l]) Object.keys(X[l]).forEach(function (k) { LANG_DATA[l].w[k] = X[l][k]; }); });
 })();
+
+/* 21.9 : anneau des séries (ar à faire relire) */
+(function(){
+  var X = {"en": {"Pendant le repos, un anneau montre les séries terminées de l'exercice et se complète à chaque série.": "During rest, a ring shows the sets completed for the exercise and fills up after each set."}, "ar": {"Pendant le repos, un anneau montre les séries terminées de l'exercice et se complète à chaque série.": "أثناء الراحة، تُظهر حلقة المجموعات المنجزة من التمرين وتكتمل بعد كل مجموعة."}};
+  Object.keys(X).forEach(function (l) { if (LANG_DATA[l]) Object.keys(X[l]).forEach(function (k) { LANG_DATA[l].w[k] = X[l][k]; }); });
+})();
 };

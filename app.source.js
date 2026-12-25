@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '21.7';
+var VERSION = '21.9';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Le menu Plus est mieux rangé, avec les mêmes rubriques que les autres applications KVES.', 'Aucune fonction supprimée et aucune donnée modifiée.'];
+var NOTES = ['Pendant le repos, un anneau montre les séries terminées de l\'exercice et se complète à chaque série.', 'Aucune fonction supprimée et aucune donnée modifiée.'];
 /* 21.3 : adresse actuelle, partagée, et adresse propre à l'application (voir movCard) */
 var OLD_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/', NEW_URL = 'https://coach-mass-kves.github.io/Coach-Mass-KVES/';
 var CD = window.CM_DATA;
@@ -1454,7 +1454,7 @@ function finishSet(reps) {
   if (R.i + 1 >= R.steps.length) return finish(false);
   var nx = R.steps[R.i + 1], np = R.plan[nx.pi];
   play(nx.sn === 1 ? 'exend' : 'setend'); vib([300, 80, 300]); flash();
-  R.phase = 'rest'; draw();
+  R.phase = 'rest'; R.ring = true; draw();
   say('Repos. Prochain : ' + (nx.sn === 1 ? np.name : 'série ' + nx.sn) + '. Sois honnête sur tes répétitions.');
   setTimer(p.rest, function (left) {
     setTxt('tmr', left);
@@ -1568,15 +1568,31 @@ function draw() {
       h += '<button class="btn go" data-act="stopwork">' + (e.timed || P.count ? 'Arrêter ici' : 'Terminé') + '</button>';
     } else if (R.phase === 'rest') {
       var nx = R.steps[R.i + 1], np = R.plan[nx.pi];
-      h += '<p class="sub">Repos</p><div class="big" id="tmr">' + p.rest + '</div>';
+      h += '<div class="resthead">' + setRing(s.sn, p.sets) + '<p class="sub">Repos</p></div><div class="big" id="tmr">' + p.rest + '</div>';
       if (!e.timed) h += '<p class="sub">Répétitions réussies (corrige si besoin)</p><div class="stepper"><button data-act="repm">−</button><b id="reps">' + R.reps + '</b><button data-act="repp">+</button></div>';
       h += '<p class="sub">Ensuite : ' + esc(nx.sn === 1 ? np.name : 'série ' + nx.sn + ' · ' + np.name) + '</p><div class="row"><button class="btn alt grow" data-act="plus">+ 15 s</button><button class="btn go grow" data-act="skip">Passer</button></div>';
     }
     h += '</div></div>';
   }
   runner.innerHTML = h;
+  if (R.ring && R.phase === 'rest') { R.ring = false; playRing(); }
   if (R.last >= 0) setTxt('tmr', R.last);
   if (R.phase === 'work' && R.count) setTxt('cnt', R.count);
+}
+/* 21.9 : anneau des séries terminées, affiché pendant le repos. Il se complète une seule fois par série. */
+function setRing(n, tot) {
+  var full = n >= tot;
+  return '<svg class="setring' + (full ? ' full' : '') + '" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" data-from="' + ((n - 1) / tot * 100).toFixed(1) + '" data-to="' + (n / tot * 100).toFixed(1) + '">' +
+    '<circle class="r0" cx="32" cy="32" r="27"/><circle class="r1" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="' + (n / tot * 100).toFixed(1) + ' 100" transform="rotate(-90 32 32)"/>' +
+    (full ? '<path class="rk" d="M21 33 L29 41 L44 24" pathLength="60"/>' : '<text x="32" y="38" text-anchor="middle">' + n + '/' + tot + '</text>') + '</svg>';
+}
+function playRing() {
+  var g = runner.querySelector('.setring'), c = g && g.querySelector('.r1');
+  if (!c || REDUCED) return;
+  g.classList.add('go');
+  c.style.strokeDasharray = g.getAttribute('data-from') + ' 100';
+  c.getBoundingClientRect();
+  c.style.strokeDasharray = g.getAttribute('data-to') + ' 100';
 }
 function trophyArt(rec) {
   var cf = [[22, 30, '#18B169'], [98, 26, '#6FB4E8'], [14, 64, '#F2B84B'], [106, 62, '#18B169'], [34, 12, '#6FB4E8'], [86, 10, '#F2B84B']], s = '', i;
