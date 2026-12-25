@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '21.6';
+var VERSION = '21.7';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Nouveau moteur de thèmes saisonniers, fêtes officielles du Maroc et calendrier musulman hors ligne (réglage manuel et ajustement lunaire −1/0/+1 jour).', 'Le Royaume des Mille Étoiles s\'affiche du 17 décembre au 10 janvier ; les anciens décors restent au choix dans le menu. Tes données et tes séances ne changent pas.'];
+var NOTES = ['Le menu Plus est mieux rangé, avec les mêmes rubriques que les autres applications KVES.', 'Aucune fonction supprimée et aucune donnée modifiée.'];
 /* 21.3 : adresse actuelle, partagée, et adresse propre à l'application (voir movCard) */
 var OLD_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/', NEW_URL = 'https://coach-mass-kves.github.io/Coach-Mass-KVES/';
 var CD = window.CM_DATA;
@@ -2023,9 +2023,10 @@ function mgrp(label, rows, cls) { return rows ? '<section class="mgrp' + (cls ||
 function viewMore() {
   return '<h1>Plus</h1>' + (PEND ? '<div class="card"><h2>Mise à jour disponible</h2>' + (PEND.v ? '<p class="small">Version ' + esc(PEND.v) + '</p>' : '') + '<button class="btn" data-act="updopen">Voir les nouveautés</button></div>' : '') +
     '<div class="mgrid">' +
-    mgrp('Mon programme', mtab('reglages', 'Réglages', 'settings') + mrow('niveau', 'Niveau de départ', 'data-act="lvlopen"') + mtab('adapte', 'Comment le programme s\'adapte', 'adapt') + mtab('musique', 'Lecteur de musique', 'player')) +
-    mgrp('Aide', mrow('aide', 'Mode d\'emploi', 'data-act="help"') + mtab('avis', 'Boîte à avis', 'avis') + mtab('livre', 'Sources et limites', 'sources'), ' vert') +
-    mgrp('Sécurité', mdet('cadenas', 'Verrouillage par mot de passe', pinBody()) + mdet('alerte', 'Stockage non protégé', persistBody()), ' vert') +
+    mgrp('Mon programme', mrow('niveau', 'Niveau de départ', 'data-act="lvlopen"') + mtab('adapte', 'Comment le programme s\'adapte', 'adapt') + mtab('musique', 'Lecteur de musique', 'player')) +
+    mgrp('Préférences', mtab('reglages', 'Réglages', 'settings'), ' vert') +
+    mgrp('Données et sécurité', mdet('cadenas', 'Verrouillage par mot de passe', pinBody()) + mdet('alerte', 'Stockage non protégé', persistBody())) +
+    mgrp('Aide et assistance', mrow('aide', 'Mode d\'emploi', 'data-act="help"') + mtab('avis', 'Boîte à avis', 'avis') + mtab('livre', 'Sources et limites', 'sources'), ' vert') +
     mgrp('Application', mdet('partage', 'Partager l\'application', shareBody()) +
       mdet('info', 'À propos', '<img class="banner abn" src="banner.jpg" alt="' + NOM + '" width="1200" height="593"><img class="klogo" src="logo-kves.svg" alt="KVES Services &amp; Tech" width="4800" height="1688"><p class="small">Une application de KVES Services &amp; Tech.</p><p class="small" id="sigstat" role="status">' + SIG_MSG[SIG.s] + '</p><p class="small" id="sigfp" hidden><span>Empreinte de la clé KVES :</span> <code id="sigfpv"></code></p><p class="small">' + NOM + ' · version ' + VERSION + ' · © ' + AUTEUR + '. Tes données restent sur ton téléphone.</p><p class="small" id="copyr">© 2026 Ernest Stéphane VONDO (KVES Services &amp; Tech). Tous droits réservés.</p><button class="btn alt sm" data-act="forceupd">Forcer la mise à jour</button><p class="small">Pour mettre à jour, n\'efface jamais les données du site et ne désinstalle pas l\'appli : utilise ce bouton. Tes données restent.</p><button class="btn alt sm back" data-act="tab" data-v="owner">Espace propriétaire</button>') +
       mdet('legal', 'Légal', '<div class="links"><button class="linkrow" data-act="tab" data-v="sante">Avertissement santé</button><button class="linkrow" data-act="tab" data-v="confid">Politique de confidentialité</button><button class="linkrow" data-act="tab" data-v="cond">Conditions d\'utilisation</button></div>')) +
