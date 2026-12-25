@@ -10,7 +10,7 @@ var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
 var VERSION = '21.9';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Pendant le repos, un anneau montre les séries terminées de l\'exercice et se complète à chaque série.', 'Aucune fonction supprimée et aucune donnée modifiée.'];
+var NOTES = ['Pendant le repos, un anneau montre les séries terminées de l\'exercice et se complète à chaque série.', 'Textes arabes corrigés et harmonisés avec Auto-Manag.', 'Aucune fonction supprimée et aucune donnée modifiée.'];
 /* 21.3 : adresse actuelle, partagée, et adresse propre à l'application (voir movCard) */
 var OLD_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/', NEW_URL = 'https://coach-mass-kves.github.io/Coach-Mass-KVES/';
 var CD = window.CM_DATA;

@@ -469,5 +469,6 @@ Version 19.20 : nettete. Logo KVES Services & Tech (1800 px) et banniere de l ec
 --- Version 21.9 : anneau des series ---
  - Pendant le repos, un anneau montre les series terminees de l'exercice (par exemple 2/3) et se complete une seule fois a chaque serie. A la derniere serie : une coche.
  - Animation coupee si l'appareil reduit les mouvements. Vibrations et sons inchanges.
+ - Contient aussi la 21.8 (coherence arabe : Legal, A propos, rappels du calendrier) : une seule signature suffit.
  - Format des donnees inchange (2). Texte arabe a faire relire.
  - Nouveau fichier : aucun. Modifies : app.js, styles.css, langues.js, sw.js, version.json, tests.
