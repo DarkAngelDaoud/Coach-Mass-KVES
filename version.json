@@ -1,8 +1,8 @@
 {
- "version": "21.9",
+ "version": "21.10",
  "notes": [
-  "Pendant le repos, un anneau montre les séries terminées de l'exercice et se complète à chaque série.",
-  "Textes arabes corrigés et harmonisés avec Auto-Manag.",
+  "Partage l'application plus facilement : lien court et QR code mènent à sa page de présentation.",
+  "Aide et confidentialité mises à jour (FR, EN, AR) : les visites du lien sont comptées de façon anonyme sur la vitrine, et tes données restent sur ton téléphone.",
   "Aucune fonction supprimée et aucune donnée modifiée."
  ]
 }

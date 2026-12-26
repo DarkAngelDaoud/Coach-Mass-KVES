@@ -440,7 +440,111 @@ function snaps(pg) {
   await pg.evaluate(function () { window.__shared = null; navigator.share = function (o) { window.__shared = o; return Promise.resolve(); }; });
   await pg.click('[data-act=appshare]');
   var sh = await pg.evaluate(function () { return window.__shared; });
-  t('partage : lien court et message en français', sh && sh.url === 'https://darkangeldaoud.github.io/Coach-Mass-KVES/' && /séances guidées/i.test(sh.text) && /hors ligne/.test(sh.text), sh);
+  t('partage : lien court et message en français', sh && sh.url === 'https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/p' && /séances guidées/i.test(sh.text) && /hors ligne/.test(sh.text), sh);
+  await pg.evaluate(function () { window.__copied = null; Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: function (s) { window.__copied = s; return Promise.resolve(); } } }); });
+  await pg.click('[data-act=appcopy]');
+  await pg.waitForTimeout(50);
+  var cp2110 = await pg.evaluate(function () { return window.__copied; });
+  t('21.10 : copier le lien utilise /p', typeof cp2110 === 'string' && cp2110.endsWith(' https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/p'), cp2110);
+  /* 21.10 : relecture réelle du QR code SVG (version 6, correction H, effacement du logo central corrigé par Reed-Solomon GF(256)) */
+  var qrDecoded = await pg.evaluate(function () {
+    var sv = document.querySelector('.qrbox svg');
+    if (!sv) return { err: 'svg absent' };
+    var n = 41, q = 4, cx = n / 2, half = n * 0.115;
+    var G = [], F = [], E = [], r, c, i;
+    for (r = 0; r < n; r++) { G.push(new Array(n).fill(0)); F.push(new Array(n).fill(false)); E.push(new Array(n).fill(false)); }
+    sv.querySelectorAll('g[fill="#054571"] rect').forEach(function (el) {
+      var x = Math.round(parseFloat(el.getAttribute('x')) + 0.02 - q);
+      var y = Math.round(parseFloat(el.getAttribute('y')) + 0.02 - q);
+      if (y >= 0 && y < n && x >= 0 && x < n) G[y][x] = 1;
+    });
+    function markF(r0, c0) { for (var dy = -1; dy <= 7; dy++) for (var dx = -1; dx <= 7; dx++) { var rr = r0 + dy, cc = c0 + dx; if (rr >= 0 && rr < n && cc >= 0 && cc < n) F[rr][cc] = true; } }
+    markF(0, 0); markF(0, n - 7); markF(n - 7, 0);
+    for (i = 8; i < n - 8; i++) { F[6][i] = true; F[i][6] = true; }
+    for (var dy = -2; dy <= 2; dy++) for (var dx = -2; dx <= 2; dx++) F[n - 7 + dy][n - 7 + dx] = true;
+    for (i = 0; i < 9; i++) { F[8][i] = true; F[i][8] = true; }
+    for (i = 0; i < 8; i++) { F[8][n - 1 - i] = true; F[n - 1 - i][8] = true; }
+    for (r = 0; r < n; r++) for (c = 0; c < n; c++) if (Math.abs(c + 0.5 - cx) < half + 0.6 && Math.abs(r + 0.5 - cx) < half + 0.6) E[r][c] = true;
+    /* Lecture des 15 bits de format (version 6-H : niveau H = 2) et sélection du masque */
+    var fbits = 0;
+    for (i = 0; i < 15; i++) {
+      var br = i < 8 ? G[8][n - 1 - i] : G[n - 15 + i][8];
+      fbits |= (br << i);
+    }
+    var unmasked = fbits ^ 0x5412, eccLvl = (unmasked >> 13) & 3, mask = (unmasked >> 10) & 7;
+    function maskFn(m, y, x) { return [(y + x) % 2 === 0, y % 2 === 0, x % 3 === 0, (y + x) % 3 === 0, (Math.floor(y / 2) + Math.floor(x / 3)) % 2 === 0, (y * x) % 2 + (y * x) % 3 === 0, ((y * x) % 2 + (y * x) % 3) % 2 === 0, ((y + x) % 2 + (y * x) % 3) % 2 === 0][m]; }
+    var bits = [], eras = [], up = true;
+    for (var col = n - 1; col > 0; col -= 2) {
+      if (col === 6) col--;
+      for (i = 0; i < n; i++) {
+        r = up ? n - 1 - i : i;
+        for (var dc = 0; dc < 2; dc++) {
+          c = col - dc;
+          if (!F[r][c]) {
+            bits.push(maskFn(mask, r, c) ? G[r][c] ^ 1 : G[r][c]);
+            eras.push(E[r][c]);
+          }
+        }
+      }
+      up = !up;
+    }
+    var cw = [], cwEr = [];
+    for (i = 0; i + 8 <= bits.length; i += 8) {
+      var v = 0, bad = false;
+      for (var k = 0; k < 8; k++) { v = (v << 1) | bits[i + k]; if (eras[i + k]) bad = true; }
+      cw.push(v); cwEr.push(bad);
+    }
+    var EXP = [], LOG = [];
+    for (var x = 1, t = 0; t < 255; t++) { EXP[t] = x; LOG[x] = t; x <<= 1; if (x & 256) x ^= 0x11d; }
+    for (t = 255; t < 512; t++) EXP[t] = EXP[t - 255];
+    var mul = function (a, b) { return a && b ? EXP[LOG[a] + LOG[b]] : 0; };
+    var div = function (a, b) { return a ? EXP[LOG[a] + 255 - LOG[b]] : 0; };
+    function solveErase(block, eMask) {
+      var N = block.length, pos = [];
+      for (var p = 0; p < N; p++) if (eMask[p]) pos.push(N - 1 - p);
+      if (pos.length > 28) return { err: 'trop effacé: ' + pos.length };
+      var syn = [];
+      for (var s = 0; s < 28; s++) { var acc = 0; for (var j = 0; j < N; j++) acc = mul(acc, EXP[s]) ^ block[j]; syn.push(acc); }
+      if (pos.length) {
+        var M = pos.length, A = [];
+        for (var row = 0; row < M; row++) {
+          var ar = [];
+          for (var col2 = 0; col2 < M; col2++) ar.push(EXP[(row * pos[col2]) % 255]);
+          ar.push(syn[row]); A.push(ar);
+        }
+        for (var piv = 0; piv < M; piv++) {
+          var sel = piv; while (sel < M && !A[sel][piv]) sel++;
+          if (sel === M) return { err: 'matrice singulière' };
+          var tmp = A[piv]; A[piv] = A[sel]; A[sel] = tmp;
+          var inv = div(1, A[piv][piv]);
+          for (var j2 = piv; j2 <= M; j2++) A[piv][j2] = mul(A[piv][j2], inv);
+          for (var r2 = 0; r2 < M; r2++) if (r2 !== piv && A[r2][piv]) { var fac = A[r2][piv]; for (var j3 = piv; j3 <= M; j3++) A[r2][j3] ^= mul(fac, A[piv][j3]); }
+        }
+        var out = block.slice();
+        for (var p2 = 0; p2 < M; p2++) out[N - 1 - pos[p2]] ^= A[p2][M];
+        for (var s2 = 0; s2 < 28; s2++) { var acc2 = 0; for (var j4 = 0; j4 < N; j4++) acc2 = mul(acc2, EXP[s2]) ^ out[j4]; if (acc2 !== 0) return { err: 'syndrome non nul' }; }
+        return { data: out.slice(0, 15), erased: M };
+      }
+      if (syn.some(function (z) { return z !== 0; })) return { err: 'syndrome non nul' };
+      return { data: block.slice(0, 15), erased: 0 };
+    }
+    var data = [], erasedTotal = 0;
+    for (var b = 0; b < 4; b++) {
+      var blk = [], em = [];
+      for (i = 0; i < 15; i++) { blk.push(cw[i * 4 + b]); em.push(cwEr[i * 4 + b]); }
+      for (i = 0; i < 28; i++) { blk.push(cw[60 + i * 4 + b]); em.push(cwEr[60 + i * 4 + b]); }
+      var res = solveErase(blk, em);
+      if (res.err) return { err: 'bloc ' + b + ': ' + res.err };
+      erasedTotal += res.erased;
+      data = data.concat(res.data);
+    }
+    var db = []; data.forEach(function (bt) { for (var k2 = 7; k2 >= 0; k2--) db.push((bt >> k2) & 1); });
+    var rd = function (pos, len) { var u = 0; for (var z = 0; z < len; z++) u = (u << 1) | db[pos + z]; return u; };
+    var mode = rd(0, 4), len = rd(4, 8), bytes = [];
+    for (i = 0; i < len; i++) bytes.push(rd(12 + i * 8, 8));
+    return { eccLvl: eccLvl, mask: mask, mode: mode, len: len, erasedTotal: erasedTotal, text: new TextDecoder().decode(new Uint8Array(bytes)) };
+  });
+  t('21.10 : QR code relu (Reed-Solomon, 0 erreur) = /q (58 car.)', qrDecoded && qrDecoded.eccLvl === 2 && qrDecoded.mode === 4 && qrDecoded.len === 58 && qrDecoded.text === 'https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/q', qrDecoded);
   await pg.evaluate(function () { window.__opened = null; window.__open0 = window.open; window.open = function (u, n, f) { window.__opened = [u, n, f]; return null; }; });
   await pg.click('[data-act=vitrine]');
   var vo = await pg.evaluate(function () { var o = window.__opened; window.open = window.__open0; return o; });
@@ -1121,7 +1225,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   pg = await newPage(br); await pg.goto(url); await pg.waitForSelector('#nav');
   await pg.click('#nav [data-v=more]'); await pg.click('[data-act=tab][data-v=confid]');
   var cf = await pg.textContent('#view');
-  t('confidentialité : QR = adresse seulement', cf.includes('seulement l\'adresse de l\'application') && !cf.includes('contient les informations que tu choisis de partager'));
+  t('confidentialité : QR = lien via vitrine (anonyme, sans donnée personnelle)', cf.includes('Lien et QR code de partage : ils passent par la vitrine, qui compte les visites de façon anonyme') && cf.includes('Tes données restent sur ton téléphone.') && !cf.includes('contient les informations que tu choisis de partager'));
   t('confidentialité : tabac, douleurs et photos mentionnés', cf.includes('suivi du tabac') && cf.includes('douleurs') && cf.includes('photos de progression'));
   t('confidentialité : export des photos et image du bilan', cf.includes('Export des photos') && cf.includes('Image du bilan de la semaine'));
   t('confidentialité : voix du coach', cf.includes('Voix du coach') && cf.includes('synthèse vocale'));
@@ -1787,7 +1891,35 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   var src217 = fs.readFileSync(path.join(root, 'app.source.js'), 'utf8');
   var nm217 = src217.match(/var NOTES\s*=\s*(\[[^;]+\]);/);
   var notesArr217 = nm217 ? Function('return ' + nm217[1])() : [];
-  t('21.7 : NOTES (app.source.js) identiques à version.json', vj217.version === '21.9' && JSON.stringify(notesArr217) === JSON.stringify(vj217.notes), { notesArr217, vj: vj217.notes });
+  t('21.7 : NOTES (app.source.js) identiques à version.json', vj217.version === '21.10' && JSON.stringify(notesArr217) === JSON.stringify(vj217.notes), { notesArr217, vj: vj217.notes });
+  /* 21.10 : textes partage / confidentialité / aide en FR, EN et AR (+ RTL) */
+  for (var lg2110 of [['fr', 'ltr', 'qui compte les visites de façon anonyme', 'Lien et QR code de partage', 'Partage le lien ou le QR code (ils passent par la vitrine'], ['en', 'ltr', 'counts visits anonymously', 'Share link and QR code', 'Share the link or QR code (they go through the showcase page'], ['ar', 'rtl', 'تحسب الزيارات بشكل مجهول', 'رابط المشاركة ورمز QR', 'شارك الرابط أو رمز QR (يمرّان عبر صفحة العرض']]) {
+    var lp2110 = await newPage(br, { closed: true });
+    await lp2110.goto(url);
+    if (lg2110[0] !== 'fr') {
+      await lp2110.click('#nav [data-v=more]');
+      await lp2110.click('[data-act=tab][data-v=settings]');
+      await lp2110.evaluate(function () { document.querySelectorAll('details[data-sec]').forEach(function (d) { d.open = true; }); });
+      await Promise.all([lp2110.waitForNavigation(), lp2110.click('[data-act=lang][data-v="' + lg2110[0] + '"]')]);
+      await lp2110.waitForSelector('#nav');
+    }
+    var dir2110 = await lp2110.evaluate(function () { return document.documentElement.dir || 'ltr'; });
+    await lp2110.click('#nav [data-v=more]');
+    await lp2110.waitForTimeout(100);
+    await lp2110.evaluate(function () { document.querySelectorAll('.mdet').forEach(function (d) { d.open = true; }); });
+    var shareTxt2110 = await lp2110.textContent('#view');
+    await lp2110.click('[data-act=tab][data-v=confid]');
+    await lp2110.waitForTimeout(100);
+    var confidTxt2110 = await lp2110.textContent('#view');
+    await lp2110.click('#nav [data-v=more]');
+    await lp2110.waitForTimeout(100);
+    await lp2110.click('[data-act=help]');
+    await lp2110.waitForTimeout(100);
+    await lp2110.evaluate(function () { document.querySelectorAll('#view details').forEach(function (d) { d.open = true; }); });
+    var helpTxt2110 = await lp2110.textContent('#view');
+    t('21.10 : ' + lg2110[0] + ' (' + lg2110[1] + ') : partage, confidentialité, aide et sens', dir2110 === lg2110[1] && shareTxt2110.includes(lg2110[2]) && confidTxt2110.includes(lg2110[3]) && helpTxt2110.includes(lg2110[4]), { dir: dir2110, shareOk: shareTxt2110.includes(lg2110[2]), confidOk: confidTxt2110.includes(lg2110[3]), helpOk: helpTxt2110.includes(lg2110[4]) });
+    await lp2110.context().close();
+  }
   /* 21.9 : anneau des séries terminées pendant le repos */
   for (var rm219 of ['no-preference', 'reduce']) {
     var rg = await newPage(br, { reducedMotion: rm219 }); await rg.goto(url); await rg.click('#nav [data-v=train]'); await rg.click('[data-act=start]');

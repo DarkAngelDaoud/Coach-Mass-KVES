@@ -1,5 +1,5 @@
 COACH-MASS-KVES - JOURNAL DES MISES A JOUR ET MODE D'EMPLOI
-(c) KVES - Etat au 25 decembre 2026 : version 21.9 (anneau des series ; Lot 3 menu Plus harmonise ; Lot 4 themes/fetes inclus depuis 21.6)
+(c) KVES - Etat au 26 decembre 2026 : version 21.10 (partage /p et QR /q via la vitrine ; aide/confidentialite FR/EN/AR)
 Adresse : https://darkangeldaoud.github.io/Coach-Mass-KVES/   Depot : github.com/darkangeldaoud/Coach-Mass-KVES
 
 =====================================================================
@@ -472,3 +472,11 @@ Version 19.20 : nettete. Logo KVES Services & Tech (1800 px) et banniere de l ec
  - Contient aussi la 21.8 (coherence arabe : Legal, A propos, rappels du calendrier) : une seule signature suffit.
  - Format des donnees inchange (2). Texte arabe a faire relire.
  - Nouveau fichier : aucun. Modifies : app.js, styles.css, langues.js, sw.js, version.json, tests.
+
+--- Version 21.10 : partage /p et QR code /q via la vitrine ---
+ - Partager et Copier le lien utilisent desormais https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/p (redirection ?ref=app-partage).
+ - Le QR code et « Montrer a un ami » utilisent https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/q (58 caracteres exacts, redirection ?ref=app-qr).
+ - APP_URL, OLD_URL, NEW_URL et le demenagement des donnees ne sont pas modifies.
+ - Aide, carte de partage et politique de confidentialite mises a jour en FR, EN et AR (AR a faire relire).
+ - Test automatique qui relit les modules du QR code SVG genere et verifie les 58 caracteres.
+ - Format des donnees inchange (2). Nouveau fichier : aucun. Modifies : app.js, langues.js, sw.js, version.json, tests.
