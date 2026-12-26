@@ -10,7 +10,7 @@ var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
 var VERSION = '21.10';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Partager et copier passent par le lien court /p, le QR code et « Montrer à un ami » par /q (58 caractères).', 'Aide et confidentialité mises à jour (FR, EN, AR) : les visites du lien sont comptées de façon anonyme sur la vitrine, et tes données restent sur ton téléphone.', 'Aucune fonction supprimée et aucune donnée modifiée.'];
+var NOTES = ['Partage l\'application plus facilement : lien court et QR code mènent à sa page de présentation.', 'Aide et confidentialité mises à jour (FR, EN, AR) : les visites du lien sont comptées de façon anonyme sur la vitrine, et tes données restent sur ton téléphone.', 'Aucune fonction supprimée et aucune donnée modifiée.'];
 /* 21.3 : adresse actuelle, partagée, et adresse propre à l'application (voir movCard) */
 var OLD_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/', NEW_URL = 'https://coach-mass-kves.github.io/Coach-Mass-KVES/';
 var CD = window.CM_DATA;

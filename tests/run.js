@@ -1893,7 +1893,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   var notesArr217 = nm217 ? Function('return ' + nm217[1])() : [];
   t('21.7 : NOTES (app.source.js) identiques à version.json', vj217.version === '21.10' && JSON.stringify(notesArr217) === JSON.stringify(vj217.notes), { notesArr217, vj: vj217.notes });
   /* 21.10 : textes partage / confidentialité / aide en FR, EN et AR (+ RTL) */
-  for (var lg2110 of [['fr', 'ltr', 'qui compte les visites de façon anonyme', 'Lien et QR code de partage', 'Partage le lien ou le QR code (ils passent par la vitrine'], ['en', 'ltr', 'counts visits anonymously', 'Share link and QR code', 'Share the link or QR code (they go through the showcase page'], ['ar', 'rtl', 'تحسب الزيارات بشكل مجهول', 'رابط ورمز QR للمشاركة', 'شارك الرابط أو رمز QR (يمرّان عبر صفحة العرض']]) {
+  for (var lg2110 of [['fr', 'ltr', 'qui compte les visites de façon anonyme', 'Lien et QR code de partage', 'Partage le lien ou le QR code (ils passent par la vitrine'], ['en', 'ltr', 'counts visits anonymously', 'Share link and QR code', 'Share the link or QR code (they go through the showcase page'], ['ar', 'rtl', 'تحسب الزيارات بشكل مجهول', 'رابط المشاركة ورمز QR', 'شارك الرابط أو رمز QR (يمرّان عبر صفحة العرض']]) {
     var lp2110 = await newPage(br, { closed: true });
     await lp2110.goto(url);
     if (lg2110[0] !== 'fr') {
