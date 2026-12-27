@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '21.11';
+var VERSION = '21.12';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Thème automatique par défaut : l\'application suit désormais le mode clair ou sombre de ton téléphone. Tes choix déjà enregistrés restent gardés.', 'Aide à l\'installation sur Android mise à jour : menu ⋮ puis « Installer et créer un raccourci » puis « Installer » (selon ta version de Chrome).', 'Aucune fonction supprimée et aucune donnée modifiée.'];
+var NOTES = ['Transition douce entre les écrans (fondu et léger glissement), désactivée pendant une séance et si ton téléphone réduit les animations.', 'Barre de navigation, bandeau du haut, messages et fenêtres restent immobiles.', 'Aucune donnée modifiée et aucun calcul changé.'];
 /* 21.3 : adresse actuelle, partagée, et adresse propre à l'application (voir movCard) */
 var OLD_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/', NEW_URL = 'https://coach-mass-kves.github.io/Coach-Mass-KVES/';
 var CD = window.CM_DATA;
@@ -1244,7 +1244,19 @@ function render() { applyFete();
   var map = { manuel: viewManuel, today: viewToday, train: viewTrain, meals: viewMeals, track: viewTrack, history: viewHistory, settings: viewSettings, more: viewMore, avis: viewAvis, owner: viewOwner, sources: viewSources, player: viewPlayer, sante: viewSante, confid: viewConfid, cond: viewCond, adapt: viewAdapt };
   view.innerHTML = map[tab]();
   if ($('#sigstat')) setTimeout(sigRun, 0);
-  if (render._tab !== undefined && render._tab !== tab) { var h1 = view.querySelector('h1'); if (h1) { h1.setAttribute('tabindex', '-1'); try { h1.focus({ preventScroll: true }); } catch (e) {} } }
+  var tabChanged = render._tab !== undefined && render._tab !== tab;
+  if (tabChanged) { var h1 = view.querySelector('h1'); if (h1) { h1.setAttribute('tabindex', '-1'); try { h1.focus({ preventScroll: true }); } catch (e) {} } }
+  if (tabChanged && !R && !REDUCED && !(REDUCED_QUERY && REDUCED_QUERY.matches)) {
+    view.classList.remove('view-in');
+    void view.offsetWidth;
+    if (!render._va) { render._va = function (ev) { if (ev.target && ev.target.parentNode === view) { view.classList.remove('view-in'); if (render._vt) { clearTimeout(render._vt); render._vt = 0; } } }; view.addEventListener('animationend', render._va); }
+    view.classList.add('view-in');
+    if (render._vt) clearTimeout(render._vt);
+    render._vt = setTimeout(function () { view.classList.remove('view-in'); render._vt = 0; }, 240);
+  } else if (view.classList.contains('view-in') || render._vt) {
+    view.classList.remove('view-in');
+    if (render._vt) { clearTimeout(render._vt); render._vt = 0; }
+  }
   render._tab = tab; var hb = $('#helpbtn'); if (hb) hb.hidden = (tab === 'manuel');
   document.querySelectorAll('#nav button').forEach(function (b) { if (b.getAttribute('data-v') === (({ manuel: 'more', avis: 'more', settings: 'more', owner: 'more', sources: 'more', player: 'more', sante: 'more', confid: 'more', cond: 'more', adapt: 'more' })[tab] || tab)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('#nav button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-v') === (({ manuel: 'more', avis: 'more', settings: 'more', owner: 'more', sources: 'more', player: 'more', sante: 'more', confid: 'more', cond: 'more', adapt: 'more' })[tab] || tab)); });
