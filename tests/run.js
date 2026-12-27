@@ -1893,6 +1893,74 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   var notesArr217 = nm217 ? Function('return ' + nm217[1])() : [];
   var vm217 = src217.match(/var VERSION\s*=\s*'([^']+)';/);
   t('21.7 : NOTES (app.source.js) identiques à version.json', Boolean(vm217) && vj217.version === vm217[1] && JSON.stringify(notesArr217) === JSON.stringify(vj217.notes), { v: vj217.version, notesArr217, vj: vj217.notes });
+  /* 21.12 : transition entre les écrans, débordement non masqué et notes traduites EN/AR */
+  {
+    var p2112 = await newPage(br, { closed: true, reducedMotion: 'no-preference', viewport: { width: 390, height: 844 } });
+    await p2112.goto(url);
+    await p2112.waitForSelector('#nav');
+    var init2112 = await p2112.evaluate(function () { return document.querySelector('#view').classList.contains('view-in'); });
+    t('21.12 : pas d\'animation au premier affichage', !init2112, init2112);
+    var sw2112 = await p2112.evaluate(function () {
+      document.querySelector('#nav [data-v=train]').click();
+      var v = document.querySelector('#view'), ch = v.firstElementChild;
+      return {
+        has: v.classList.contains('view-in'),
+        anim: ch ? getComputedStyle(ch).animationName : '',
+        vt: getComputedStyle(v).transform,
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
+      };
+    });
+    t('21.12 : animation au changement d\'écran, sans transform sur #view ni débordement', sw2112.has && sw2112.anim === 'viewIn' && sw2112.vt === 'none' && !sw2112.overflow, sw2112);
+    await p2112.waitForTimeout(300);
+    var end2112 = await p2112.evaluate(function () {
+      var v = document.querySelector('#view');
+      return { has: v.classList.contains('view-in'), vt: getComputedStyle(v).transform, ct: v.firstElementChild ? getComputedStyle(v.firstElementChild).transform : 'none' };
+    });
+    t('21.12 : aucun transform ni classe restants après la transition', !end2112.has && end2112.vt === 'none' && end2112.ct === 'none', end2112);
+    var rf2112 = await p2112.evaluate(function () {
+      window.__coach.render();
+      var v = document.querySelector('#view');
+      return { has: v.classList.contains('view-in'), n: v.firstElementChild ? v.firstElementChild.getAnimations().length : 0 };
+    });
+    t('21.12 : pas d\'animation au rafraîchissement du même écran', !rf2112.has && rf2112.n === 0, rf2112);
+    var ov2112 = await p2112.evaluate(function () {
+      var d = document.createElement('div');
+      d.style.cssText = 'width:700px;height:10px';
+      document.querySelector('#view').appendChild(d);
+      var diff = document.documentElement.scrollWidth - document.documentElement.clientWidth;
+      d.remove();
+      return diff;
+    });
+    t('21.12 : débordement 700 px toujours détecté à 390 px (non masqué)', ov2112 >= 300, ov2112);
+    var run2112 = await p2112.evaluate(function () {
+      window.__coach.startSession({ idx: 0 });
+      window.__coach.setTab('today');
+      var v = document.querySelector('#view');
+      return { has: v.classList.contains('view-in'), n: v.firstElementChild ? v.firstElementChild.getAnimations().length : 0 };
+    });
+    t('21.12 : pas d\'animation pendant une séance active', !run2112.has && run2112.n === 0, run2112);
+    var trNotes2112 = await p2112.evaluate(function () {
+      var ld = { en: { w: {}, p: [] }, ar: { w: {}, p: [] } };
+      window.CM_I18N(ld, function () { return { re: /$^/ }; }, []);
+      return ['en', 'ar'].every(function (l) {
+        return ['Transition douce entre les écrans (fondu et léger glissement), désactivée pendant une séance et si ton téléphone réduit les animations.',
+                'Barre de navigation, bandeau du haut, messages et fenêtres restent immobiles.',
+                'Aucune donnée modifiée et aucun calcul changé.'].every(function (k) { return Boolean(ld[l].w[k]); });
+      });
+    });
+    t('21.12 : les 3 notes de version sont traduites en EN et AR', trNotes2112, trNotes2112);
+    await p2112.close();
+    var p2112r = await newPage(br, { closed: true, reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
+    await p2112r.goto(url);
+    await p2112r.waitForSelector('#nav');
+    var rm2112 = await p2112r.evaluate(function () {
+      document.querySelector('#nav [data-v=meals]').click();
+      var v = document.querySelector('#view');
+      return { has: v.classList.contains('view-in'), n: v.firstElementChild ? v.firstElementChild.getAnimations().length : 0 };
+    });
+    t('21.12 : pas d\'animation avec mouvements réduits', !rm2112.has && rm2112.n === 0, rm2112);
+    await p2112r.close();
+  }
   /* 21.10 : textes partage / confidentialité / aide en FR, EN et AR (+ RTL) */
   for (var lg2110 of [['fr', 'ltr', 'qui compte les visites de façon anonyme', 'Lien et QR code de partage', 'Partage le lien ou le QR code (ils passent par la vitrine'], ['en', 'ltr', 'counts visits anonymously', 'Share link and QR code', 'Share the link or QR code (they go through the showcase page'], ['ar', 'rtl', 'تحسب الزيارات بشكل مجهول', 'رابط المشاركة ورمز QR', 'شارك الرابط أو رمز QR (يمرّان عبر صفحة العرض']]) {
     var lp2110 = await newPage(br, { closed: true });

@@ -922,6 +922,23 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
   Object.keys(X).forEach(function (l) { if (LANG_DATA[l]) Object.keys(X[l]).forEach(function (k) { if (!(k in LANG_DATA[l].w)) LANG_DATA[l].w[k] = X[l][k]; }); });
 })();
 
+/* 21.12 : notes de version (transition entre les écrans) */
+(function(){
+  var X = {
+    "en": {
+      "Transition douce entre les écrans (fondu et léger glissement), désactivée pendant une séance et si ton téléphone réduit les animations.": "Smooth transition between screens (fade and slight slide), disabled during a workout and if your phone reduces animations.",
+      "Barre de navigation, bandeau du haut, messages et fenêtres restent immobiles.": "Navigation bar, top header, messages and dialogs stay still.",
+      "Aucune donnée modifiée et aucun calcul changé.": "No data modified and no calculations changed."
+    },
+    "ar": {
+      "Transition douce entre les écrans (fondu et léger glissement), désactivée pendant une séance et si ton téléphone réduit les animations.": "انتقال سلس بين الشاشات (تلاشٍ وانزلاق خفيف)، معطّل أثناء الحصة وإذا كان هاتفك يقلّل الحركات.",
+      "Barre de navigation, bandeau du haut, messages et fenêtres restent immobiles.": "شريط التنقل والشريط العلوي والرسائل والنوافذ تبقى ثابتة.",
+      "Aucune donnée modifiée et aucun calcul changé.": "لم تُعدَّل أي بيانات ولم يتغيّر أي حساب."
+    }
+  };
+  Object.keys(X).forEach(function (l) { if (LANG_DATA[l]) Object.keys(X[l]).forEach(function (k) { if (!(k in LANG_DATA[l].w)) LANG_DATA[l].w[k] = X[l][k]; }); });
+})();
+
 /* 18.8 : carte principale */
 (function(){
   var X = {"en": {"Poids actuel": "Current weight", "Objectif": "Goal", "Reste": "Left", "Objectif atteint": "Goal reached"}, "ar": {"Poids actuel": "الوزن الحالي", "Objectif": "الهدف", "Reste": "المتبقي", "Objectif atteint": "تم بلوغ الهدف"}};
