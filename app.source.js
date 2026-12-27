@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '21.10';
+var VERSION = '21.11';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Partage l\'application plus facilement : lien court et QR code mènent à sa page de présentation.', 'Aide et confidentialité mises à jour (FR, EN, AR) : les visites du lien sont comptées de façon anonyme sur la vitrine, et tes données restent sur ton téléphone.', 'Aucune fonction supprimée et aucune donnée modifiée.'];
+var NOTES = ['Thème automatique par défaut : l\'application suit désormais le mode clair ou sombre de ton téléphone. Tes choix déjà enregistrés restent gardés.', 'Aide à l\'installation sur Android mise à jour : menu ⋮ puis « Installer et créer un raccourci » puis « Installer » (selon ta version de Chrome).', 'Aucune fonction supprimée et aucune donnée modifiée.'];
 /* 21.3 : adresse actuelle, partagée, et adresse propre à l'application (voir movCard) */
 var OLD_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/', NEW_URL = 'https://coach-mass-kves.github.io/Coach-Mass-KVES/';
 var CD = window.CM_DATA;
@@ -2220,10 +2220,10 @@ document.addEventListener('visibilitychange', function () {
 /* © KVES · Coach-Mass-KVES */
 /* ====================== v7 : thème, courses, rappels, mini-compteurs ====================== */
 /* thème */
-/* 21.2 : clair par défaut ; Sombre gardé ; Auto seulement s'il est choisi (themeAuto), car il était la valeur d'origine sans choix.
+/* 21.11 : automatique par défaut (suit le téléphone) ; Sombre et Clair déjà choisis sont gardés.
    Le choix est aussi noté hors du coffre (THEME_KEY) pour ne pas afficher la mauvaise couleur avant l'ouverture des données. */
 var THEME_KEY = 'coach-masse-theme';
-function themeNow() { return P.theme === 'dark' ? 'dark' : P.theme === 'auto' && P.themeAuto ? 'auto' : 'light'; }
+function themeNow() { return P.theme === 'dark' ? 'dark' : P.theme === 'light' ? 'light' : 'auto'; }
 function applyTheme(debut) {
   var th = themeNow(), r = document.documentElement;
   try { if (debut === true) { var vu = localStorage.getItem(THEME_KEY); if (vu === 'dark' || vu === 'auto' || vu === 'light') th = vu; } else localStorage.setItem(THEME_KEY, th); } catch (e) {}
@@ -3481,7 +3481,7 @@ function corDl(id) {
 function persistBody() {
   var standalone = false; try { standalone = !!(window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); } catch (e) {}
   if (PERSIST !== false || standalone) return '';
-  return '<p class="small">Ton navigateur peut effacer les données de ce site. Installe l\'application (menu ⋮ puis « Installer l\'application ») et pense à exporter une sauvegarde.</p>';
+  return '<p class="small">Ton navigateur peut effacer les données de ce site. Installe l\'application (menu ⋮ puis « Installer et créer un raccourci » puis « Installer », ou « Installer l\'application ») et pense à exporter une sauvegarde.</p>';
 }
 /* ====================== 20.3 : synchronisation entre appareils, copie automatique dans un fichier, mise à jour forcée ====================== */
 function syncCard() {

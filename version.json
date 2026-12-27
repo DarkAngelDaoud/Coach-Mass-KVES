@@ -1,8 +1,8 @@
 {
- "version": "21.10",
+ "version": "21.11",
  "notes": [
-  "Partage l'application plus facilement : lien court et QR code mènent à sa page de présentation.",
-  "Aide et confidentialité mises à jour (FR, EN, AR) : les visites du lien sont comptées de façon anonyme sur la vitrine, et tes données restent sur ton téléphone.",
+  "Thème automatique par défaut : l'application suit désormais le mode clair ou sombre de ton téléphone. Tes choix déjà enregistrés restent gardés.",
+  "Aide à l'installation sur Android mise à jour : menu ⋮ puis « Installer et créer un raccourci » puis « Installer » (selon ta version de Chrome).",
   "Aucune fonction supprimée et aucune donnée modifiée."
  ]
 }

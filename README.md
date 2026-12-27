@@ -58,7 +58,7 @@ Coach-Mass-KVES s'occupe de cette organisation :
 L'installation se fait une seule fois, avec internet.
 
 1. Ouvre l'adresse de l'application dans **Chrome** : **[https://coach-mass-kves.github.io/Coach-Mass-KVES/](https://coach-mass-kves.github.io/Coach-Mass-KVES/)**
-2. Touche le menu **⋮** puis **Installer l'application** (ou **Ajouter à l'écran d'accueil**).
+2. Touche le menu **⋮** puis **Installer et créer un raccourci** → **Installer** (ou **Installer l'application** / **Ajouter à l'écran d'accueil** selon ta version de Chrome).
 3. Ouvre l'icône **Coach** et laisse-la charger quelques secondes avec internet.
 4. Teste en mode avion : l'application doit s'ouvrir normalement.
 5. **Voix du coach.** Dans les réglages Android, ouvre *Système > Langues > Synthèse vocale* et installe les données vocales en **français** pour le moteur Google. Dans l'application, *Réglages > Tester la voix* permet de vérifier.
