@@ -310,9 +310,9 @@ function snaps(pg) {
   pg = await newPage(br, { colorScheme: 'dark' }); await pg.goto(url);
   t('barre du bas : 6 icônes', (await pg.$$('#nav button svg')).length === 6);
   await pg.evaluate(function () { window.__coach.setTab('train'); });
-  t('couleur Séance (vert KVES)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('0b6b3e') >= 0; }));
+  t('couleur Séance (vert KVES sombre)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('3dd68c') >= 0; }));
   await pg.evaluate(function () { window.__coach.setTab('meals'); });
-  t('couleur Repas (vert KVES)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('0b6b3e') >= 0; }));
+  t('couleur Repas (vert KVES sombre)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('3dd68c') >= 0; }));
   await pg.evaluate(function () { window.__coach.setTab('train'); });
   await pg.click('[data-ex=pompes] details.cfg >> nth=0 >> summary');
   await pg.click('[data-act=excfg][data-id=pompes][data-k=sets][data-d="-1"]');
@@ -1891,7 +1891,8 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   var src217 = fs.readFileSync(path.join(root, 'app.source.js'), 'utf8');
   var nm217 = src217.match(/var NOTES\s*=\s*(\[[^;]+\]);/);
   var notesArr217 = nm217 ? Function('return ' + nm217[1])() : [];
-  t('21.7 : NOTES (app.source.js) identiques à version.json', vj217.version === '21.10' && JSON.stringify(notesArr217) === JSON.stringify(vj217.notes), { notesArr217, vj: vj217.notes });
+  var vm217 = src217.match(/var VERSION\s*=\s*'([^']+)';/);
+  t('21.7 : NOTES (app.source.js) identiques à version.json', Boolean(vm217) && vj217.version === vm217[1] && JSON.stringify(notesArr217) === JSON.stringify(vj217.notes), { v: vj217.version, notesArr217, vj: vj217.notes });
   /* 21.10 : textes partage / confidentialité / aide en FR, EN et AR (+ RTL) */
   for (var lg2110 of [['fr', 'ltr', 'qui compte les visites de façon anonyme', 'Lien et QR code de partage', 'Partage le lien ou le QR code (ils passent par la vitrine'], ['en', 'ltr', 'counts visits anonymously', 'Share link and QR code', 'Share the link or QR code (they go through the showcase page'], ['ar', 'rtl', 'تحسب الزيارات بشكل مجهول', 'رابط المشاركة ورمز QR', 'شارك الرابط أو رمز QR (يمرّان عبر صفحة العرض']]) {
     var lp2110 = await newPage(br, { closed: true });
