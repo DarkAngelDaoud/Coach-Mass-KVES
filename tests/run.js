@@ -310,9 +310,9 @@ function snaps(pg) {
   pg = await newPage(br, { colorScheme: 'dark' }); await pg.goto(url);
   t('barre du bas : 6 icônes', (await pg.$$('#nav button svg')).length === 6);
   await pg.evaluate(function () { window.__coach.setTab('train'); });
-  t('couleur Séance (vert KVES)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('0b6b3e') >= 0; }));
+  t('couleur Séance (vert KVES sombre)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('3dd68c') >= 0; }));
   await pg.evaluate(function () { window.__coach.setTab('meals'); });
-  t('couleur Repas (vert KVES)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('0b6b3e') >= 0; }));
+  t('couleur Repas (vert KVES sombre)', await pg.evaluate(function () { return getComputedStyle(document.body).getPropertyValue('--accent').toLowerCase().indexOf('3dd68c') >= 0; }));
   await pg.evaluate(function () { window.__coach.setTab('train'); });
   await pg.click('[data-ex=pompes] details.cfg >> nth=0 >> summary');
   await pg.click('[data-act=excfg][data-id=pompes][data-k=sets][data-d="-1"]');
@@ -1856,9 +1856,9 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   /* 21.2 : clair par défaut, navigation sur le côté, lettre O ou M dans les noms */
   var CLAIR = 'rgb(238, 243, 247)', NUIT = 'rgb(11, 22, 33)', fond = function (p) { return p.evaluate(function () { return getComputedStyle(document.body).backgroundColor; }); };
   var pc = await newPage(br, { viewport: { width: 1280, height: 800 }, colorScheme: 'dark' }); await pc.goto(url); await pc.waitForSelector('#nav'); await pc.waitForTimeout(1200);
-  t('21.2 : appareil sombre, aucun choix : clair', await fond(pc) === CLAIR);
+  t('21.11 : appareil sombre, aucun choix : automatique (sombre)', await fond(pc) === NUIT);
   await pc.click('#nav [data-v=more]'); await pc.click('[data-act=tab][data-v=settings]');
-  t('21.2 : Clair indiqué comme choisi', await pc.evaluate(function () { return document.querySelector('[data-act=theme].on').getAttribute('data-v'); }) === 'light');
+  t('21.11 : Automatique indiqué comme choisi', await pc.evaluate(function () { return document.querySelector('[data-act=theme].on').getAttribute('data-v'); }) === 'auto');
   await pc.click('[data-act=theme][data-v=dark]'); await pc.waitForTimeout(600); await pc.reload(); await pc.waitForTimeout(1500); t('21.2 : Sombre gardé après rechargement', await fond(pc) === NUIT);
   await pc.click('#nav [data-v=more]'); await pc.click('[data-act=tab][data-v=settings]'); await pc.click('[data-act=theme][data-v=auto]'); await pc.waitForTimeout(600); await pc.reload(); await pc.waitForTimeout(1500); t('21.2 : Auto choisi : suit l\'appareil', await fond(pc) === NUIT);
   await pc.emulateMedia({ colorScheme: 'light' }); await pc.waitForTimeout(200); t('21.2 : Auto : change avec l\'appareil', await fond(pc) === CLAIR);
@@ -1880,7 +1880,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   t('21.2 : ordinateur : sauvegarde en -O', /-O\.json$/.test(do1.suggestedFilename()), do1.suggestedFilename());
   t('21.2 : ordinateur : aucune erreur', pc.errs.length === 0, pc.errs); await pc.context().close();
   var mb = await newPage(br, { colorScheme: 'dark', userAgent: 'Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36' }); await mb.goto(url); await mb.waitForTimeout(1500);
-  t('21.2 : mobile : clair, navigation en bas', await fond(mb) === CLAIR && await mb.evaluate(function () { return Math.round(document.querySelector('#nav').getBoundingClientRect().bottom) === innerHeight; }));
+  t('21.11 : mobile : automatique (sombre), navigation en bas', await fond(mb) === NUIT && await mb.evaluate(function () { return Math.round(document.querySelector('#nav').getBoundingClientRect().bottom) === innerHeight; }));
   await mb.click('#nav [data-v=more]'); await mb.click('[data-act=tab][data-v=settings]'); var [dm1] = await Promise.all([mb.waitForEvent('download', { timeout: 15000 }), (async function () { await mb.click('#view [data-act=bkexport]'); await mb.waitForSelector('[data-act=bkplain]', { state: 'visible' }); await mb.click('[data-act=bkplain]'); })()]);
   t('21.2 : mobile : sauvegarde en -M', /-M\.json$/.test(dm1.suggestedFilename()), dm1.suggestedFilename()); await mb.context().close();
 
@@ -1891,7 +1891,8 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   var src217 = fs.readFileSync(path.join(root, 'app.source.js'), 'utf8');
   var nm217 = src217.match(/var NOTES\s*=\s*(\[[^;]+\]);/);
   var notesArr217 = nm217 ? Function('return ' + nm217[1])() : [];
-  t('21.7 : NOTES (app.source.js) identiques à version.json', vj217.version === '21.10' && JSON.stringify(notesArr217) === JSON.stringify(vj217.notes), { notesArr217, vj: vj217.notes });
+  var vm217 = src217.match(/var VERSION\s*=\s*'([^']+)';/);
+  t('21.7 : NOTES (app.source.js) identiques à version.json', Boolean(vm217) && vj217.version === vm217[1] && JSON.stringify(notesArr217) === JSON.stringify(vj217.notes), { v: vj217.version, notesArr217, vj: vj217.notes });
   /* 21.10 : textes partage / confidentialité / aide en FR, EN et AR (+ RTL) */
   for (var lg2110 of [['fr', 'ltr', 'qui compte les visites de façon anonyme', 'Lien et QR code de partage', 'Partage le lien ou le QR code (ils passent par la vitrine'], ['en', 'ltr', 'counts visits anonymously', 'Share link and QR code', 'Share the link or QR code (they go through the showcase page'], ['ar', 'rtl', 'تحسب الزيارات بشكل مجهول', 'رابط المشاركة ورمز QR', 'شارك الرابط أو رمز QR (يمرّان عبر صفحة العرض']]) {
     var lp2110 = await newPage(br, { closed: true });
