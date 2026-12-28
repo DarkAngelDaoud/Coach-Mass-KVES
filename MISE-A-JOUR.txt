@@ -1,5 +1,5 @@
 COACH-MASS-KVES - JOURNAL DES MISES A JOUR ET MODE D'EMPLOI
-(c) KVES - Etat au 28 decembre 2026 : version 21.13 (transition plus visible et retrait de -O/-M)
+(c) KVES - Etat au 28 decembre 2026 : version 21.14 (icones des raccourcis dans le cache hors ligne)
 Adresse : https://darkangeldaoud.github.io/Coach-Mass-KVES/   Depot : github.com/darkangeldaoud/Coach-Mass-KVES
 
 =====================================================================
@@ -500,3 +500,8 @@ Version 19.20 : nettete. Logo KVES Services & Tech (1800 px) et banniere de l ec
  - Retrait de lettreApp et nomApp et des suffixes -O/-M (reserves a Auto-Manag) : bilan, photos, sauvegardes et copie automatique reprennent des noms sans lettre. Les sauvegardes deja creees en -O ou -M restent restaurables, et une copie automatique deja configuree continue de fonctionner.
  - Notes de version traduites en FR, EN et AR standard (AR a faire relire par Gemini et un locuteur natif).
  - Format des donnees inchange (2). Nouveau fichier : aucun. Modifies : app.source.js, app.js, styles.css, langues.js, sw.js, version.json, MISE-A-JOUR.txt, tests/run.js.
+
+--- Version 21.14 : icones des raccourcis dans le cache hors ligne (audit PWA) ---
+ - Ajout des 3 docs/raccourci-*.png (9,8 Ko) dans FILES de sw.js (coach-masse-v21-14) et test de non-regression dans tests/run.js.
+ - Notes de version traduites en FR, EN et AR standard (AR a faire relire par Gemini).
+ - Format des donnees inchange (2). Nouveau fichier : aucun. Modifies : app.source.js, app.js, langues.js, sw.js, version.json, MISE-A-JOUR.txt, tests/run.js.

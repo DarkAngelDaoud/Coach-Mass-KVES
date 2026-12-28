@@ -939,6 +939,21 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
   Object.keys(X).forEach(function (l) { if (LANG_DATA[l]) Object.keys(X[l]).forEach(function (k) { if (!(k in LANG_DATA[l].w)) LANG_DATA[l].w[k] = X[l][k]; }); });
 })();
 
+/* 21.14 : notes de version (icônes de raccourcis dans le cache hors ligne) */
+(function(){
+  var X = {
+    "en": {
+      "Icônes des raccourcis ajoutées au cache hors ligne (séance, repas, suivi).": "Shortcut icons added to the offline cache (workout, meals, tracking).",
+      "Aucune donnée modifiée et aucun calcul changé.": "No data modified and no calculations changed."
+    },
+    "ar": {
+      "Icônes des raccourcis ajoutées au cache hors ligne (séance, repas, suivi).": "إضافة أيقونات الاختصارات إلى الذاكرة المؤقتة للعمل دون اتصال (الحصة، الوجبات، المتابعة).",
+      "Aucune donnée modifiée et aucun calcul changé.": "لم تُعدَّل أي بيانات ولم يتغيّر أي حساب."
+    }
+  };
+  Object.keys(X).forEach(function (l) { if (LANG_DATA[l]) Object.keys(X[l]).forEach(function (k) { if (!(k in LANG_DATA[l].w)) LANG_DATA[l].w[k] = X[l][k]; }); });
+})();
+
 /* 21.13 : notes de version (transition plus visible et retrait de -O/-M) */
 (function(){
   var X = {

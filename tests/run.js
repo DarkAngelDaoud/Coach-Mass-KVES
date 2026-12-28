@@ -1944,12 +1944,16 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
       var ld = { en: { w: {}, p: [] }, ar: { w: {}, p: [] } };
       window.CM_I18N(ld, function () { return { re: /$^/ }; }, []);
       return ['en', 'ar'].every(function (l) {
-        return ['Transition entre les écrans plus visible (glissement de 28 px, 0,36 s), toujours désactivée pendant une séance et si ton téléphone réduit les animations.',
-                'Noms de fichiers simplifiés : retrait de -O et -M (réservés à Auto-Manag). Tes sauvegardes déjà créées restent compatibles.',
+        return ['Icônes des raccourcis ajoutées au cache hors ligne (séance, repas, suivi).',
                 'Aucune donnée modifiée et aucun calcul changé.'].every(function (k) { return Boolean(ld[l].w[k]); });
       });
     });
-    t('21.12 : les 3 notes de version sont traduites en EN et AR', trNotes2112, trNotes2112);
+    t('21.14 : notes de version traduites en EN et AR', trNotes2112, trNotes2112);
+    var mf2114 = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
+    var sw2114 = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+    var swFiles2114 = new Set((sw2114.match(/var FILES\s*=\s*\[([^\]]+)\]/)?.[1].match(/'([^']+)'/g) || []).map(function (x) { return x.slice(1, -1).replace(/^\.\//, ''); }));
+    var icons2114 = mf2114.icons.concat(mf2114.shortcuts.reduce(function (a, s) { return a.concat(s.icons || []); }, []));
+    t('21.14 : icônes et raccourcis du manifeste présents dans sw.js FILES', icons2114.every(function (x) { return swFiles2114.has(x.src.replace(/^\.\//, '')); }), icons2114.map(function (x) { return x.src; }));
     await p2112.close();
     var p2112r = await newPage(br, { closed: true, reducedMotion: 'reduce', viewport: { width: 390, height: 844 } });
     await p2112r.goto(url);
