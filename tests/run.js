@@ -857,6 +857,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   function navy(c) { return !!c && c[0] < 30 && c[1] > 40 && c[1] < 100 && c[2] > 70 && c[2] < 150; }
   t('identité : icônes aux couleurs bleu marine KVES', navy(brand.i512) && navy(brand.i192), [brand.i512, brand.i192]);
   t('identité : fond de démarrage Android = gris clair KVES', mf.background_color === '#EEF3F7', mf.background_color);
+  t('identité : theme_color du manifeste cohérent avec le fond clair', mf.theme_color === '#EEF3F7', mf.theme_color);
   t('identité : logo KVES Services & Tech affiché dans À propos', brand.logoOk);
   await pg.context().close();
   /* 20.8 : raccourcis de l'icône et fiche d'installation */
