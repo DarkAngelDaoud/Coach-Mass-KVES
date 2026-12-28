@@ -1,8 +1,7 @@
 {
- "version": "21.13",
+ "version": "21.14",
  "notes": [
-  "Transition entre les écrans plus visible (glissement de 28 px, 0,36 s), toujours désactivée pendant une séance et si ton téléphone réduit les animations.",
-  "Noms de fichiers simplifiés : retrait de -O et -M (réservés à Auto-Manag). Tes sauvegardes déjà créées restent compatibles.",
+  "Icônes des raccourcis ajoutées au cache hors ligne (séance, repas, suivi).",
   "Aucune donnée modifiée et aucun calcul changé."
  ]
 }
