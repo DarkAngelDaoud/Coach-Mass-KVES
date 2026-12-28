@@ -1,8 +1,8 @@
 {
- "version": "21.12",
+ "version": "21.13",
  "notes": [
-  "Transition douce entre les écrans (fondu et léger glissement), désactivée pendant une séance et si ton téléphone réduit les animations.",
-  "Barre de navigation, bandeau du haut, messages et fenêtres restent immobiles.",
+  "Transition entre les écrans plus visible (glissement de 28 px, 0,36 s), toujours désactivée pendant une séance et si ton téléphone réduit les animations.",
+  "Noms de fichiers simplifiés : retrait de -O et -M (réservés à Auto-Manag). Tes sauvegardes déjà créées restent compatibles.",
   "Aucune donnée modifiée et aucun calcul changé."
  ]
 }
