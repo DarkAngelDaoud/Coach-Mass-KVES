@@ -939,6 +939,23 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
   Object.keys(X).forEach(function (l) { if (LANG_DATA[l]) Object.keys(X[l]).forEach(function (k) { if (!(k in LANG_DATA[l].w)) LANG_DATA[l].w[k] = X[l][k]; }); });
 })();
 
+/* 21.13 : notes de version (transition plus visible et retrait de -O/-M) */
+(function(){
+  var X = {
+    "en": {
+      "Transition entre les écrans plus visible (glissement de 28 px, 0,36 s), toujours désactivée pendant une séance et si ton téléphone réduit les animations.": "More visible screen transition (28 px slide, 0.36 s), still disabled during a workout and if your phone reduces animations.",
+      "Noms de fichiers simplifiés : retrait de -O et -M (réservés à Auto-Manag). Tes sauvegardes déjà créées restent compatibles.": "Simplified file names: -O and -M removed (reserved for Auto-Manag). Your existing backups remain compatible.",
+      "Aucune donnée modifiée et aucun calcul changé.": "No data modified and no calculations changed."
+    },
+    "ar": {
+      "Transition entre les écrans plus visible (glissement de 28 px, 0,36 s), toujours désactivée pendant une séance et si ton téléphone réduit les animations.": "انتقال أوضح بين الشاشات (انزلاق بمقدار 28 بكسل خلال 0.36 ثانية)، يظلّ معطّلاً أثناء الحصة وإذا كان هاتفك يقلّل الحركات.",
+      "Noms de fichiers simplifiés : retrait de -O et -M (réservés à Auto-Manag). Tes sauvegardes déjà créées restent compatibles.": "تبسيط أسماء الملفات: إزالة ‎-O و‎-M (مخصّصان لتطبيق Auto-Manag). تبقى نسخك الاحتياطية السابقة متوافقة.",
+      "Aucune donnée modifiée et aucun calcul changé.": "لم تُعدَّل أي بيانات ولم يتغيّر أي حساب."
+    }
+  };
+  Object.keys(X).forEach(function (l) { if (LANG_DATA[l]) Object.keys(X[l]).forEach(function (k) { if (!(k in LANG_DATA[l].w)) LANG_DATA[l].w[k] = X[l][k]; }); });
+})();
+
 /* 18.8 : carte principale */
 (function(){
   var X = {"en": {"Poids actuel": "Current weight", "Objectif": "Goal", "Reste": "Left", "Objectif atteint": "Goal reached"}, "ar": {"Poids actuel": "الوزن الحالي", "Objectif": "الهدف", "Reste": "المتبقي", "Objectif atteint": "تم بلوغ الهدف"}};

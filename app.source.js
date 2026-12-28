@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '21.12';
+var VERSION = '21.13';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Transition douce entre les écrans (fondu et léger glissement), désactivée pendant une séance et si ton téléphone réduit les animations.', 'Barre de navigation, bandeau du haut, messages et fenêtres restent immobiles.', 'Aucune donnée modifiée et aucun calcul changé.'];
+var NOTES = ['Transition entre les écrans plus visible (glissement de 28 px, 0,36 s), toujours désactivée pendant une séance et si ton téléphone réduit les animations.', 'Noms de fichiers simplifiés : retrait de -O et -M (réservés à Auto-Manag). Tes sauvegardes déjà créées restent compatibles.', 'Aucune donnée modifiée et aucun calcul changé.'];
 /* 21.3 : adresse actuelle, partagée, et adresse propre à l'application (voir movCard) */
 var OLD_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/', NEW_URL = 'https://coach-mass-kves.github.io/Coach-Mass-KVES/';
 var CD = window.CM_DATA;
@@ -23,9 +23,6 @@ function inSession(e) { return selected(e); }
 /* surbrillance des muscles sur le corps de profil : [numéro du tracé, début, fin] en fraction de sa longueur */
 /* © KVES · Coach-Mass-KVES */
 /* ====================== état ====================== */
-/* 21.2 : lettre de l'appareil dans le nom des fichiers créés : O = ordinateur, M = téléphone ou tablette */
-function lettreApp() { var n = navigator, u = n.userAgent || ''; return (n.userAgentData && n.userAgentData.mobile) || /Android|iPhone|iPad|iPod|Mobile/i.test(u) || (/Mac/.test(u) && n.maxTouchPoints > 1) ? 'M' : 'O'; }
-function nomApp(n) { return /-[OM]\.[a-z0-9]+$/.test(n) ? n : n.replace(/(\.[a-z0-9]+)$/i, '-' + lettreApp() + '$1'); }
 function pad(n) { return String(n).padStart(2, '0'); }
 function dstr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
 function today() { return dstr(new Date()); }
@@ -972,7 +969,7 @@ document.addEventListener('click', function (ev) {
   if (!t) return;
   weekImage(function (b) {
     if (!b) return;
-    var name = nomApp('bilan-semaine-' + wkNo() + '.png'), f = null;
+    var name = 'bilan-semaine-' + wkNo() + '.png', f = null;
     function dl() { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
     try { f = new File([b], name, { type: 'image/png' }); } catch (e) { f = null; }
     if (f && navigator.canShare && navigator.canShare({ files: [f] })) navigator.share({ files: [f], title: 'Coach-Mass-KVES' }).catch(function (e) { if (!e || e.name !== 'AbortError') dl(); });
@@ -1252,7 +1249,7 @@ function render() { applyFete();
     if (!render._va) { render._va = function (ev) { if (ev.target && ev.target.parentNode === view) { view.classList.remove('view-in'); if (render._vt) { clearTimeout(render._vt); render._vt = 0; } } }; view.addEventListener('animationend', render._va); }
     view.classList.add('view-in');
     if (render._vt) clearTimeout(render._vt);
-    render._vt = setTimeout(function () { view.classList.remove('view-in'); render._vt = 0; }, 240);
+    render._vt = setTimeout(function () { view.classList.remove('view-in'); render._vt = 0; }, 450);
   } else if (view.classList.contains('view-in') || render._vt) {
     view.classList.remove('view-in');
     if (render._vt) { clearTimeout(render._vt); render._vt = 0; }
@@ -1725,7 +1722,7 @@ function phExport(pass) {
     var plain = JSON.stringify({ app: 'coach-masse-photos', v: 1, items: items });
     return pass ? encPack(plain, pass) : plain;
   }).then(function (txt) {
-    var b = new Blob([txt], { type: 'application/json' }), name = nomApp('photos-coach-mass-' + (pass ? 'chiffrees-' : '') + today() + '.json'), f = null;
+    var b = new Blob([txt], { type: 'application/json' }), name = 'photos-coach-mass-' + (pass ? 'chiffrees-' : '') + today() + '.json', f = null;
     function dl() { var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500); }
     P.phExp = today(); save(); render();
     try { f = new File([b], name, { type: 'application/json' }); } catch (e) { f = null; }
@@ -1842,7 +1839,6 @@ function copyText(t) {
   });
 }
 function download(name, text, mime) {
-  name = nomApp(name);
   try {
     var b = new Blob([text], { type: mime || 'text/plain' }), a = document.createElement('a');
     a.href = URL.createObjectURL(b); a.download = name;
@@ -2727,7 +2723,6 @@ function exportData(pass) {
   exportRun(plain, 'coach-mass-kves-' + k + '-' + today() + '.json');
 }
 function exportRun(txt, name) {
-  name = nomApp(name);
   var file = null;
   function dl() {
     try {
@@ -3565,7 +3560,7 @@ function fsEncGo() {
 function fsPick(pass) {
   var handle;
   /* le choix du fichier doit suivre directement le toucher : on l'ouvre avant de calculer la clé */
-  window.showSaveFilePicker({ suggestedName: nomApp('coach-mass-kves-copie-auto.json'), types: [{ description: 'Coach-Mass-KVES', accept: { 'application/json': ['.json'] } }] }).then(function (h) {
+  window.showSaveFilePicker({ suggestedName: 'coach-mass-kves-copie-auto.json', types: [{ description: 'Coach-Mass-KVES', accept: { 'application/json': ['.json'] } }] }).then(function (h) {
     handle = h;
     if (!pass) return null;
     var salt = rnd(16), it = 250000;

@@ -1383,7 +1383,7 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   t('bilan image : poids non inclus par défaut', !(await pg.isChecked('[data-wki=w]')));
   var [dlw] = await Promise.all([pg.waitForEvent('download', { timeout: 6000 }), pg.click('[data-act=weekimg]')]);
   var dlp = await dlw.path(), dsz = require('fs').statSync(dlp).size, dhd = require('fs').readFileSync(dlp).slice(1, 4).toString();
-  t('bilan image : PNG téléchargé', /^bilan-semaine-\d+-M\.png$|^bilan-semaine-\d+-O\.png$/.test(dlw.suggestedFilename()) && dsz > 2000 && dhd === 'PNG', [dlw.suggestedFilename(), dsz, dhd]);
+  t('bilan image : PNG téléchargé sans -O/-M', /^bilan-semaine-\d+\.png$/.test(dlw.suggestedFilename()) && dsz > 2000 && dhd === 'PNG', [dlw.suggestedFilename(), dsz, dhd]);
   await pg.context().close();
 
   /* 15.9 : étirements */
@@ -1877,12 +1877,12 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
   await pc.setViewportSize({ width: 1023, height: 800 }); t('21.2 : 1023 px : navigation en bas', (await geo()).bas && !(await geo()).col);
   await pc.setViewportSize({ width: 1280, height: 800 }); await pc.click('#nav [data-v=more]'); await pc.click('[data-act=tab][data-v=settings]');
   var [do1] = await Promise.all([pc.waitForEvent('download', { timeout: 15000 }), (async function () { await pc.click('#view [data-act=bkexport]'); await pc.waitForSelector('[data-act=bkplain]', { state: 'visible' }); await pc.click('[data-act=bkplain]'); })()]);
-  t('21.2 : ordinateur : sauvegarde en -O', /-O\.json$/.test(do1.suggestedFilename()), do1.suggestedFilename());
+  t('21.13 : ordinateur : sauvegarde sans -O/-M', !/-[OM]\.json$/.test(do1.suggestedFilename()) && /\.json$/.test(do1.suggestedFilename()), do1.suggestedFilename());
   t('21.2 : ordinateur : aucune erreur', pc.errs.length === 0, pc.errs); await pc.context().close();
   var mb = await newPage(br, { colorScheme: 'dark', userAgent: 'Mozilla/5.0 (Linux; Android 14; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Mobile Safari/537.36' }); await mb.goto(url); await mb.waitForTimeout(1500);
   t('21.11 : mobile : automatique (sombre), navigation en bas', await fond(mb) === NUIT && await mb.evaluate(function () { return Math.round(document.querySelector('#nav').getBoundingClientRect().bottom) === innerHeight; }));
   await mb.click('#nav [data-v=more]'); await mb.click('[data-act=tab][data-v=settings]'); var [dm1] = await Promise.all([mb.waitForEvent('download', { timeout: 15000 }), (async function () { await mb.click('#view [data-act=bkexport]'); await mb.waitForSelector('[data-act=bkplain]', { state: 'visible' }); await mb.click('[data-act=bkplain]'); })()]);
-  t('21.2 : mobile : sauvegarde en -M', /-M\.json$/.test(dm1.suggestedFilename()), dm1.suggestedFilename()); await mb.context().close();
+  t('21.13 : mobile : sauvegarde sans -O/-M', !/-[OM]\.json$/.test(dm1.suggestedFilename()) && /\.json$/.test(dm1.suggestedFilename()), dm1.suggestedFilename()); await mb.context().close();
 
   var tete = fs.readFileSync(path.join(root, 'index.html'), 'utf8'), ici = (tete.match(/(?:canonical" href|og:url" content|og:image" content|twitter:image" content)="https:\/\/coach-mass-kves\.github\.io\/Coach-Mass-KVES\/(?:share\.jpg)?"/g) || []).length;
   t('21.3 : adresse officielle et image de partage à la nouvelle adresse', ici === 4 && !/darkangeldaoud\.github\.io/.test(tete), ici);
@@ -1906,12 +1906,13 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
       return {
         has: v.classList.contains('view-in'),
         anim: ch ? getComputedStyle(ch).animationName : '',
+        dur: ch ? getComputedStyle(ch).animationDuration : '',
         vt: getComputedStyle(v).transform,
         overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth
       };
     });
-    t('21.12 : animation au changement d\'écran, sans transform sur #view ni débordement', sw2112.has && sw2112.anim === 'viewIn' && sw2112.vt === 'none' && !sw2112.overflow, sw2112);
-    await p2112.waitForTimeout(300);
+    t('21.13 : animation 0,36 s au changement d\'écran, sans transform sur #view ni débordement', sw2112.has && sw2112.anim === 'viewIn' && sw2112.dur === '0.36s' && sw2112.vt === 'none' && !sw2112.overflow, sw2112);
+    await p2112.waitForTimeout(550);
     var end2112 = await p2112.evaluate(function () {
       var v = document.querySelector('#view');
       return { has: v.classList.contains('view-in'), vt: getComputedStyle(v).transform, ct: v.firstElementChild ? getComputedStyle(v.firstElementChild).transform : 'none' };
@@ -1943,8 +1944,8 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
       var ld = { en: { w: {}, p: [] }, ar: { w: {}, p: [] } };
       window.CM_I18N(ld, function () { return { re: /$^/ }; }, []);
       return ['en', 'ar'].every(function (l) {
-        return ['Transition douce entre les écrans (fondu et léger glissement), désactivée pendant une séance et si ton téléphone réduit les animations.',
-                'Barre de navigation, bandeau du haut, messages et fenêtres restent immobiles.',
+        return ['Transition entre les écrans plus visible (glissement de 28 px, 0,36 s), toujours désactivée pendant une séance et si ton téléphone réduit les animations.',
+                'Noms de fichiers simplifiés : retrait de -O et -M (réservés à Auto-Manag). Tes sauvegardes déjà créées restent compatibles.',
                 'Aucune donnée modifiée et aucun calcul changé.'].every(function (k) { return Boolean(ld[l].w[k]); });
       });
     });

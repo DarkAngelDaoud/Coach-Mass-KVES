@@ -665,10 +665,10 @@ button.mrow:focus-visible, .mdet > summary:focus-visible { outline-offset: -3px;
 @media (orientation: landscape) and (max-height: 520px) { .setring { width: 44px; height: 44px; } }
 
 /* V21.12 : transition douce au changement d'écran (opacity + transform uniquement, aucun transform résiduel) */
-@keyframes viewIn { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
-@keyframes viewInRtl { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes viewIn { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes viewInRtl { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: translateX(0); } }
 @media (prefers-reduced-motion: no-preference) {
   #view.view-in { overflow-x: clip; }
-  #view.view-in > * { animation: viewIn 0.18s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  #view.view-in > * { animation: viewIn 0.36s cubic-bezier(0.2, 0.8, 0.2, 1); }
   :root[dir="rtl"] #view.view-in > * { animation-name: viewInRtl; }
 }

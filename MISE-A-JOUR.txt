@@ -1,5 +1,5 @@
 COACH-MASS-KVES - JOURNAL DES MISES A JOUR ET MODE D'EMPLOI
-(c) KVES - Etat au 27 decembre 2026 : version 21.12 (transition douce entre les ecrans ; KVES-021)
+(c) KVES - Etat au 28 decembre 2026 : version 21.13 (transition plus visible et retrait de -O/-M)
 Adresse : https://darkangeldaoud.github.io/Coach-Mass-KVES/   Depot : github.com/darkangeldaoud/Coach-Mass-KVES
 
 =====================================================================
@@ -492,4 +492,11 @@ Version 19.20 : nettete. Logo KVES Services & Tech (1800 px) et banniere de l ec
  - Desactivee au premier affichage, lors d'un rafraichissement du meme ecran, pendant une seance active et si l'appareil reduit les mouvements.
  - Bandeau du haut, barre de navigation, messages et fenetres restent immobiles ; aucun transform residuel sur #view ; focus sur h1 et defilement preserves.
  - Notes de version traduites en FR, EN et AR standard (AR a faire relire).
+ - Format des donnees inchange (2). Nouveau fichier : aucun. Modifies : app.source.js, app.js, styles.css, langues.js, sw.js, version.json, MISE-A-JOUR.txt, tests/run.js.
+
+--- Version 21.13 : transition plus visible et retrait de -O/-M (KVES-021, DEC-018) ---
+ - Transition renforcee : glissement 10 px -> 28 px, duree 0,18 s -> 0,36 s, repli 240 ms -> 450 ms, fondu conserve, sens inverse en arabe.
+ - Regles de la 21.12 inchangees : vrai changement d'ecran uniquement, jamais pendant une seance ni avec mouvements reduits, aucun transform residuel, coupe limitee a #view.view-in, bandeau et barre immobiles, clics rapides jamais bloques.
+ - Retrait de lettreApp et nomApp et des suffixes -O/-M (reserves a Auto-Manag) : bilan, photos, sauvegardes et copie automatique reprennent des noms sans lettre. Les sauvegardes deja creees en -O ou -M restent restaurables, et une copie automatique deja configuree continue de fonctionner.
+ - Notes de version traduites en FR, EN et AR standard (AR a faire relire par Gemini et un locuteur natif).
  - Format des donnees inchange (2). Nouveau fichier : aucun. Modifies : app.source.js, app.js, styles.css, langues.js, sw.js, version.json, MISE-A-JOUR.txt, tests/run.js.
