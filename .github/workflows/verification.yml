@@ -34,3 +34,5 @@ jobs:
       - name: Vérifier que app.js publié correspond à app.source.js
         run: NODE_PATH=tests/node_modules node build.js --check
       - run: node tests/run.js
+      - name: Tester le service worker sur réseau lent et en échec
+        run: NODE_PATH=tests/node_modules node tests/sw-reseau-lent.js
