@@ -3246,7 +3246,7 @@ function introShow() {
   function bye() { if (!el.parentNode) return; el.classList.add('out'); setTimeout(function () { el.remove(); }, 800); }
   el.addEventListener('click', bye); setTimeout(bye, 3000);
 }
-function lockHide() { if (lockEl) { var el = lockEl; lockEl = null; el.remove(); popDialog(el, true); } lockFails = 0; }
+function lockHide() { if (lockEl) { var el = lockEl; lockEl = null; el.remove(); popDialog(el, true); } lockFails = 0; if (PEND) setTimeout(offerUpdate, 0); }
 function lockMsg(t) { var m = $('#lockmsg'); if (m) m.textContent = t; }
 function lockTry() {
   var inp = $('#lockpin'); if (!inp) return;
@@ -3643,6 +3643,13 @@ function syncDialogs() {
     var d = DIALOG_STACK[i];
     if (!d.el || !document.contains(d.el) || d.el.hidden) DIALOG_STACK.splice(i, 1);
   }
+  if (lockEl && document.contains(lockEl) && !lockEl.hidden) {
+    var li = -1;
+    for (var j = 0; j < DIALOG_STACK.length; j++) if (DIALOG_STACK[j].el === lockEl) { li = j; break; }
+    if (li >= 0 && li !== DIALOG_STACK.length - 1) {
+      DIALOG_STACK.push(DIALOG_STACK.splice(li, 1)[0]);
+    }
+  }
   var top = DIALOG_STACK.length ? DIALOG_STACK[DIALOG_STACK.length - 1] : null;
   Array.prototype.forEach.call(document.body.children, function (n) {
     if (!top) { n.inert = false; }
@@ -3700,8 +3707,8 @@ function modalLabel(m) {
   }
 }
 function modal(h, opts) {
-  var m = $('#modal'), wasHidden = m.hidden;
-  if (wasHidden) modal._prev = document.activeElement;
+  var m = $('#modal'), wasHidden = m.hidden, locked = !!(lockEl && document.contains(lockEl) && !lockEl.hidden);
+  if (wasHidden && !locked) modal._prev = document.activeElement;
   modal._onEsc = (opts && opts.onEsc) || null;
   modal._onClose = (opts && opts.onClose) || null;
   m.innerHTML = '<div class="mbox" role="document">' + h + '</div>'; m.hidden = false;
@@ -3713,7 +3720,7 @@ function modal(h, opts) {
     else if (m.querySelector('[data-act=modalclose]')) closeModal();
   });
   var b = (opts && opts.focus && m.querySelector(opts.focus)) || m.querySelector('button,input,select,textarea,a[href]');
-  if (b) { try { b.focus(); } catch (e) {} }
+  if (b && !locked) { try { b.focus(); } catch (e) {} }
 }
 function closeModal(force) {
   var m = $('#modal');
@@ -3749,7 +3756,7 @@ function updStep2() {
 function offerUpdate() {
   if (!PEND) return;
   if (PEND.v && PEND.v === VERSION) { try { PEND.w.postMessage({ type: 'skip' }); } catch (e) {} PEND = null; return; }
-  if (FORCING || ENC_RAW || ENC_DEV) return;
+  if (FORCING || ENC_RAW || ENC_DEV || lockEl) return;
   if (PEND.v && P.ignUpd === PEND.v) { if (tab === 'more') render(); return; }
   if (R) { toast('Nouvelle version disponible : voir dans Plus.'); return; }
   updStep1();

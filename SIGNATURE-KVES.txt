@@ -3,7 +3,7 @@ Empreintes SHA-256 des fichiers publiés. Pour vérifier un fichier : sha256sum 
 
 4ce66a7e3b1087c7401c15ad7ad884ad8f67a2509b0f177fbaa35b4a198d9ede  index.html
 9914ee93cc211c0d457d8ac6f5bfee856d5de1aa620486424ad6897749506b50  fete.js
-98c18d19a53edb90e1e06dff8848e6fffebf5133be3dde72ccff21f75b8a6792  app.js
+a226f57a13c2c0761545e8b9b7b67561efac8226d98131a8aab0db12dd217724  app.js
 6bbe15ce9a91cb86a4da0d67b6af840937297e340191e06c9131c4e71b9aec04  langues.js
 5a7c7c8630feb6267cf30539ff3d6dd9a8b94ed288e02a875450000ab9dbd573  donnees.js
 94925c7499b2ff3afa725c3f078a4912e692f68dab61b8fc18e38fc06b115ee3  theme-init.js

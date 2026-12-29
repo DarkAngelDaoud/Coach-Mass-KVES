@@ -329,6 +329,164 @@ function serve() {
       return !document.querySelector('#modal').hidden && !document.querySelector('#modal').inert && document.querySelector('#view').inert;
     }));
     await ctx.close();
+
+    // --- Scénario bloquant Claude (#5#8187288128) : appli DÉJÀ verrouillée -> mise à jour SW / modale qui s'ouvre ---
+    ctx = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    pg = await ctx.newPage();
+    pg.on('pageerror', function (e) { errs.push('[' + lang + '-locked-upd] ' + e.message); });
+    await pg.addInitScript(function (l) {
+      localStorage.setItem('coach-masse-v1', JSON.stringify({
+        profile: { lang: l, gender: 'h', obj: 'masse', age: 25, height: 178, w0: 70, goal: 75, onboarded: true, healthOk: true, start: '2026-12-01' },
+        logs: { '2026-12-01': { weight: 70 } }, sessions: [], measures: []
+      }));
+      var regListeners = {};
+      var fakeWorker = {
+        state: 'installing',
+        addEventListener: function (ev, fn) { this._cb = this._cb || {}; (this._cb[ev] = this._cb[ev] || []).push(fn); },
+        postMessage: function (msg, ports) {
+          if (msg && msg.type === 'info' && ports && ports[0]) {
+            setTimeout(function () { ports[0].postMessage({ version: '99.0', notes: ['Note test 8187288128'] }); }, 10);
+          }
+        }
+      };
+      var fakeReg = {
+        waiting: null,
+        installing: null,
+        addEventListener: function (ev, fn) { (regListeners[ev] = regListeners[ev] || []).push(fn); },
+        update: function () {
+          if (!window.__armSwUpdate) return Promise.resolve();
+          window.__armSwUpdate = false;
+          window.__swUpdateCalled = true;
+          this.installing = fakeWorker;
+          (regListeners.updatefound || []).forEach(function (fn) { fn(); });
+          fakeWorker.state = 'installed';
+          ((fakeWorker._cb && fakeWorker._cb.statechange) || []).forEach(function (fn) { fn(); });
+          return Promise.resolve();
+        }
+      };
+      var fakeSw = {
+        controller: { scriptURL: location.origin + '/sw.js' },
+        addEventListener: function () {},
+        register: function () { return Promise.resolve(fakeReg); },
+        getRegistration: function () { return Promise.resolve(fakeReg); }
+      };
+      Object.defineProperty(navigator, 'serviceWorker', { configurable: true, value: fakeSw });
+    }, lang);
+    await pg.goto(srv.url);
+    await pg.waitForSelector('#nav');
+    // Activer le mot de passe via Plus > Réglages
+    await pg.click('#nav [data-v="more"]');
+    await pg.waitForSelector('[data-act="pinset"]', { state: 'attached' });
+    await pg.evaluate(function () {
+      var b = document.querySelector('[data-act="pinset"]');
+      var d = b && b.closest('details');
+      while (d) { d.open = true; d = d.parentElement && d.parentElement.closest('details'); }
+      b.click();
+    });
+    await pg.waitForSelector('#pin1');
+    await pg.fill('#pin1', 'abc12345');
+    await pg.fill('#pin2', 'abc12345');
+    await pg.click('[data-act="pinsave"]');
+    await pg.waitForFunction(function () { return document.querySelector('#modal').hidden; });
+    await pg.click('#nav [data-v="today"]');
+    await pg.waitForSelector('[data-act="parqopen"]');
+
+    // A) Retour d'arrière-plan > 60 s : verrouillage + reg.update() -> offerUpdate() doit attendre le déverrouillage
+    await pg.evaluate(function () {
+      window.__armSwUpdate = true;
+      window.__swUpdateCalled = false;
+      var origNow = Date.now.bind(Date);
+      var offset = 0;
+      Date.now = function () { return origNow() + offset; };
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: function () { return 'hidden'; } });
+      Object.defineProperty(document, 'hidden', { configurable: true, get: function () { return true; } });
+      document.dispatchEvent(new Event('visibilitychange'));
+      offset = 65000;
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: function () { return 'visible'; } });
+      Object.defineProperty(document, 'hidden', { configurable: true, get: function () { return false; } });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await pg.waitForSelector('#lockpin');
+    await pg.waitForFunction(function () { return window.__swUpdateCalled === true; });
+    await pg.waitForTimeout(150);
+    var lkUpd = await pg.evaluate(function () {
+      return {
+        modalHidden: document.querySelector('#modal').hidden,
+        lkInert: document.querySelector('.lockscr').inert,
+        focusId: document.activeElement ? document.activeElement.id : ''
+      };
+    });
+    T('[' + lang + '] offerUpdate pendant verrouillage : #modal reste cachée, lockEl non-inert, focus #lockpin',
+      lkUpd.modalHidden && !lkUpd.lkInert && lkUpd.focusId === 'lockpin', lkUpd);
+    await pg.keyboard.type('abc12345');
+    await pg.keyboard.press('Escape');
+    var lkUpdTyped = await pg.evaluate(function () {
+      return {
+        val: document.querySelector('#lockpin').value,
+        stillLocked: !!document.querySelector('#lockpin'),
+        modalHidden: document.querySelector('#modal').hidden
+      };
+    });
+    T('[' + lang + '] offerUpdate pendant verrouillage : abc12345 saisissable et Échap ne déverrouille pas',
+      lkUpdTyped.val === 'abc12345' && lkUpdTyped.stillLocked && lkUpdTyped.modalHidden, lkUpdTyped);
+    await pg.click('[data-act="lockgo"]');
+    await pg.waitForFunction(function () { return !document.querySelector('#lockpin'); });
+    await pg.waitForSelector('#modal:not([hidden])');
+    var postUnlockUpd = await pg.evaluate(function () {
+      var m = document.querySelector('#modal');
+      return {
+        open: !m.hidden,
+        modalInert: m.inert,
+        viewInert: document.querySelector('#view').inert,
+        hasVer: m.textContent.indexOf('99.0') >= 0
+      };
+    });
+    T('[' + lang + '] offerUpdate reportée : s’ouvre après lockHide() (99.0, non-inert, #view inert)',
+      postUnlockUpd.open && !postUnlockUpd.modalInert && postUnlockUpd.viewInert && postUnlockUpd.hasVer, postUnlockUpd);
+    await pg.click('[data-act="updnext"]');
+    await pg.click('[data-act="updignore"]');
+    await pg.waitForFunction(function () { return document.querySelector('#modal').hidden; });
+
+    // B) Invariant défensif : modal() ouverte directement alors que lockEl est déjà affiché
+    await pg.evaluate(function () {
+      var b = document.createElement('button');
+      b.setAttribute('data-act', 'locknow');
+      document.body.appendChild(b);
+      b.click();
+      b.remove();
+    });
+    await pg.waitForSelector('#lockpin');
+    await pg.evaluate(function () { document.querySelector('[data-act="parqopen"]').click(); });
+    await pg.waitForSelector('#modal:not([hidden])');
+    var lkModalUnder = await pg.evaluate(function () {
+      return {
+        lkInert: document.querySelector('.lockscr').inert,
+        modalInert: document.querySelector('#modal').inert,
+        viewInert: document.querySelector('#view').inert,
+        toastInert: document.querySelector('#toast').inert,
+        focusId: document.activeElement ? document.activeElement.id : ''
+      };
+    });
+    T('[' + lang + '] modal() pendant verrouillage : lockEl reste non-inert, #modal inert, #toast non-inert, focus #lockpin',
+      !lkModalUnder.lkInert && lkModalUnder.modalInert && lkModalUnder.viewInert && !lkModalUnder.toastInert && lkModalUnder.focusId === 'lockpin', lkModalUnder);
+    await pg.keyboard.type('abc12345');
+    await pg.keyboard.press('Escape');
+    var lkModalTyped = await pg.evaluate(function () {
+      return {
+        val: document.querySelector('#lockpin').value,
+        stillLocked: !!document.querySelector('#lockpin'),
+        modalOpen: !document.querySelector('#modal').hidden,
+        modalInert: document.querySelector('#modal').inert
+      };
+    });
+    T('[' + lang + '] modal() pendant verrouillage : saisie abc12345 intacte et Échap ne déverrouille pas',
+      lkModalTyped.val === 'abc12345' && lkModalTyped.stillLocked && lkModalTyped.modalOpen && lkModalTyped.modalInert, lkModalTyped);
+    await pg.click('[data-act="lockgo"]');
+    await pg.waitForFunction(function () { return !document.querySelector('#lockpin'); });
+    T('[' + lang + '] lockHide après modal() sous verrou : #modal redevient non-inert et #view reste inert', await pg.evaluate(function () {
+      return !document.querySelector('#modal').hidden && !document.querySelector('#modal').inert && document.querySelector('#view').inert;
+    }));
+    await ctx.close();
   }
 
   await runLang('fr');
