@@ -4051,7 +4051,7 @@ function showOnboarding() {
   OB.fresh = !userHasData();
   OB.gender = P.gender || 'n'; OB.obj = obj(); OB.init = null;
   function v(x) { return OB.fresh ? '' : x; }
-  var reqNote = OB.fresh ? '<p class="note obreq" id="obReqNote">' + trText('Profil obligatoire au premier lancement pour adapter tes calories et tes séances. Remplis ce formulaire ou importe une sauvegarde. La touche Échap ne ferme pas cette fenêtre à ce stade.') + '</p><p class="small obesc" id="obEscMsg" role="status" aria-live="polite" hidden></p>' : '';
+  var reqNote = OB.fresh ? '<p class="note obreq" id="obReqNote">' + trText('Complète ton profil au premier lancement pour adapter tes calories et tes séances. Remplis ce formulaire ou importe une sauvegarde. La touche Échap ne ferme pas cette fenêtre à ce stade.') + '</p><p class="small obesc" id="obEscMsg" role="status" aria-live="polite" hidden></p>' : '';
   var dirtyBox = OB.fresh ? '' : '<div class="obdirty" id="obDirtyBox" role="alert" hidden><p class="small">' + trText('Tu as des modifications non enregistrées. Que souhaites-tu faire ?') + '</p><div class="row wrap"><button type="button" class="btn sm" data-act="obkeep">' + trText('Continuer la saisie') + '</button><button type="button" class="btn alt sm" data-act="obdiscard">' + trText('Abandonner les modifications') + '</button></div></div>';
   var h = '<div class="onb"><h2>Ton profil</h2><p class="small">Pour adapter les calories et les conseils. Tout reste sur ton téléphone. Application réservée aux personnes de 18 ans et plus.</p>' +
     reqNote +

@@ -1107,12 +1107,12 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
   };
   Object.keys(X).forEach(function (l) { if (LANG_DATA[l]) Object.keys(X[l]).forEach(function (k) { LANG_DATA[l].w[k] = X[l][k]; }); });
 })();
-/* Lot Accessibilité clavier : questionnaire showOnboarding (textes EN/AR provisoires en attente de relecture Gemini) */
+/* Lot Accessibilité clavier : questionnaire showOnboarding (retouches stylistiques Gemini appliquées, relecture finale demandée) */
 (function(){
   var X = {
     "en": {
       "Fenêtre": "Dialog",
-      "Profil obligatoire au premier lancement pour adapter tes calories et tes séances. Remplis ce formulaire ou importe une sauvegarde. La touche Échap ne ferme pas cette fenêtre à ce stade.": "Profile required on first launch to tailor your calories and workouts. Complete this form or import a backup. The Escape key does not close this window at this stage.",
+      "Complète ton profil au premier lancement pour adapter tes calories et tes séances. Remplis ce formulaire ou importe une sauvegarde. La touche Échap ne ferme pas cette fenêtre à ce stade.": "Profile required on first launch to tailor your calories and workouts. Complete this form or import a backup. The Escape key does not close this dialog at this stage.",
       "Complète ton profil ou importe une sauvegarde pour continuer.": "Complete your profile or import a backup to continue.",
       "Tu as des modifications non enregistrées. Que souhaites-tu faire ?": "You have unsaved changes. What would you like to do?",
       "Continuer la saisie": "Keep editing",
@@ -1120,7 +1120,7 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
     },
     "ar": {
       "Fenêtre": "نافذة",
-      "Profil obligatoire au premier lancement pour adapter tes calories et tes séances. Remplis ce formulaire ou importe une sauvegarde. La touche Échap ne ferme pas cette fenêtre à ce stade.": "إكمال الملف الشخصي إلزامي عند أول تشغيل لضبط السعرات والحصص. أكمل هذا النموذج أو استورد نسخة احتياطية. مفتاح الهروب لا يغلق هذه النافذة في هذه المرحلة.",
+      "Complète ton profil au premier lancement pour adapter tes calories et tes séances. Remplis ce formulaire ou importe une sauvegarde. La touche Échap ne ferme pas cette fenêtre à ce stade.": "إكمال الملف الشخصي إلزامي عند أول تشغيل لضبط سعراتك الحرارية وحصصك التدريبية. أكمل هذا النموذج أو استورد نسخة احتياطية. مفتاح الهروب لا يغلق هذه النافذة في هذه المرحلة.",
       "Complète ton profil ou importe une sauvegarde pour continuer.": "أكمل ملفك الشخصي أو استورد نسخة احتياطية للمتابعة.",
       "Tu as des modifications non enregistrées. Que souhaites-tu faire ?": "لديك تعديلات غير محفوظة. ماذا تريد أن تفعل؟",
       "Continuer la saisie": "متابعة التعديل",
