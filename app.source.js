@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '21.14';
+var VERSION = '21.15';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Icônes des raccourcis ajoutées au cache hors ligne (séance, repas, suivi).', 'Aucune donnée modifiée et aucun calcul changé.'];
+var NOTES = ['Accessibilité clavier améliorée (confinement du focus, lecteur d\'écran, bouton Fermer sur le QR code, verrouillage).', 'Questionnaire de profil : explication au premier lancement et protection contre la perte de saisie.'];
 /* 21.3 : adresse actuelle, partagée, et adresse propre à l'application (voir movCard) */
 var OLD_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/', NEW_URL = 'https://coach-mass-kves.github.io/Coach-Mass-KVES/';
 var CD = window.CM_DATA;
@@ -3221,18 +3221,20 @@ function kvesBadge() {
 function lockShow() {
   if (!pinRec() || lockEl || movOn()) return;
   var el = lockMk('div', 'lockscr'), inp = lockMk('input'), msg = lockMk('p', 'small');
-  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'locktit');
   inp.type = 'password'; inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocapitalize', 'none'); inp.maxLength = 32; inp.id = 'lockpin'; inp.setAttribute('aria-label', 'Mot de passe');
   msg.id = 'lockmsg'; msg.setAttribute('role', 'alert');
   var go = lockMk('button', 'btn', 'Déverrouiller'); go.setAttribute('data-act', 'lockgo');
   var fg = lockMk('button', 'btn alt sm', 'Mot de passe oublié'); fg.setAttribute('data-act', 'lockforgot');
-  var brand = lockMk('div', 'lockbrand'), ic = lockMk('img', 'lockico'), nm = lockMk('p', 'lockname', 'Coach-Mass-'), card = lockMk('div', 'lockcard');
+  var brand = lockMk('div', 'lockbrand'), ic = lockMk('img', 'lockico'), nm = lockMk('p', 'lockname', 'Coach-Mass-'), card = lockMk('div', 'lockcard'), lt = lockMk('h2', '', 'Application verrouillée');
+  lt.id = 'locktit';
   ic.src = 'icon-512.png'; ic.alt = ''; ic.width = 96; ic.height = 96; nm.appendChild(lockMk('b', '', 'KVES'));
   brand.appendChild(ic); brand.appendChild(nm); brand.appendChild(kvesBadge());
-  card.appendChild(lockMk('h2', '', 'Application verrouillée')); card.appendChild(lockMk('p', 'small', 'Saisis ton mot de passe pour continuer.'));
+  card.appendChild(lt); card.appendChild(lockMk('p', 'small', 'Saisis ton mot de passe pour continuer.'));
   card.appendChild(inp); card.appendChild(msg); card.appendChild(go); card.appendChild(fg);
   el.appendChild(brand); el.appendChild(card);
   document.body.appendChild(el); lockEl = el; lockForgot = false;
+  pushDialog(el, document.activeElement, null);
   try { inp.focus(); } catch (e) {}
 }
 /* écran d'ouverture (comme Auto-Manag) : logo, nom, fondu ; sans blocage des touches */
@@ -3244,7 +3246,7 @@ function introShow() {
   function bye() { if (!el.parentNode) return; el.classList.add('out'); setTimeout(function () { el.remove(); }, 800); }
   el.addEventListener('click', bye); setTimeout(bye, 3000);
 }
-function lockHide() { if (lockEl) { lockEl.remove(); lockEl = null; } lockFails = 0; }
+function lockHide() { if (lockEl) { var el = lockEl; lockEl = null; el.remove(); popDialog(el, true); } lockFails = 0; }
 function lockMsg(t) { var m = $('#lockmsg'); if (m) m.textContent = t; }
 function lockTry() {
   var inp = $('#lockpin'); if (!inp) return;
@@ -3644,7 +3646,7 @@ function syncDialogs() {
   var top = DIALOG_STACK.length ? DIALOG_STACK[DIALOG_STACK.length - 1] : null;
   Array.prototype.forEach.call(document.body.children, function (n) {
     if (!top) { n.inert = false; }
-    else { n.inert = n !== top.el; }
+    else { n.inert = n !== top.el && n.id !== 'toast'; }
   });
 }
 function pushDialog(el, prev, onEscape) {
@@ -3796,7 +3798,7 @@ document.addEventListener('click', function (ev) {
   else if (a === 'encimpgo') encImportGo();
   else if (a === 'encimpno') { ENCIMP = null; ENCCB = null; closeModal(); }
   else if (a === 'lvlopen') lvlOpen();
-  else if (a === 'lvpick') { TL[t.getAttribute('data-e')] = +t.getAttribute('data-v'); Array.prototype.forEach.call(t.parentNode.children, function (b) { b.classList.toggle('on', b === t); }); }
+  else if (a === 'lvpick') { TL[t.getAttribute('data-e')] = +t.getAttribute('data-v'); Array.prototype.forEach.call(t.parentNode.children, function (b) { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t ? 'true' : 'false'); }); }
   else if (a === 'lvsave') lvlSave();
   else if (a === 'lockgo') lockTry();
   else if (a === 'lockforgot') lockForgotGo(t);

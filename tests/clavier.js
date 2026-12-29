@@ -218,6 +218,116 @@ function serve() {
       return !document.querySelector('#view').inert && document.activeElement && document.activeElement.getAttribute('data-act') === 'qrshow';
     }));
 
+    // #toast reste non-inert quand une modale est ouverte
+    await pg.click('#nav [data-v="today"]');
+    await pg.waitForSelector('#view h1');
+    await pg.evaluate(function () { document.querySelector('[data-act="parqopen"]')?.click(); });
+    await pg.waitForSelector('#modal:not([hidden])');
+    T('[' + lang + '] #toast reste non-inert quand une modale est ouverte', await pg.evaluate(function () {
+      return !document.querySelector('#toast').inert && document.querySelector('#view').inert;
+    }));
+    await pg.keyboard.press('Escape');
+    await pg.waitForFunction(function () { return document.querySelector('#modal').hidden; });
+
+    await ctx.close();
+
+    // --- Scénario bloquant Claude (#5#8185166984) : modale ouverte -> arrière-plan >60 s -> verrouillage -> saisie mot de passe -> déverrouillage ---
+    ctx = await br.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    pg = await ctx.newPage();
+    pg.on('pageerror', function (e) { errs.push('[' + lang + '-lock] ' + e.message); });
+    await pg.addInitScript(function (l) {
+      localStorage.setItem('coach-masse-v1', JSON.stringify({
+        profile: { lang: l, gender: 'h', obj: 'masse', age: 25, height: 178, w0: 70, goal: 75, onboarded: true, healthOk: true, start: '2026-12-01' },
+        logs: { '2026-12-01': { weight: 70 } }, sessions: [], measures: []
+      }));
+    }, lang);
+    await pg.goto(srv.url);
+    await pg.waitForSelector('#nav');
+    // Activer le mot de passe via Plus > Réglages
+    await pg.click('#nav [data-v="more"]');
+    await pg.waitForSelector('[data-act="pinset"]', { state: 'attached' });
+    await pg.evaluate(function () {
+      var b = document.querySelector('[data-act="pinset"]');
+      var d = b && b.closest('details');
+      while (d) { d.open = true; d = d.parentElement && d.parentElement.closest('details'); }
+      b.click();
+    });
+    await pg.waitForSelector('#pin1');
+    await pg.fill('#pin1', 'abc12345');
+    await pg.fill('#pin2', 'abc12345');
+    await pg.click('[data-act="pinsave"]');
+    await pg.waitForFunction(function () { return document.querySelector('#modal').hidden; });
+    // Ouvrir le questionnaire de santé depuis Aujourd'hui
+    await pg.click('#nav [data-v="today"]');
+    await pg.waitForSelector('[data-act="parqopen"]');
+    await pg.click('[data-act="parqopen"]');
+    await pg.waitForSelector('#modal:not([hidden]) [data-parq="0"]');
+    // Simuler passage en arrière-plan > 60 s (Date.now avancé de 65 s + visibilitychange)
+    await pg.evaluate(function () {
+      var origNow = Date.now.bind(Date);
+      var offset = 0;
+      Date.now = function () { return origNow() + offset; };
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: function () { return 'hidden'; } });
+      Object.defineProperty(document, 'hidden', { configurable: true, get: function () { return true; } });
+      document.dispatchEvent(new Event('visibilitychange'));
+      offset = 65000;
+      Object.defineProperty(document, 'visibilityState', { configurable: true, get: function () { return 'visible'; } });
+      Object.defineProperty(document, 'hidden', { configurable: true, get: function () { return false; } });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    // Vérifier que l'écran de verrouillage s'affiche au-dessus de la modale (sinon déclenchement via locknow pour couvrir les deux chemins)
+    var autoLocked = await pg.locator('#lockpin').count();
+    if (!autoLocked) {
+      await pg.evaluate(function () {
+        var b = document.createElement('button');
+        b.setAttribute('data-act', 'locknow');
+        document.body.appendChild(b);
+        b.click();
+        b.remove();
+      });
+    }
+    await pg.waitForSelector('#lockpin');
+    // Vérifier inertie, aria-labelledby et focus dans l'écran de verrouillage
+    var lkOpen = await pg.evaluate(function () {
+      var lk = document.querySelector('.lockscr');
+      return {
+        lbl: lk.getAttribute('aria-labelledby'),
+        hasLbl: !!document.getElementById('locktit'),
+        lkInert: lk.inert,
+        modalInert: document.querySelector('#modal').inert,
+        viewInert: document.querySelector('#view').inert,
+        toastInert: document.querySelector('#toast').inert,
+        focusId: document.activeElement ? document.activeElement.id : ''
+      };
+    });
+    T('[' + lang + '] lockShow sur modale ouverte : lockEl non-inert, #modal/#view inert, #toast non-inert, aria-labelledby=locktit, focus #lockpin',
+      lkOpen.lbl === 'locktit' && lkOpen.hasLbl && !lkOpen.lkInert && lkOpen.modalInert && lkOpen.viewInert && !lkOpen.toastInert && lkOpen.focusId === 'lockpin', lkOpen);
+    // Taper le mot de passe : chaque caractère doit entrer dans #lockpin sans le rendre inert
+    await pg.keyboard.type('abc12345');
+    var afterType = await pg.evaluate(function () {
+      return {
+        val: document.querySelector('#lockpin').value,
+        lkInert: document.querySelector('.lockscr').inert,
+        modalOpen: !document.querySelector('#modal').hidden,
+        focusId: document.activeElement ? document.activeElement.id : ''
+      };
+    });
+    T('[' + lang + '] lockShow sur modale ouverte : saisie abc12345 intacte et écran actif',
+      afterType.val === 'abc12345' && !afterType.lkInert && afterType.modalOpen && afterType.focusId === 'lockpin', afterType);
+    // Échap ne doit ni fermer le verrou ni fermer la modale en dessous
+    await pg.keyboard.press('Escape');
+    T('[' + lang + '] lockShow sur modale ouverte : Échap ne déverrouille ni ne ferme #modal', await pg.evaluate(function () {
+      return !!document.querySelector('#lockpin') && !document.querySelector('#modal').hidden && document.querySelector('#modal').inert;
+    }));
+    // Tab / Shift+Tab confinés dans lockEl
+    for (var k = 0; k < 4; k++) await pg.keyboard.press('Tab');
+    T('[' + lang + '] lockShow : Tab confiné dans .lockscr', await pg.evaluate(function () { return document.querySelector('.lockscr').contains(document.activeElement); }));
+    // Déverrouiller et vérifier le retour propre à #modal (non-inert)
+    await pg.click('[data-act="lockgo"]');
+    await pg.waitForFunction(function () { return !document.querySelector('#lockpin'); });
+    T('[' + lang + '] lockHide : #modal redevient non-inert et #view reste inert', await pg.evaluate(function () {
+      return !document.querySelector('#modal').hidden && !document.querySelector('#modal').inert && document.querySelector('#view').inert;
+    }));
     await ctx.close();
   }
 

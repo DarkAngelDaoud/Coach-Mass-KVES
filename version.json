@@ -1,7 +1,7 @@
 {
- "version": "21.14",
+ "version": "21.15",
  "notes": [
-  "Icônes des raccourcis ajoutées au cache hors ligne (séance, repas, suivi).",
-  "Aucune donnée modifiée et aucun calcul changé."
+  "Accessibilité clavier améliorée (confinement du focus, lecteur d'écran, bouton Fermer sur le QR code, verrouillage).",
+  "Questionnaire de profil : explication au premier lancement et protection contre la perte de saisie."
  ]
 }

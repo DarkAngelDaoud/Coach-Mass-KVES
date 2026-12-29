@@ -1116,7 +1116,9 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
       "Complète ton profil ou importe une sauvegarde pour continuer.": "Complete your profile or import a backup to continue.",
       "Tu as des modifications non enregistrées. Que souhaites-tu faire ?": "You have unsaved changes. What would you like to do?",
       "Continuer la saisie": "Keep editing",
-      "Abandonner les modifications": "Discard changes"
+      "Abandonner les modifications": "Discard changes",
+      "Accessibilité clavier améliorée (confinement du focus, lecteur d'écran, bouton Fermer sur le QR code, verrouillage).": "Improved keyboard accessibility (focus trapping, screen reader labels, Close button on QR code, lock screen).",
+      "Questionnaire de profil : explication au premier lancement et protection contre la perte de saisie.": "Profile questionnaire: first-launch explanation and protection against losing unsaved edits."
     },
     "ar": {
       "Fenêtre": "نافذة",
@@ -1124,7 +1126,9 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
       "Complète ton profil ou importe une sauvegarde pour continuer.": "أكمل ملفك الشخصي أو استورد نسخة احتياطية للمتابعة.",
       "Tu as des modifications non enregistrées. Que souhaites-tu faire ?": "لديك تعديلات غير محفوظة. ماذا تريد أن تفعل؟",
       "Continuer la saisie": "متابعة التعديل",
-      "Abandonner les modifications": "تجاهل التعديلات"
+      "Abandonner les modifications": "تجاهل التعديلات",
+      "Accessibilité clavier améliorée (confinement du focus, lecteur d'écran, bouton Fermer sur le QR code, verrouillage).": "تحسين إتاحة لوحة المفاتيح (حصر التركيز، وتسميات قارئ الشاشة، وزر إغلاق رمز QR، وشاشة القفل).",
+      "Questionnaire de profil : explication au premier lancement et protection contre la perte de saisie.": "استبيان الملف الشخصي: توضيح عند أول تشغيل وحماية من فقدان التعديلات غير المحفوظة."
     }
   };
   Object.keys(X).forEach(function (l) { if (LANG_DATA[l]) Object.keys(X[l]).forEach(function (k) { if (!(k in LANG_DATA[l].w)) LANG_DATA[l].w[k] = X[l][k]; }); });
