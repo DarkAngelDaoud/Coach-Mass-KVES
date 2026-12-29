@@ -3629,14 +3629,101 @@ function forceUpd() {
   }).then(function () { FORCING = false; }, function () { FORCING = false; });
 }
 
-function modal(h) {
-  var m = $('#modal');
-  if (m.hidden) modal._prev = document.activeElement;
-  m.innerHTML = '<div class="mbox" role="document">' + h + '</div>'; m.hidden = false;
-  var b = m.querySelector('button'); if (b) b.focus();
+var DIALOG_STACK = [];
+function focusablesOf(el) {
+  return Array.prototype.filter.call(
+    el.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])'),
+    function (n) { return !n.closest('[hidden]') && (n.getClientRects().length > 0 || n === document.activeElement); }
+  );
 }
-function closeModal() { $('#modal').hidden = true; var p = modal._prev; modal._prev = null; if (p && p.focus && document.contains(p)) { try { p.focus({ preventScroll: true }); } catch (e) {} } }
-document.addEventListener('keydown', function (ev) { var m = $('#modal'); if (ev.key === 'Escape' && m && !m.hidden && m.querySelector('[data-act=modalclose]')) closeModal(); });
+function syncDialogs() {
+  for (var i = DIALOG_STACK.length - 1; i >= 0; i--) {
+    var d = DIALOG_STACK[i];
+    if (!d.el || !document.contains(d.el) || d.el.hidden) DIALOG_STACK.splice(i, 1);
+  }
+  var top = DIALOG_STACK.length ? DIALOG_STACK[DIALOG_STACK.length - 1] : null;
+  Array.prototype.forEach.call(document.body.children, function (n) {
+    if (!top) { n.inert = false; }
+    else { n.inert = n !== top.el; }
+  });
+}
+function pushDialog(el, prev, onEscape) {
+  for (var i = DIALOG_STACK.length - 1; i >= 0; i--) if (DIALOG_STACK[i].el === el) DIALOG_STACK.splice(i, 1);
+  DIALOG_STACK.push({ el: el, prev: prev && !el.contains(prev) ? prev : null, onEscape: onEscape || null });
+  syncDialogs();
+}
+function popDialog(el, restore) {
+  var prev = null;
+  for (var i = DIALOG_STACK.length - 1; i >= 0; i--) {
+    if (DIALOG_STACK[i].el === el) { prev = DIALOG_STACK[i].prev; DIALOG_STACK.splice(i, 1); }
+  }
+  syncDialogs();
+  if (restore && prev && prev.focus && document.contains(prev) && !prev.disabled) {
+    try { prev.focus({ preventScroll: true }); } catch (e) {}
+  }
+  return prev;
+}
+document.addEventListener('keydown', function (ev) {
+  syncDialogs();
+  var top = DIALOG_STACK.length ? DIALOG_STACK[DIALOG_STACK.length - 1] : null;
+  if (!top) {
+    var fm = $('#modal');
+    if (ev.key === 'Escape' && fm && !fm.hidden && fm.querySelector('[data-act=modalclose]')) { ev.preventDefault(); closeModal(); }
+    return;
+  }
+  if (ev.key === 'Escape') {
+    if (top.onEscape) { ev.preventDefault(); ev.stopPropagation(); top.onEscape(); }
+    return;
+  }
+  if (ev.key === 'Tab') {
+    var list = focusablesOf(top.el);
+    if (!list.length) { ev.preventDefault(); top.el.tabIndex = -1; top.el.focus(); return; }
+    var cur = document.activeElement, first = list[0], last = list[list.length - 1];
+    if (ev.shiftKey) {
+      if (!top.el.contains(cur) || cur === first) { ev.preventDefault(); last.focus(); }
+    } else {
+      if (!top.el.contains(cur) || cur === last) { ev.preventDefault(); first.focus(); }
+    }
+  }
+}, true);
+function modalLabel(m) {
+  var h = m.querySelector('h1,h2,h3');
+  if (h) {
+    if (!h.id) h.id = 'modalTitle';
+    m.setAttribute('aria-labelledby', h.id);
+    m.removeAttribute('aria-label');
+  } else {
+    m.removeAttribute('aria-labelledby');
+    m.setAttribute('aria-label', trText('Fenêtre'));
+  }
+}
+function modal(h, opts) {
+  var m = $('#modal'), wasHidden = m.hidden;
+  if (wasHidden) modal._prev = document.activeElement;
+  modal._onEsc = (opts && opts.onEsc) || null;
+  modal._onClose = (opts && opts.onClose) || null;
+  m.innerHTML = '<div class="mbox" role="document">' + h + '</div>'; m.hidden = false;
+  modalLabel(m);
+  if (opts && opts.describedBy) m.setAttribute('aria-describedby', opts.describedBy);
+  else m.removeAttribute('aria-describedby');
+  pushDialog(m, wasHidden ? modal._prev : (modal._prev || null), function () {
+    if (modal._onEsc) modal._onEsc();
+    else if (m.querySelector('[data-act=modalclose]')) closeModal();
+  });
+  var b = (opts && opts.focus && m.querySelector(opts.focus)) || m.querySelector('button,input,select,textarea,a[href]');
+  if (b) { try { b.focus(); } catch (e) {} }
+}
+function closeModal(force) {
+  var m = $('#modal');
+  if (!force && modal._onClose && modal._onClose() === false) return;
+  m.hidden = true;
+  m.removeAttribute('aria-labelledby');
+  m.removeAttribute('aria-describedby');
+  modal._onEsc = null; modal._onClose = null;
+  var p = modal._prev; modal._prev = null;
+  popDialog(m, false);
+  if (p && p.focus && document.contains(p) && !p.disabled) { try { p.focus({ preventScroll: true }); } catch (e) {} }
+}
 function whatsNew() {
   modal('<h2>Mise à jour installée</h2><p class="small">' + esc(NOM) + ' · version ' + esc(VERSION) + '</p><ul class="list">' + NOTES.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul><button class="btn" data-act="modalclose">Compris</button>');
 }
@@ -3889,7 +3976,7 @@ var GEN = { h: 'Homme', f: 'Femme', n: 'Ne pas préciser' };
 function userHasData() { return hasData(D); }
 function needOnboarding() { return !P.onboarded && !userHasData(); }
 function segHtml(act, cur, map) {
-  return '<div class="seg wrap" role="group">' + Object.keys(map).map(function (k) { return '<button type="button" data-act="' + act + '" data-v="' + k + '" class="' + (cur === k ? 'on' : '') + '">' + map[k] + '</button>'; }).join('') + '</div>';
+  return '<div class="seg wrap" role="group">' + Object.keys(map).map(function (k) { return '<button type="button" data-act="' + act + '" data-v="' + k + '" class="' + (cur === k ? 'on' : '') + '" aria-pressed="' + (cur === k ? 'true' : 'false') + '">' + map[k] + '</button>'; }).join('') + '</div>';
 }
 var PARQ = ["Un médecin t'a-t-il déjà parlé d'un problème de cœur ou de tension trop élevée ?", "Ressens-tu une douleur dans la poitrine, au repos ou à l'effort ?", "As-tu des vertiges, des pertes d'équilibre ou des malaises ?", "As-tu un problème d'os, d'articulations ou de dos qui peut s'aggraver avec l'exercice ?", "Prends-tu un médicament pour le cœur, la tension ou le diabète ?", "Es-tu enceinte ou as-tu accouché récemment ?", "Connais-tu une autre raison pour laquelle tu ne devrais pas faire d'effort physique ?"];
 function showParq() {
@@ -3928,11 +4015,46 @@ document.addEventListener('click', function (ev) {
     else { closeModal(); toast('Questionnaire enregistré : aucune alerte.'); }
   }
 });
+function obSnapshot() {
+  var vals = { g: OB.gender, o: OB.obj, age: ($('#ob_age') || {}).value || '', h: ($('#ob_h') || {}).value || '', w: ($('#ob_w') || {}).value || '', goal: ($('#ob_goal') || {}).value || '', hc: !!($('#ob_health') || {}).checked, m: {} };
+  MKEYS.forEach(function (k) { var el = $('#ob_m_' + k); vals.m[k] = el ? el.value : ''; });
+  return JSON.stringify(vals);
+}
+function obIsDirty() { return !OB.fresh && typeof OB.init === 'string' && obSnapshot() !== OB.init; }
+function obHideDirty() {
+  var box = $('#obDirtyBox');
+  if (box) box.hidden = true;
+}
+function obShowDirty() {
+  var box = $('#obDirtyBox');
+  if (!box) return;
+  box.hidden = false;
+  try { box.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  var keep = box.querySelector('[data-act="obkeep"]');
+  if (keep) { try { keep.focus(); } catch (e) {} }
+}
+function obRequestClose() {
+  if (OB.fresh) { obEscFresh(); return false; }
+  if (!obIsDirty()) return true;
+  var box = $('#obDirtyBox');
+  if (box && !box.hidden) { obHideDirty(); return false; }
+  obShowDirty();
+  return false;
+}
+function obEscFresh() {
+  var n = $('#obEscMsg');
+  if (n) { n.textContent = trText('Complète ton profil ou importe une sauvegarde pour continuer.'); n.hidden = false; try { n.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+  var r = $('#obReqNote');
+  if (r) { try { r.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+}
 function showOnboarding() {
   OB.fresh = !userHasData();
-  OB.gender = P.gender || 'n'; OB.obj = obj();
+  OB.gender = P.gender || 'n'; OB.obj = obj(); OB.init = null;
   function v(x) { return OB.fresh ? '' : x; }
+  var reqNote = OB.fresh ? '<p class="note obreq" id="obReqNote">' + trText('Profil obligatoire au premier lancement pour adapter tes calories et tes séances. Remplis ce formulaire ou importe une sauvegarde. La touche Échap ne ferme pas cette fenêtre à ce stade.') + '</p><p class="small obesc" id="obEscMsg" role="status" aria-live="polite" hidden></p>' : '';
+  var dirtyBox = OB.fresh ? '' : '<div class="obdirty" id="obDirtyBox" role="alert" hidden><p class="small">' + trText('Tu as des modifications non enregistrées. Que souhaites-tu faire ?') + '</p><div class="row wrap"><button type="button" class="btn sm" data-act="obkeep">' + trText('Continuer la saisie') + '</button><button type="button" class="btn alt sm" data-act="obdiscard">' + trText('Abandonner les modifications') + '</button></div></div>';
   var h = '<div class="onb"><h2>Ton profil</h2><p class="small">Pour adapter les calories et les conseils. Tout reste sur ton téléphone. Application réservée aux personnes de 18 ans et plus.</p>' +
+    reqNote +
     '<label class="f">Genre</label>' + segHtml('obg', OB.gender, GEN) +
     '<label class="f">Objectif</label>' + segHtml('obo', OB.obj, OBJ) +
     '<div class="grid2"><label class="f">Âge<input type="number" inputmode="numeric" id="ob_age" value="' + v(P.age) + '" placeholder="ex. 25"></label>' +
@@ -3943,9 +4065,15 @@ function showOnboarding() {
     '<p class="small">Repères généraux, pas un avis médical. En cas de maladie, de traitement, de grossesse ou de doute, parle à un médecin avant de changer ton alimentation ou ton sport.</p>' +
     (P.healthOk ? '' : '<label class="meal"><input type="checkbox" id="ob_health"><span>J\'ai lu l\'avertissement santé et les conditions d\'utilisation (Plus > Légal).</span></label>') +
     '<p class="small bad" id="obErr" role="alert" hidden></p>' +
+    dirtyBox +
     '<button class="btn go" data-act="obsave">Valider</button>' +
     (OB.fresh ? '<button class="btn alt" data-act="import">J\'ai déjà une sauvegarde : l\'importer</button>' : '<button class="btn alt" data-act="modalclose">Plus tard</button>') + '</div>';
-  modal(h);
+  modal(h, {
+    describedBy: OB.fresh ? 'obReqNote' : '',
+    onEsc: function () { if (OB.fresh) obEscFresh(); else if (obRequestClose()) closeModal(true); },
+    onClose: OB.fresh ? null : obRequestClose
+  });
+  OB.init = OB.fresh ? null : obSnapshot();
 }
 function obErr(t) { var n = $('#obErr'); if (n) { n.textContent = t; n.hidden = !t; if (t) n.scrollIntoView({ block: 'nearest' }); } return false; }
 /* 20.5 : champ vide ou hors limites : message clair et curseur placé dans le champ concerné */
@@ -3977,7 +4105,8 @@ function saveOnboarding() {
   var m = { date: today() }, any = false;
   MKEYS.forEach(function (k) { var x = num('ob_m_' + k); if (x > 0) { m[k] = x; any = true; } });
   if (any) D.measures.push(m);
-  save(); closeModal(); render(); toast('Profil enregistré.');
+  OB.init = null;
+  save(); closeModal(true); render(); toast('Profil enregistré.');
   return true;
 }
 document.addEventListener('click', function (ev) {
@@ -3985,11 +4114,15 @@ document.addEventListener('click', function (ev) {
   if (!t) return;
   var a = t.getAttribute('data-act');
   if (a === 'obopen') showOnboarding();
+  else if (a === 'obkeep') { obHideDirty(); var f = $('#ob_age') || $('#modal button'); if (f) { try { f.focus(); } catch (e) {} } }
+  else if (a === 'obdiscard') { OB.init = null; closeModal(true); }
   else if (a === 'obg' || a === 'obo') {
     OB[a === 'obg' ? 'gender' : 'obj'] = t.getAttribute('data-v');
-    Array.prototype.forEach.call(t.parentNode.children, function (b) { b.classList.toggle('on', b === t); });
+    Array.prototype.forEach.call(t.parentNode.children, function (b) { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t ? 'true' : 'false'); });
+    obHideDirty();
   } else if (a === 'obsave') saveOnboarding();
 });
+document.addEventListener('input', function (ev) { if (ev.target && ev.target.closest && ev.target.closest('.onb')) obHideDirty(); });
 /* © KVES · Coach-Mass-KVES */
 /* ====================== 21.3 : déménagement vers une adresse propre à l'application ======================
    L'ancienne adresse est partagée avec les autres applis KVES : effacer les données de l'une effaçait toutes les autres.
@@ -4026,6 +4159,7 @@ function movShow() {
   [h, lockMk('p', '', 'Utilise maintenant la nouvelle application. Celle-ci est fermée pour éviter de saisir au mauvais endroit.'), a, lockMk('p', 'small', 'Après quelques jours sans problème, tu peux retirer cette ancienne icône de ton écran. N\'efface pas les données du site : d\'autres applis KVES les partagent.'), b].forEach(function (n) { card.appendChild(n); });
   [].forEach.call(document.body.children, function (n) { n.inert = true; });
   el.appendChild(br); el.appendChild(card); document.body.appendChild(el); movEl = el;
+  pushDialog(el, null, null);
   try { card.querySelector('a').focus(); } catch (e) {}
 }
 document.addEventListener('change', function (ev) { if (ev.target && ev.target.id === 'mvok') $('#mvdone').disabled = !ev.target.checked; });
@@ -4052,15 +4186,19 @@ var QR_URL = 'https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/q';      
 var SHARE_TEXT = NOM + ' : ton coach de musculation à la maison. Séances guidées à la voix, repas adaptés à ton objectif, suivi du poids et des mensurations. Sans matériel, hors ligne, 100 % privé.';
 /* plein écran « Montrer à un ami » : QR agrandi sur fond marine, écran maintenu allumé, touche pour fermer */
 function qrFull() {
-  var ov = document.createElement('div'), wl = null, svgEl = new DOMParser().parseFromString(QR.svg(QR_URL), 'image/svg+xml').documentElement, hint = document.createElement('p');
-  ov.className = 'qrfull'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', trText('Montrer à un ami'));
+  var prev = document.activeElement, ov = document.createElement('div'), wl = null, svgEl = new DOMParser().parseFromString(QR.svg(QR_URL), 'image/svg+xml').documentElement, hint = document.createElement('p'), cb = document.createElement('button');
+  ov.className = 'qrfull'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', trText('Montrer à un ami'));
   ov.appendChild(document.importNode(svgEl, true));
   hint.className = 'qrcta'; hint.textContent = trText('Scanne-moi'); ov.appendChild(hint);
   var sub = document.createElement('p'); sub.className = 'qrfullsub'; sub.textContent = trText('Touche pour fermer'); ov.appendChild(sub);
-  function close() { document.removeEventListener('keydown', esc); if (wl && wl.release) wl.release().catch(function () {}); if (ov.parentNode) ov.parentNode.removeChild(ov); }
-  function esc(e) { if (e.key === 'Escape') close(); }
-  ov.addEventListener('click', close); document.addEventListener('keydown', esc);
+  cb.type = 'button'; cb.className = 'qrfullclose'; cb.textContent = trText('Fermer'); ov.appendChild(cb);
+  var closed = false;
+  function close() { if (closed) return; closed = true; if (wl && wl.release) wl.release().catch(function () {}); if (ov.parentNode) ov.parentNode.removeChild(ov); popDialog(ov, true); }
+  ov.addEventListener('click', close);
+  cb.addEventListener('click', function (ev) { ev.stopPropagation(); close(); });
   document.body.appendChild(ov);
+  pushDialog(ov, prev, close);
+  try { cb.focus(); } catch (e) {}
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { wl = l; }).catch(function () {}); } catch (e) {}
 }
 function shareBody() {

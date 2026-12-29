@@ -36,3 +36,5 @@ jobs:
       - run: node tests/run.js
       - name: Tester le service worker sur réseau lent et en échec
         run: NODE_PATH=tests/node_modules node tests/sw-reseau-lent.js
+      - name: Tester l'accessibilité clavier (FR LTR et AR RTL)
+        run: NODE_PATH=tests/node_modules node tests/clavier.js
