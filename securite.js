@@ -103,6 +103,35 @@ if (fs.existsSync(path.join(root, 'kves-cle-publique.txt'))) ok(/^[A-Za-z0-9_-]{
 ok(!/fetch\(\s*['"]https?:/.test(rd('sw.js')), 'sw.js : requête vers un site externe.');
 ok(/skipWaiting/.test(rd('sw.js')) && /coach-masse-v/.test(rd('sw.js')), 'sw.js : mise à jour / nom de cache inattendus.', true);
 
+/* 6d. couverture de SIGNATURE-KVES.txt : toutes les ressources obligatoires de sw.js FILES, sans doublon et empreintes exactes */
+(function () {
+  var swTxt = rd('sw.js'), mSw = swTxt.match(/var FILES\s*=\s*\[([^\]]+)\]/);
+  ok(!!mSw, 'sw.js : liste FILES introuvable.');
+  var swFiles = [];
+  if (mSw) (mSw[1].match(/['"]([^'"]+)['"]/g) || []).forEach(function (q) {
+    var f = q.slice(1, -1).replace(/^\.\//, '');
+    if (f) { ok(fs.existsSync(path.join(root, f)), 'sw.js FILES référence un fichier absent : ' + f); if (swFiles.indexOf(f) < 0) swFiles.push(f); }
+  });
+  var sigTxt = fs.existsSync(path.join(root, 'SIGNATURE-KVES.txt')) ? rd('SIGNATURE-KVES.txt') : '';
+  ok(!!sigTxt, 'SIGNATURE-KVES.txt absent.');
+  var seen = {}, dups = [], badHash = [];
+  sigTxt.split(/\r?\n/).forEach(function (line) {
+    var m = line.match(/^([0-9a-f]{64})  (\S.*)$/);
+    if (!m) return;
+    var h = m[1], f = m[2];
+    if (seen[f]) { dups.push(f); return; }
+    seen[f] = h;
+    var fp = path.join(root, f);
+    if (!fs.existsSync(fp)) { badHash.push(f + ' (absent)'); return; }
+    var actual = crypto.createHash('sha256').update(fs.readFileSync(fp)).digest('hex');
+    if (actual !== h) badHash.push(f);
+  });
+  var miss = swFiles.filter(function (f) { return !seen[f]; });
+  ok(dups.length === 0, 'SIGNATURE-KVES.txt : doublon(s) détecté(s) : ' + dups.join(', '));
+  ok(miss.length === 0, 'SIGNATURE-KVES.txt : ressource(s) obligatoire(s) de sw.js FILES absente(s) : ' + miss.join(', '));
+  ok(badHash.length === 0, 'SIGNATURE-KVES.txt : empreinte(s) SHA-256 non conforme(s) : ' + badHash.join(', '));
+})();
+
 console.log('Contrôle de sécurité : ' + okn + ' vérifications réussies, ' + fails.length + ' alerte(s), ' + warns.length + ' avertissement(s).');
 warns.forEach(function (w) { console.log('  AVERTISSEMENT : ' + w); });
 fails.forEach(function (f) { console.log('  ALERTE : ' + f); });

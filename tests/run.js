@@ -43,13 +43,20 @@ function snaps(pg) {
   /* 1. app.js est bien à jour */
   var before = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
   if (fs.existsSync(path.join(root, 'src'))) { cp.execSync('node build.js', { cwd: root }); t('app.js correspond à src/ (lance node build.js)', fs.readFileSync(path.join(root, 'app.js'), 'utf8') === before); }
-  /* signature KVES à jour et marque présente dans chaque source */
-  var sigTxt = fs.readFileSync(path.join(root, 'SIGNATURE-KVES.txt'), 'utf8'), sigOk = true;
-  sigTxt.split('\n').filter(function (l) { return /^[0-9a-f]{64}  /.test(l); }).forEach(function (l) {
+  /* signature KVES à jour, complète (sw.js FILES), sans doublon et marque présente dans chaque source */
+  var sigTxt = fs.readFileSync(path.join(root, 'SIGNATURE-KVES.txt'), 'utf8'), sigOk = true, sigSeen = {}, sigDups = [];
+  sigTxt.split(/\r?\n/).filter(function (l) { return /^[0-9a-f]{64}  /.test(l); }).forEach(function (l) {
     var h = l.slice(0, 64), f = l.slice(66);
-    if (require('crypto').createHash('sha256').update(fs.readFileSync(path.join(root, f))).digest('hex') !== h) sigOk = false;
+    if (sigSeen[f]) sigDups.push(f);
+    sigSeen[f] = true;
+    if (!fs.existsSync(path.join(root, f)) || require('crypto').createHash('sha256').update(fs.readFileSync(path.join(root, f))).digest('hex') !== h) sigOk = false;
   });
+  var swCoreTxt = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  var swCoreFiles = ((swCoreTxt.match(/var FILES\s*=\s*\[([^\]]+)\]/) || [])[1] || '').match(/['"]([^'"]+)['"]/g) || [];
+  var sigMiss = swCoreFiles.map(function (q) { return q.slice(1, -1).replace(/^\.\//, ''); }).filter(function (f) { return f && !sigSeen[f]; });
   t('SIGNATURE-KVES.txt à jour (relance node build.js)', sigOk);
+  t('SIGNATURE-KVES.txt sans doublon', sigDups.length === 0, sigDups);
+  t('SIGNATURE-KVES.txt couvre toutes les ressources obligatoires de sw.js FILES', sigMiss.length === 0, sigMiss);
   if (fs.existsSync(path.join(root, 'src'))) t('marque © KVES dans chaque module', fs.readdirSync(path.join(root, 'src')).every(function (f) { return /^\/\* © KVES/.test(fs.readFileSync(path.join(root, 'src', f), 'utf8')); }));
   t('nom Coach-Mass-KVES dans le manifest', JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8')).name === 'Coach-Mass-KVES');
   await new Promise(function (r) { server.listen(0, r); });
