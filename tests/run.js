@@ -43,13 +43,20 @@ function snaps(pg) {
   /* 1. app.js est bien à jour */
   var before = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
   if (fs.existsSync(path.join(root, 'src'))) { cp.execSync('node build.js', { cwd: root }); t('app.js correspond à src/ (lance node build.js)', fs.readFileSync(path.join(root, 'app.js'), 'utf8') === before); }
-  /* signature KVES à jour et marque présente dans chaque source */
-  var sigTxt = fs.readFileSync(path.join(root, 'SIGNATURE-KVES.txt'), 'utf8'), sigOk = true;
-  sigTxt.split('\n').filter(function (l) { return /^[0-9a-f]{64}  /.test(l); }).forEach(function (l) {
+  /* signature KVES à jour, complète (sw.js FILES), sans doublon et marque présente dans chaque source */
+  var sigTxt = fs.readFileSync(path.join(root, 'SIGNATURE-KVES.txt'), 'utf8'), sigOk = true, sigSeen = {}, sigDups = [];
+  sigTxt.split(/\r?\n/).filter(function (l) { return /^[0-9a-f]{64}  /.test(l); }).forEach(function (l) {
     var h = l.slice(0, 64), f = l.slice(66);
-    if (require('crypto').createHash('sha256').update(fs.readFileSync(path.join(root, f))).digest('hex') !== h) sigOk = false;
+    if (sigSeen[f]) sigDups.push(f);
+    sigSeen[f] = true;
+    if (!fs.existsSync(path.join(root, f)) || require('crypto').createHash('sha256').update(fs.readFileSync(path.join(root, f))).digest('hex') !== h) sigOk = false;
   });
+  var swCoreTxt = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
+  var swCoreFiles = ((swCoreTxt.match(/var FILES\s*=\s*\[([^\]]+)\]/) || [])[1] || '').match(/['"]([^'"]+)['"]/g) || [];
+  var sigMiss = swCoreFiles.map(function (q) { return q.slice(1, -1).replace(/^\.\//, ''); }).filter(function (f) { return f && !sigSeen[f]; });
   t('SIGNATURE-KVES.txt à jour (relance node build.js)', sigOk);
+  t('SIGNATURE-KVES.txt sans doublon', sigDups.length === 0, sigDups);
+  t('SIGNATURE-KVES.txt couvre toutes les ressources obligatoires de sw.js FILES', sigMiss.length === 0, sigMiss);
   if (fs.existsSync(path.join(root, 'src'))) t('marque © KVES dans chaque module', fs.readdirSync(path.join(root, 'src')).every(function (f) { return /^\/\* © KVES/.test(fs.readFileSync(path.join(root, 'src', f), 'utf8')); }));
   t('nom Coach-Mass-KVES dans le manifest', JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8')).name === 'Coach-Mass-KVES');
   await new Promise(function (r) { server.listen(0, r); });
@@ -1950,6 +1957,17 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
       });
     });
     t('21.14 : notes de version traduites en EN et AR', trNotes2112, trNotes2112);
+    /* 21.16 : accords arabes après un nombre dans l'historique, note de version traduite */
+    var ar2116 = await p2112.evaluate(function () {
+      var D = window.__coach.D(), sv = D.sessions, pl = D.profile.lang;
+      D.profile.lang = 'ar';
+      D.sessions = [[1, 1], [2, 2], [3, 6], [12, 100]].map(function (x) { return { date: '2026-12-30', week: 1, min: 55, sets: x[0], logs: [{ id: 'pompes', name: 'Pompes', sn: 1, reps: x[1] }] }; });
+      window.__coach.setTab('history');
+      var txt = document.querySelector('#view').textContent;
+      D.sessions = sv; D.profile.lang = pl; window.__coach.render();
+      return txt;
+    });
+    t('21.16 : accords arabes de l\'historique (1, 2, 3, 12 séries)', ['مجموعة واحدة · تكرار واحد', 'مجموعتان · تكراران', '3 مجموعات · 6 تكرارات', '12 مجموعة · 100 تكرار ·', '55 دقيقة'].every(function (k) { return ar2116.indexOf(k) >= 0; }) && ar2116.indexOf('2 مجموعات') < 0, ar2116.slice(0, 600));
     var mf2114 = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
     var sw2114 = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
     var swFiles2114 = new Set((sw2114.match(/var FILES\s*=\s*\[([^\]]+)\]/)?.[1].match(/'([^']+)'/g) || []).map(function (x) { return x.slice(1, -1).replace(/^\.\//, ''); }));

@@ -2,9 +2,9 @@
 
 # Coach-Mass-KVES
 
-Un coach de poche pour prendre du muscle et du poids à la maison, sans salle de sport, sans compte et sans connexion internet.
+Un coach de poche adapté à 4 objectifs (prise de masse, perte de poids, tonification, maintien) à la maison, sans salle de sport, sans compte et sans connexion internet.
 
-Version 21.5 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
+Version 21.16 · © KVES · Application web installable (PWA) · Toutes les données restent sur ton téléphone
 
 **[Ouvrir l'application](https://coach-mass-kves.github.io/Coach-Mass-KVES/)** · [Découvrir en images et en vidéo](https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/) · [Dépôt de publication](https://github.com/Coach-Mass-KVES/Coach-Mass-KVES)
 
@@ -24,13 +24,13 @@ Version 21.5 · © KVES · Application web installable (PWA) · Toutes les donn�
 
 ## En bref
 
-Coach-Mass-KVES accompagne une personne mince qui veut gagner de la masse musculaire en s'entraînant chez elle, avec le seul poids du corps. L'application réunit au même endroit :
+Coach-Mass-KVES accompagne tout adulte vers son objectif (prise de masse, perte de poids, tonification ou maintien) en s'entraînant chez lui, avec le seul poids du corps. L'application réunit au même endroit :
 
 - **3 séances d'une heure par semaine**, guidées à la voix, avec des dessins animés pour chaque exercice ;
 - **un plan de 5 repas par jour** pour atteindre les calories et les protéines nécessaires, même quand l'appétit est petit ;
 - **un suivi complet** : poids, performances, mensurations et historique de toutes les séances.
 
-Elle s'installe comme une vraie application sur un téléphone Android, fonctionne sans internet et pèse moins de 100 Ko.
+Elle s'installe comme une vraie application sur un téléphone Android, fonctionne sans internet et pèse moins de 1 Mo.
 
 ## À quoi ça sert
 
@@ -47,7 +47,7 @@ Coach-Mass-KVES s'occupe de cette organisation :
 | Je ne sais pas quand augmenter la difficulté | L'application passe automatiquement à une variante plus difficile quand l'exercice est maîtrisé |
 | Je suis fatigué ou j'ai mal dormi | La séance est allégée d'une série ce jour-là |
 
-**Pour qui ?** Un adulte en bonne santé, plutôt mince, qui veut se muscler à la maison avec son poids du corps et sans matériel.
+**Pour qui ?** Un adulte en bonne santé qui veut progresser à la maison avec son poids du corps et sans matériel, selon 4 objectifs : prise de masse, perte de poids, tonification ou maintien.
 
 **Ce que l'application n'est pas.** Elle donne des repères généraux, pas un avis médical. Demande l'avis d'un médecin avant de commencer un programme, surtout si tu fumes beaucoup, si tu as des douleurs ou un essoufflement anormal. Arrête la séance en cas de douleur, de vertige ou de gêne dans la poitrine.
 
@@ -121,84 +121,26 @@ Coche chaque repas quand tu l'as fini : la barre de calories se remplit. Des var
 
 ### Signature KVES
 
-Chaque fichier source porte la marque `© KVES · Coach-Mass-KVES`, qui apparaît aussi dans *Plus > À propos* et dans les fichiers de sauvegarde. `SIGNATURE-KVES.txt` liste l'empreinte SHA-256 de chaque fichier publié : si un fichier est modifié, son empreinte change (`sha256sum app.js` pour vérifier). Ce n'est pas une signature cryptographique à clé : elle prouve l'intégrité, pas l'identité de l'auteur.
+Chaque fichier source porte la marque `© KVES · Coach-Mass-KVES`, qui apparaît aussi dans *Plus > À propos* et dans les fichiers de sauvegarde. `SIGNATURE-KVES.txt` liste l'empreinte SHA-256 de chaque fichier publié : si un fichier est modifié, son empreinte change (`sha256sum app.js` pour vérifier). La liste est signée avec une clé privée (Ed25519) ; l'application vérifie la signature dans *Plus > À propos*.
 
 ### Historique des versions
 
 | Version | Apports |
 |---|---|
-| 1 à 5 | Séances guidées (voix, vibrations, sons, métronome), figures animées, bilan du jour, repas, graphiques, historique, portrait et paysage |
-| 6 | Onglet Plus, boîte à avis chiffrée de bout en bout, espace propriétaire |
-| 7 | Liste de courses automatique, rappels poids et repas, mini-compteur et minuteur par exercice, thème Auto, Clair ou Sombre |
-| 8 | Sauvegarde (copies automatiques, rappel, export, restauration), code découpé en modules, tests automatiques |
-| 9 | Vibrations plus fortes et réglables, test de vibration, nouveau logo, nom Coach-Mass-KVES, signature KVES |
-| 10 | Garde-fou de la boîte à avis : un message contenant déjà un code d'avis chiffré est refusé |
-| 13.8 | Réglages en sections repliables |
-| 15.1 | Rappel d'eau |
-| 15.2 | Records personnels et prochain objectif |
-| 15.3 | Séance express de 15 minutes |
-| 15.4 | Photos de progression (locales) |
-| 15.5 | Voix du coach multilingue |
-| 15.6 | Suivi du tabac facultatif |
-| 15.7 | Bouton « J'ai mal » en séance |
-| 15.8 | Reprise après une pause |
-| 15.9 | Étirements de fin de séance |
-| 16.0 | Bilan hebdomadaire en image |
-| 16.1 | Export et import des photos |
-| 16.2 | Correctif : l'effacement total supprime les photos |
-| 16.3 | Alerte si l'enregistrement échoue |
-| 16.4 | Correctif : moyenne du tabac |
-| 16.5 | Correctif : records par variante |
-| 16.6 | Correctif : rappel des repas et heures de repas |
-| 16.7 | Correctif : séance express |
-| 16.8 | Correctif : mise à jour hors ligne plus sûre |
-| 16.9 | Correctif : « J'ai mal » partout, accessibilité des photos |
-| 17.0 | Politique de confidentialité alignée sur l'appli |
-| 17.1 | Mises à jour en deux temps (annonce, puis accepter ou ignorer) |
-| 17.2 | Illustrations animées des étirements |
-| 17.3 | Verrouillage par code facultatif |
-| 17.4 | Bouton « Voir » sur les mots de passe + contrôle app.js / source |
-| 17.5 | Numéro de format des données + migrations |
-| 17.6 | Niveau de départ (auto-évaluation par exercice) |
-| 17.7 | Tests automatiques des calculs du coaching |
-| 17.8 | Sauvegarde chiffrée par phrase secrète |
-| 17.9 | Export de photos chiffré |
-| 18.0 | Traductions déplacées dans langues.js (fichier à part) |
-| 18.1 | Données du programme déplacées dans donnees.js (fichier à part) |
-| 18.2 | Traductions complétées (62 textes) + test de couverture |
-| 18.3 | Identité visuelle KVES (bleu et vert) : icônes, bannière, partage, logo dans À propos |
-| 18.4 | Signature numérique KVES (Ed25519) vérifiée dans À propos + outil de signature privé |
-| 18.5 | Protection des données : copie de sécurité à part, restauration automatique proposée, sauvegarde avant mise à jour |
-| 18.6 | Harmonisation des couleurs sur la palette du logo KVES (bleu marine, vert), clair et sombre |
-| 18.7 | En-tête avec logo KVES et pastille de l'onglet actif (style Auto Manag KVES) |
-| 18.8 | Carte principale à jauge (progression vers l'objectif de poids) et cartes arrondies |
-| 18.9 | Verrou par mot de passe alphanumérique (6 à 32 caractères) avec indicateur de force ; ancien code numérique toujours valable |
-| 19.0 | Relief et mouvement : ombres, boutons réactifs, jauge animée, bouton Lancer qui respire (désactivé si animations réduites) |
-| 19.1 | Pastilles de statut sur Aujourd'hui : séances de la semaine, série de semaines complètes, eau, repas |
-| 19.4 | À propos : mention des droits réservés (© 2026 Ernest Stéphane VONDO, KVES Services & Tech) |
-| 19.5 | Affichage : unité kg dans l'en-tête, petits boutons à 44 px de haut |
-| 19.6 | Aujourd'hui : bouton « Lancer la séance » remonté sous l'anneau de poids, même vert que sur l'écran Séance |
-| 19.7 | Menu Plus : Réglages et Lecteur en premier, Boîte à avis plus bas |
-| 19.8 | Sécurité : plus aucun style en ligne, `unsafe-inline` retiré de la politique de sécurité (CSP) |
-| 19.9 | Identité : écran de verrouillage avec logo et carte, icône d'ouverture Android recadrée (cercle) sur fond sombre |
-| 19.10 | Ouverture : écran d'accueil animé (logo + nom) à chaque lancement, même sans mot de passe ; icône d'ouverture Android en hexagone sur fond clair, comme Auto-Manag |
-| 19.11 | Accessibilité : titre de la page Aujourd'hui, étiquettes des champs de fichier, zones tactiles 44 px, étiquettes du bas plus grandes, contraste de l'alerte de signature |
-| 19.12 | Mode d'emploi détaillé (13 sections, 4 langues) et bouton « ? » d'aide sur chaque écran |
-| 19.13 | Paysage : écran de verrouillage en deux colonnes sans coupure, contenu centré sur tablette |
-| 19.14 | Netteté : logo des écrans de verrouillage et d'accueil et icône iOS en 512 px (écrans 3x) |
-| 19.15 | Animations : figures plus musclées, positions de départ/arrivée en fantôme, flèche de mouvement |
-| 19.16 | Nouveau mannequin face + dos, plus musclé, muscles colorés par groupe |
-| 19.17 | Palette commune KVES (marine, vert, fonds clair/sombre) alignée sur Auto-Manag |
-| 19.18 | Signature « KVES Services & Tech » sous le logo d'ouverture et de verrouillage |
-| 19.19 | ARCHITECTURE.md + test automatique anti-boucle d'affichage |
-| 20.1 | Aliments en émojis (comme dans les vidéos KVES) dans les repas et la liste de courses |
-| 20.2 | Bouton « Découvrir KVES » dans Plus > À propos : ouvre le site de présentation (vitrine) |
-| 21.0 | Thème de fête temporaire sur tous les onglets (jusqu'au 10 janvier 2027) |
-| 21.1 | Données abîmées : message clair et reprise de la dernière copie lisible |
-| 21.2 | Clair par défaut, navigation à gauche sur ordinateur, noms de fichiers en -O ou -M |
-| 21.3 | Déménagement guidé vers une adresse propre à l'application |
-| 21.4 | Menu Plus en rubriques, carte vitrine, navigation à droite sur ordinateur et toujours en bas sur mobile |
+| 21.16 | Textes corrigés en français, anglais et arabe, dates affichées dans la langue choisie, meilleur affichage de l'arabe et drapeau centrafricain plus discret |
+| 21.15 | Accessibilité clavier (confinement du focus, lecteur d'écran, QR code, verrouillage) et questionnaire de profil |
+| 21.14 | Icônes de raccourcis ajoutées au cache hors ligne (`sw.js`) |
+| 21.13 | Transition d'écran plus visible (28 px, 0,36 s) et retrait des suffixes `-O`/`-M` |
+| 21.12 | Transition animée entre les écrans |
+| 21.11 | Thème automatique par défaut et libellé d'installation Chrome |
+| 21.10 | Liens courts `/p` et QR code `/q` via la vitrine |
+| 21.6 à 21.9 | Harmonisation thème/palette, accessibilité et corrections diverses |
 | 21.5 | Trois langues : français, anglais, arabe ; un appareil en darija passe en arabe ; textes arabes corrigés, message des notifications traduit |
+| 21.4 | Menu Plus en rubriques, carte vitrine, navigation à droite sur ordinateur et toujours en bas sur mobile |
+| 21.3 | Déménagement guidé vers une adresse propre à l'application |
+| 21.2 | Clair par défaut, navigation à gauche sur ordinateur, noms de fichiers en -O ou -M |
+| 21.1 | Données abîmées : message clair et reprise de la dernière copie lisible |
+| 21.0 | Thème de fête temporaire sur tous les onglets (jusqu'au 10 janvier 2027) |
 | 20.9 | Thème aligné sur Auto Manag KVES : fond clair uni, progression du poids en jauge |
 | 20.8 | Raccourcis de l'icône (séance, repas, suivi) et fiche d'installation complète avec captures |
 | 20.7 | Contrôle renforcé des données importées (sauvegarde, synchronisation, copies) |
@@ -206,13 +148,72 @@ Chaque fichier source porte la marque `© KVES · Coach-Mass-KVES`, qui apparaî
 | 20.5 | Profil : exemples marqués « ex. 175 » (une case vide ne ressemble plus à une valeur), champ à corriger en rouge, messages qui donnent les poids à viser (règle des 15 % gardée), prise de masse acceptée jusqu'à +5 % même au-dessus d'un IMC de 27 ; logo KVES vectoriel 3,5 fois plus léger (132 → 38 Ko) |
 | 20.4 | Données chiffrées sur l'appareil quand le mot de passe est actif (PBKDF2-SHA256 600 000 + AES-256-GCM, comme Auto-Manag) : données, copie de sécurité, copies automatiques et photos ; ancien verrou converti à la première ouverture |
 | 20.3 | Protection des données : copie avant chaque mise à jour, bouton « Forcer la mise à jour », fusion entre fenêtres ouvertes ; synchronisation téléphone/ordinateur par fichier (chiffré au choix) avec fusion sans perte ; copie automatique dans un fichier sur ordinateur |
+| 20.2 | Bouton « Découvrir KVES » dans Plus > À propos : ouvre le site de présentation (vitrine) |
+| 20.1 | Aliments en émojis (comme dans les vidéos KVES) dans les repas et la liste de courses |
 | 20.0 | Illustrations colorées : partenaire illustré selon l'objectif (8 personnages originaux), exercices montrés par un personnage avec mannequin coloré et pastilles séries/reps/repos, icônes d'aliments dans les repas et la liste de courses |
 | 19.23 | Animation d'ouverture plus lente (3 s au lieu de 1,5 s), touche pour passer |
 | 19.22 | QR code aux couleurs KVES (marine + vert, emblème au centre), animation « Scanne-moi » et plein écran « Montrer à un ami » |
 | 19.21 | Logo KVES vectoriel (SVG) : net à toutes les tailles, plus léger (132 Ko au lieu de 509 Ko) |
 | 19.20 | Logo KVES (1800 px) et bannière « À propos » (2400 px) en haute définition, icônes redessinées en vectoriel |
+| 19.19 | ARCHITECTURE.md + test automatique anti-boucle d'affichage |
+| 19.18 | Signature « KVES Services & Tech » sous le logo d'ouverture et de verrouillage |
+| 19.17 | Palette commune KVES (marine, vert, fonds clair/sombre) alignée sur Auto-Manag |
+| 19.16 | Nouveau mannequin face + dos, plus musclé, muscles colorés par groupe |
+| 19.15 | Animations : figures plus musclées, positions de départ/arrivée en fantôme, flèche de mouvement |
+| 19.14 | Netteté : logo des écrans de verrouillage et d'accueil et icône iOS en 512 px (écrans 3x) |
+| 19.13 | Paysage : écran de verrouillage en deux colonnes sans coupure, contenu centré sur tablette |
+| 19.12 | Mode d'emploi détaillé (13 sections, 4 langues) et bouton « ? » d'aide sur chaque écran |
+| 19.11 | Accessibilité : titre de la page Aujourd'hui, étiquettes des champs de fichier, zones tactiles 44 px, étiquettes du bas plus grandes, contraste de l'alerte de signature |
+| 19.10 | Ouverture : écran d'accueil animé (logo + nom) à chaque lancement, même sans mot de passe ; icône d'ouverture Android en hexagone sur fond clair, comme Auto-Manag |
+| 19.9 | Identité : écran de verrouillage avec logo et carte, icône d'ouverture Android recadrée (cercle) sur fond sombre |
+| 19.8 | Sécurité : plus aucun style en ligne, `unsafe-inline` retiré de la politique de sécurité (CSP) |
+| 19.7 | Menu Plus : Réglages et Lecteur en premier, Boîte à avis plus bas |
+| 19.6 | Aujourd'hui : bouton « Lancer la séance » remonté sous l'anneau de poids, même vert que sur l'écran Séance |
+| 19.5 | Affichage : unité kg dans l'en-tête, petits boutons à 44 px de haut |
+| 19.4 | À propos : mention des droits réservés (© 2026 Ernest Stéphane VONDO, KVES Services & Tech) |
 | 19.3 | Sauvegarde : tous les 7 jours, une fenêtre propose de chiffrer le fichier avec une phrase secrète |
 | 19.2 | Fin de séance gratifiante (médaille animée, confettis, record) et dessins dans les écrans vides |
+| 19.1 | Pastilles de statut sur Aujourd'hui : séances de la semaine, série de semaines complètes, eau, repas |
+| 19.0 | Relief et mouvement : ombres, boutons réactifs, jauge animée, bouton Lancer qui respire (désactivé si animations réduites) |
+| 18.9 | Verrou par mot de passe alphanumérique (6 à 32 caractères) avec indicateur de force ; ancien code numérique toujours valable |
+| 18.8 | Carte principale à jauge (progression vers l'objectif de poids) et cartes arrondies |
+| 18.7 | En-tête avec logo KVES et pastille de l'onglet actif (style Auto Manag KVES) |
+| 18.6 | Harmonisation des couleurs sur la palette du logo KVES (bleu marine, vert), clair et sombre |
+| 18.5 | Protection des données : copie de sécurité à part, restauration automatique proposée, sauvegarde avant mise à jour |
+| 18.4 | Signature numérique KVES (Ed25519) vérifiée dans À propos + outil de signature privé |
+| 18.3 | Identité visuelle KVES (bleu et vert) : icônes, bannière, partage, logo dans À propos |
+| 18.2 | Traductions complétées (62 textes) + test de couverture |
+| 18.1 | Données du programme déplacées dans donnees.js (fichier à part) |
+| 18.0 | Traductions déplacées dans langues.js (fichier à part) |
+| 17.9 | Export de photos chiffré |
+| 17.8 | Sauvegarde chiffrée par phrase secrète |
+| 17.7 | Tests automatiques des calculs du coaching |
+| 17.6 | Niveau de départ (auto-évaluation par exercice) |
+| 17.5 | Numéro de format des données + migrations |
+| 17.4 | Bouton « Voir » sur les mots de passe + contrôle app.js / source |
+| 17.3 | Verrouillage par code facultatif |
+| 17.2 | Illustrations animées des étirements |
+| 17.1 | Mises à jour en deux temps (annonce, puis accepter ou ignorer) |
+| 17.0 | Politique de confidentialité alignée sur l'appli |
+| 16.9 | Correctif : « J'ai mal » partout, accessibilité des photos |
+| 16.8 | Correctif : mise à jour hors ligne plus sûre |
+| 16.7 | Correctif : séance express |
+| 16.6 | Correctif : rappel des repas et heures de repas |
+| 16.5 | Correctif : records par variante |
+| 16.4 | Correctif : moyenne du tabac |
+| 16.3 | Alerte si l'enregistrement échoue |
+| 16.2 | Correctif : l'effacement total supprime les photos |
+| 16.1 | Export et import des photos |
+| 16.0 | Bilan hebdomadaire en image |
+| 15.9 | Étirements de fin de séance |
+| 15.8 | Reprise après une pause |
+| 15.7 | Bouton « J'ai mal » en séance |
+| 15.6 | Suivi du tabac facultatif |
+| 15.5 | Voix du coach multilingue |
+| 15.4 | Photos de progression (locales) |
+| 15.3 | Séance express de 15 minutes |
+| 15.2 | Records personnels et prochain objectif |
+| 15.1 | Rappel d'eau |
 | 15.0 | Eau : objectif personnalisé et rappel du coach |
 | 14.9 | Carte Légal en liste, sous À propos |
 | 14.8 | Application minifiée (app.js) ; code lisible dans app.source.js |
@@ -225,6 +226,7 @@ Chaque fichier source porte la marque `© KVES · Coach-Mass-KVES`, qui apparaî
 | 14.1 | Questionnaire de santé, garde-fou du poids visé |
 | 14.0 | Accessibilité : TalkBack, mouvement réduit, Échap, contrastes |
 | 13.9 | Légal : avertissement santé, confidentialité, conditions d'utilisation |
+| 13.8 | Réglages en sections repliables |
 | 13.7 | Tests de comportement dans la vérification GitHub, test des traductions, test de restauration, page Avis traduite |
 | 13.6 | Mini-lecteur dans la séance ; la musique baisse quand le coach parle |
 | 13.5 | Lecteur de musique locale (Plus > Lecteur) : MP3, M4A et autres formats audio, liste, aléatoire, répétition, commandes sur l'écran verrouillé ; rien n'est copié ni envoyé |
@@ -241,6 +243,12 @@ Chaque fichier source porte la marque `© KVES · Coach-Mass-KVES`, qui apparaî
 | 12.1 | Mannequin dans l'animation (corps de profil animé avec muscles qui s'illuminent, mannequin de face à côté, aussi pendant la séance guidée) ; case « Dans ma séance complète » sur les 20 exercices (3 minimum) ; encadrés « Précautions » sur 9 exercices à risque ; page Sources complétée ; QR code stylisé (couleurs du logo, repères orange, haltère au centre) ; muscles du mannequin de face qui pulsent ; sécurité renforcée (politique de sécurité de contenu, nettoyage des données importées, contrôle automatique `securite.js`, `SECURITY.md`) |
 | 12 | Profil au premier lancement (genre, objectif, âge, mensurations étendues avec courbes), calories adaptées à l'objectif avec plancher de sécurité ; 20 exercices classés par 7 zones du corps (12 nouveaux, dont 3 avancés verrouillés) ; mannequin face et profil avec muscles colorés ; partage de l'application (aperçu avec logo, message, QR code) |
 | 11 | Couleurs par rubrique et icônes ; exercices dissociables (réglages + « Lancer seul ») ; « Ajouter au calendrier » à la place des boutons Alarme ; popup de mise à jour ; nouvelle bannière ; page « Sources et limites » |
+| 10 | Garde-fou de la boîte à avis : un message contenant déjà un code d'avis chiffré est refusé |
+| 9 | Vibrations plus fortes et réglables, test de vibration, nouveau logo, nom Coach-Mass-KVES, signature KVES |
+| 8 | Sauvegarde (copies automatiques, rappel, export, restauration), code découpé en modules, tests automatiques |
+| 7 | Liste de courses automatique, rappels poids et repas, mini-compteur et minuteur par exercice, thème Auto, Clair ou Sombre |
+| 6 | Onglet Plus, boîte à avis chiffrée de bout en bout, espace propriétaire |
+| 1 à 5 | Séances guidées (voix, vibrations, sons, métronome), figures animées, bilan du jour, repas, graphiques, historique, portrait et paysage |
 
 ### 5. Suivre ses progrès (onglets Suivi et Historique)
 

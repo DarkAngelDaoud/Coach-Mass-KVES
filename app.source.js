@@ -8,9 +8,9 @@
 var KEY = 'coach-masse-v1';
 var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
-var VERSION = '21.14';
+var VERSION = '21.16';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ['Icônes des raccourcis ajoutées au cache hors ligne (séance, repas, suivi).', 'Aucune donnée modifiée et aucun calcul changé.'];
+var NOTES = ["Textes corrigés en français, anglais et arabe, dates affichées dans ta langue, meilleur affichage de l'arabe et drapeau centrafricain plus discret."];
 /* 21.3 : adresse actuelle, partagée, et adresse propre à l'application (voir movCard) */
 var OLD_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/', NEW_URL = 'https://coach-mass-kves.github.io/Coach-Mass-KVES/';
 var CD = window.CM_DATA;
@@ -463,7 +463,7 @@ function suggestion() {
 /* ====================== utilitaires UI ====================== */
 function $(s, r) { return (r || document).querySelector(s); }
 function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
-function fmt(n, d) { return n === null || n === undefined || isNaN(n) ? '—' : Number(n).toFixed(d === undefined ? 1 : d).replace('.', ','); }
+function fmt(n, d) { if (n === null || n === undefined || isNaN(n)) return '—'; var s = Number(n).toFixed(d === undefined ? 1 : d); return (typeof P === 'object' && P && lang() === 'en') ? s : s.replace('.', ','); }
 function pts(p) { return p.map(function (q) { return q[0] + ',' + q[1]; }).join(' '); }
 function figure(d, dx, label, bad) {
   var o = '<g transform="translate(' + dx + ',0)"><line class="ground" x1="6" y1="101" x2="194" y2="101"/>';
@@ -711,7 +711,7 @@ function mannequinSvg(mus, view) {
   if (only) return s.replace('<svg class="mq" viewBox="0 0 230 208"', '<svg class="mq mqf" viewBox="14 0 82 208"') + '<text class="mqt" x="55" y="205" text-anchor="middle">Face</text></svg>';
   return s + fig(113, BACK) + '<text class="mqt" x="55" y="205" text-anchor="middle">Face</text><text class="mqt" x="168" y="205" text-anchor="middle">Dos</text></svg>';
 }
-function muscleNames(mus) { return mus.map(function (m) { return MUSCLE_NAMES[m]; }).join(', '); }
+function muscleNames(mus) { return mus.map(function (m) { return MUSCLE_NAMES[m]; }).join(lang() === 'ar' ? '، ' : ', '); }
 function mannequinHtml(e) {
   return '<details class="cfg"><summary>Muscles : ' + esc(muscleNames(e.mus)) + '</summary><div class="draw mqbox">' + mannequinSvg(e.mus) + '</div></details>';
 }
@@ -782,9 +782,9 @@ function heroCard() {
   var w0 = +P.w0, g = +P.goal, c = currentWeight(), pct = 100;
   if (g !== w0) pct = Math.max(0, Math.min(100, Math.round((c - w0) / (g - w0) * 100)));
   var left = Math.abs(g - c), done = pct >= 100 || left < 0.05;
-  return '<div class="card hero"><span class="hl">Poids actuel</span><b class="hbig">' + fmt(c) + ' kg</b>' +
+  return '<div class="card hero"><span class="hl">Poids actuel</span><b class="hbig">' + fmt(c) + (lang() === 'ar' ? ' كغ' : ' kg') + '</b>' +
     '<svg viewBox="0 0 100 4" class="jauge" preserveAspectRatio="none" role="img" aria-label="' + pct + ' %"><rect class="j0" width="100" height="4"/><rect class="j1" width="' + pct + '" height="4"/></svg>' +
-    '<div class="hfoot"><b>' + pct + ' %</b><span class="hs"><span>Objectif</span> ' + fmt(g) + ' kg · ' + (done ? '<span>Objectif atteint</span>' : '<span>Reste</span> ' + fmt(left) + ' kg') + '</span></div></div>';
+    '<div class="hfoot"><b>' + pct + ' %</b><span class="hs"><span>Objectif</span> ' + fmt(g) + (lang() === 'ar' ? ' كغ' : ' kg') + ' · ' + (done ? '<span>Objectif atteint</span>' : '<span>Reste</span> ' + fmt(left) + (lang() === 'ar' ? ' كغ' : ' kg')) + '</span></div></div>';
 }
 function weekDone() {
   var a = weekStartStr(), e = new Date(a + 'T12:00:00'), k = {}; e.setDate(e.getDate() + 6);
@@ -834,7 +834,7 @@ function viewToday() {
     '</div><label class="f">Énergie (1 = à plat, 5 = au top)</label><div class="seg">' + energy + '</div></div>';
   var wt = waterTarget();
   h += '<div class="card"><div class="row"><h2 class="grow">Eau</h2><b>' + fmt(water / 1000, 2) + ' / ' + fmt(wt / 1000, 2) + ' L</b></div><div class="bar"><i class="' + (water >= wt ? 'ok' : '') + '" data-w="' + Math.min(100, water * 100 / wt) + '"></i></div><p class="small">' + waterNote(water, wt) + ' Objectif calculé : 30 ml par kg, plus 500 ml les jours de séance.</p>' +
-    '<div class="row"><button class="btn alt sm grow" data-act="water" data-n="250">+ 250 ml</button><button class="btn alt sm" data-act="water" data-n="-250">− 250</button></div></div>' + tabacCard();
+    '<div class="row"><button class="btn alt sm grow" data-act="water" data-n="250"><bdi dir="ltr">+ 250</bdi> ' + (lang() === 'ar' ? 'مل' : 'ml') + '</button><button class="btn alt sm" data-act="water" data-n="-250">− 250</button></div></div>' + tabacCard();
   var eaten = eatenKcal(), tg = kcalTarget();
   h += '<div class="card"><div class="row"><h2 class="grow">Repas validés</h2><b>' + eaten + ' / ' + tg + ' kcal</b></div><div class="bar"><i class="' + (eaten >= tg * 0.95 ? 'ok' : '') + '" data-w="' + Math.min(100, eaten / tg * 100) + '"></i></div></div>';
   if (sug) {
@@ -851,7 +851,8 @@ function riskHtml(e) {
 }
 function exCard(e) {
   var L = lv(e.id), names = levelsFor(e), li = Math.min(L.level, names.length - 1), lock = exLocked(e);
-  var tgt = e.timed ? (e.lo + L.off) + '–' + (e.hi + L.off) + ' s' : (e.lo + L.off) + '–' + (e.hi + L.off) + ' reps';
+  var _rng = (e.lo + L.off) + '–' + (e.hi + L.off);
+  var tgt = e.timed ? '<bdi dir="ltr">' + _rng + '</bdi> ' + (lang() === 'ar' ? 'ث' : 's') : '<bdi dir="ltr">' + _rng + '</bdi> ' + (lang() === 'ar' ? 'تكرارًا' : 'reps');
   var cf = exCfg(e);
   var h = '<div class="card exc' + (lock ? ' locked' : '') + '" data-ex="' + e.id + '"><div class="row">' + demoHead(e.id) + '<h3 class="grow">' + esc(names[li]) + '</h3>' + (e.adv ? '<span class="pill">avancé</span>' : '') + '</div>' + animBlock(e.id) +
     '<div class="badges"><span class="pill">' + cf.sets + ' séries</span><span class="pill on">' + tgt + '</span><span class="pill"><span>Repos</span> ' + cf.rest + ' s</span></div><p class="small tip">' + esc(e.tip) + '</p>';
@@ -937,7 +938,7 @@ function weekAdvice(r) {
 function weekText(r) {
   return 'Bilan de la semaine (Coach-Mass-KVES)\nSéances : ' + r.done + ' sur ' + r.planned + '\nRepas cochés : ' + (r.meals === null ? '—' : Math.round(r.meals) + ' %') +
     '\nSommeil moyen : ' + (r.sleep === null ? '—' : fmt(r.sleep) + ' h') + '\nÉnergie moyenne : ' + (r.energy === null ? '—' : fmt(r.energy) + ' / 5') +
-    '\nPoids : ' + (r.dw === null ? '—' : (r.dw > 0 ? '+' : '') + fmt(r.dw) + ' kg') + '\nConseil : ' + r.advice;
+    '\nPoids : ' + (r.dw === null ? '—' : (r.dw > 0 ? '+' : '') + fmt(r.dw) + (lang() === 'ar' ? ' كغ' : ' kg')) + '\nConseil : ' + r.advice;
 }
 var WKI = { w: false };
 function weekImage(cb) {
@@ -954,7 +955,7 @@ function weekImage(cb) {
   if (r.sleep !== null) L.push([trText('sommeil moy.'), fmt(r.sleep) + ' h']);
   if (r.energy !== null) L.push([trText('énergie moy.'), fmt(r.energy) + '/5']);
   if (r.rpe !== null) L.push([trText('effort moy.'), fmt(r.rpe) + '/5']);
-  if (WKI.w && r.dw !== null) L.push([trText('poids'), (r.dw > 0 ? '+' : '') + fmt(r.dw) + ' kg']);
+  if (WKI.w && r.dw !== null) L.push([trText('poids'), (r.dw > 0 ? '+' : '') + fmt(r.dw) + (lang() === 'ar' ? ' كغ' : ' kg')]);
   L.forEach(function (it) {
     y += 100;
     x.textAlign = 'left'; x.fillStyle = '#9aa3b2'; x.font = '44px system-ui, sans-serif'; x.fillText(it[0], 150, y);
@@ -1004,8 +1005,10 @@ function measChart(k) {
   return s;
 }
 var delArmed = -1;
-function sdate(d) { return new Date(d + 'T00:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }); }
-function ldate(d) { return new Date(d + 'T00:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' }); }
+function dloc() { var l = lang(); return l === 'en' ? 'en-GB' : l === 'ar' ? 'ar-MA-u-nu-latn' : 'fr-FR'; }
+function sdate(d) { return new Date(d + 'T00:00:00').toLocaleDateString(dloc(), { day: 'numeric', month: 'short' }); }
+function ldate(d) { return new Date(d + 'T00:00:00').toLocaleDateString(dloc(), { weekday: 'long', day: 'numeric', month: 'long' }); }
+function fmtDateLong(d) { return new Date(d + 'T00:00:00').toLocaleDateString(dloc(), { day: 'numeric', month: 'long', year: 'numeric' }); }
 function inRange(d) { return !CH.range || dnum(today()) - dnum(d) <= CH.range; }
 function niceMax(v) {
   if (!(v > 0)) return 10;
@@ -1097,7 +1100,7 @@ function weekRows() {
   var from = Math.max(1, CH.range ? cw - Math.ceil(CH.range / 7) + 1 : 1, cw - 25), rows = [], w;
   for (w = cw; w >= from; w--) {
     var o = wk[w] || { n: 0, reps: 0, ws: [] };
-    rows.push('<tr><th scope="row">S' + w + (w === cw ? ' · en cours' : '') + '</th><td class="n">' + o.n + ' / ' + P.days.length + '</td><td class="n">' + o.reps + '</td><td class="n">' + (o.ws.length ? fmt(o.ws.reduce(function (a, b) { return a + b; }, 0) / o.ws.length) + ' kg' : '—') + '</td></tr>');
+    rows.push('<tr><th scope="row">S' + w + (w === cw ? ' · en cours' : '') + '</th><td class="n">' + o.n + ' / ' + P.days.length + '</td><td class="n">' + o.reps + '</td><td class="n">' + (o.ws.length ? fmt(o.ws.reduce(function (a, b) { return a + b; }, 0) / o.ws.length) + (lang() === 'ar' ? ' كغ' : ' kg') : '—') + '</td></tr>');
   }
   return rows.join('');
 }
@@ -1128,8 +1131,8 @@ function viewTrack() {
     var f = D.measures[0], z = D.measures[D.measures.length - 1];
     h += '<ul class="list">' + MKEYS.map(function (k) {
       var vals = D.measures.filter(function (m) { return m[k]; }), dd = vals.length > 1 ? vals[vals.length - 1][k] - vals[0][k] : null, last = vals.length ? vals[vals.length - 1][k] : null;
-      return '<li><span>' + MLAB[k] + '</span><span>' + (last || '—') + ' cm' + (dd !== null ? ' (' + (dd > 0 ? '+' : '') + fmt(dd) + ')' : '') + '</span></li>';
-    }).join('') + '</ul><p class="small">Dernière mesure : ' + z.date + '</p>';
+      return '<li><span>' + MLAB[k] + '</span><span>' + (last || '—') + (lang() === 'ar' ? ' سم' : ' cm') + (dd !== null ? ' (' + (dd > 0 ? '+' : '') + fmt(dd) + ')' : '') + '</span></li>';
+    }).join('') + '</ul><p class="small">Dernière mesure : ' + fmtDateLong(z.date) + '</p>';
     h += '<div class="chips">' + MKEYS.map(function (k) { return '<button class="chip' + (CH.mk === k ? ' on' : '') + '" data-act="mksel" data-v="' + k + '">' + MLAB[k] + '</button>'; }).join('') + '</div>' + measChart(CH.mk);
   }
   h += '</div>' + phCard() + '<div class="card"><h2>Sauvegarde</h2><p class="small">Tes données restent sur ce téléphone. Exporte-les de temps en temps.</p><div class="row"><button class="btn alt sm grow" data-act="export">Exporter</button><button class="btn alt sm grow" data-act="exportenc">Exporter chiffré</button><button class="btn alt sm grow" data-act="import">Importer</button></div></div>';
@@ -1170,7 +1173,7 @@ function viewHistory() {
     });
     h += '<details class="card"' + (delArmed === i ? ' open' : '') + '><summary><span class="grow">' + esc(ldate(s.date)) + '</span>' +
       (s.free ? '<span class="pill">libre</span>' : s.partial ? '<span class="pill">incomplète</span>' : '') + (s.light ? '<span class="pill">allégée</span>' : '') + (s.quick ? '<span class="pill">express</span>' : '') + '</summary>' +
-      '<p class="small">' + s.min + ' min · ' + s.sets + ' séries · ' + tot + ' répétitions · semaine ' + esc(s.week || '—') + '</p>' +
+      '<p class="small">' + (lang() === 'ar' ? '<bdi dir="rtl">' + arNb(s.min, 'دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة', 'دقيقة') + ' · ' + arNb(s.sets, 'مجموعة واحدة', 'مجموعتان', 'مجموعات', 'مجموعة', 'مجموعة') + ' · ' + arNb(tot, 'تكرار واحد', 'تكراران', 'تكرارات', 'تكرارًا', 'تكرار') + ' · الأسبوع ' + esc(s.week || '—') + '</bdi>' : s.min + ' min · ' + s.sets + ' séries · ' + tot + ' répétitions · semaine ' + esc(s.week || '—')) + '</p>' +
       '<ul class="list">' + (rows || '<li><span>Aucune série enregistrée</span></li>') + '</ul>' +
       '<button class="btn bad sm" data-act="delsession" data-i="' + i + '">' + (delArmed === i ? 'Confirmer la suppression' : 'Supprimer cette séance') + '</button></details>';
   }
@@ -1237,7 +1240,7 @@ function applyDyn(root) {
 }
 try { new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (nd) { if (nd.nodeType === 1) { if (nd.hasAttribute('data-w') || nd.hasAttribute('data-d')) applyDyn({ querySelectorAll: function () { return [nd]; } }); applyDyn(nd); } }); }); syncFrame(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) {}
 function render() { applyFete();
-  $('#weekTag').textContent = 'Semaine ' + wkNo() + ' · ' + fmt(currentWeight()) + ' kg → ' + P.goal + ' kg';
+  $('#weekTag').textContent = 'Semaine ' + wkNo() + ' · ' + fmt(currentWeight()) + ' kg → ' + P.goal + (lang() === 'ar' ? ' كغ' : ' kg');
   var map = { manuel: viewManuel, today: viewToday, train: viewTrain, meals: viewMeals, track: viewTrack, history: viewHistory, settings: viewSettings, more: viewMore, avis: viewAvis, owner: viewOwner, sources: viewSources, player: viewPlayer, sante: viewSante, confid: viewConfid, cond: viewCond, adapt: viewAdapt };
   view.innerHTML = map[tab]();
   if ($('#sigstat')) setTimeout(sigRun, 0);
@@ -2076,7 +2079,7 @@ function viewAvis() {
       '<label class="f">Ton e-mail (pour te répondre)<input type="email" data-av="email" value="' + esc(AV.email) + '" maxlength="120" inputmode="email" autocomplete="email"></label>' +
       '<div class="chips" role="group" aria-label="Type d\'avis">' + Object.keys(AV_TYPES).map(function (k) { return '<button class="chip' + (AV.type === k ? ' on' : '') + '" data-act="avtype" data-v="' + k + '">' + AV_TYPES[k] + '</button>'; }).join('') + '</div>' +
       '<label class="f">Note de l\'application (facultatif)</label><div class="seg">' + [1, 2, 3, 4, 5].map(function (n) { return '<button data-act="avnote" data-n="' + n + '" class="' + (AV.note === n ? 'on' : '') + '">' + n + '</button>'; }).join('') + '</div>' +
-      '<label class="f">Ton message<textarea data-av="msg" rows="5" maxlength="800">' + esc(AV.msg) + '</textarea></label><p class="small" id="av_cnt">' + AV.msg.length + ' / 800</p>' +
+      '<label class="f">Ton message<textarea data-av="msg" rows="5" maxlength="800">' + esc(AV.msg) + '</textarea></label><p class="small" id="av_cnt"><bdi dir="ltr">' + AV.msg.length + ' / 800</bdi></p>' +
       '<label class="meal"><input type="checkbox" data-av="consent"' + (AV.consent ? ' checked' : '') + '><span>J\'accepte que le propriétaire lise mon nom, mon e-mail et mon message pour me répondre et améliorer l\'application. Ces informations sont chiffrées avec l\'avis.</span></label>' +
       '<button class="btn" data-act="avsend"' + (AV.busy ? ' disabled' : '') + '>' + (AV.busy ? 'Chiffrement…' : 'Préparer l\'envoi') + '</button>' +
       '<p class="small">Tu choisis ensuite toi-même comment l\'envoyer (partage, e-mail, messagerie). Ton identité n\'est pas vérifiée.</p></div>';
@@ -2333,7 +2336,7 @@ function themeCard() {
 
 /* © KVES · Coach-Mass-KVES */
 /* liste de courses */
-function qG(g) { return g >= 1000 ? (Math.round(g / 100) / 10).toString().replace('.', ',') + ' kg' : g + ' g'; }
+function qG(g) { return g >= 1000 ? (Math.round(g / 100) / 10).toString().replace('.', ',') + (lang() === 'ar' ? ' كغ' : ' kg') : g + ' g'; }
 function qL(l) { return (Math.ceil(l * 2) / 2).toString().replace('.', ',') + ' L'; }
 var SHOP_SCALE = { pain: 1, riz: 1, huile: 1, amlou: 1, flocons: 1, miel: 1, dattes: 1, lait: 1 };
 function shopFmt(k, q) {
@@ -2979,7 +2982,7 @@ document.addEventListener('input', function (ev) {
   if (t.hasAttribute && t.hasAttribute('data-av')) {
     var k = t.getAttribute('data-av');
     if (k === 'consent') AV.consent = t.checked; else AV[k] = t.value;
-    if (k === 'msg') { var c = $('#av_cnt'); if (c) c.textContent = t.value.length + ' / 800'; }
+    if (k === 'msg') { var c = $('#av_cnt'); if (c) { var bdi = document.createElement('bdi'); bdi.dir = 'ltr'; bdi.textContent = t.value.length + ' / 800'; c.replaceChildren(bdi); } }
     return;
   }
   if (!t.hasAttribute || !t.hasAttribute('data-scrub')) return;
@@ -3221,18 +3224,20 @@ function kvesBadge() {
 function lockShow() {
   if (!pinRec() || lockEl || movOn()) return;
   var el = lockMk('div', 'lockscr'), inp = lockMk('input'), msg = lockMk('p', 'small');
-  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true');
+  el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-labelledby', 'locktit');
   inp.type = 'password'; inp.setAttribute('autocomplete', 'off'); inp.setAttribute('autocapitalize', 'none'); inp.maxLength = 32; inp.id = 'lockpin'; inp.setAttribute('aria-label', 'Mot de passe');
   msg.id = 'lockmsg'; msg.setAttribute('role', 'alert');
   var go = lockMk('button', 'btn', 'Déverrouiller'); go.setAttribute('data-act', 'lockgo');
   var fg = lockMk('button', 'btn alt sm', 'Mot de passe oublié'); fg.setAttribute('data-act', 'lockforgot');
-  var brand = lockMk('div', 'lockbrand'), ic = lockMk('img', 'lockico'), nm = lockMk('p', 'lockname', 'Coach-Mass-'), card = lockMk('div', 'lockcard');
+  var brand = lockMk('div', 'lockbrand'), ic = lockMk('img', 'lockico'), nm = lockMk('p', 'lockname', 'Coach-Mass-'), card = lockMk('div', 'lockcard'), lt = lockMk('h2', '', 'Application verrouillée');
+  lt.id = 'locktit';
   ic.src = 'icon-512.png'; ic.alt = ''; ic.width = 96; ic.height = 96; nm.appendChild(lockMk('b', '', 'KVES'));
   brand.appendChild(ic); brand.appendChild(nm); brand.appendChild(kvesBadge());
-  card.appendChild(lockMk('h2', '', 'Application verrouillée')); card.appendChild(lockMk('p', 'small', 'Saisis ton mot de passe pour continuer.'));
+  card.appendChild(lt); card.appendChild(lockMk('p', 'small', 'Saisis ton mot de passe pour continuer.'));
   card.appendChild(inp); card.appendChild(msg); card.appendChild(go); card.appendChild(fg);
   el.appendChild(brand); el.appendChild(card);
   document.body.appendChild(el); lockEl = el; lockForgot = false;
+  pushDialog(el, document.activeElement, null);
   try { inp.focus(); } catch (e) {}
 }
 /* écran d'ouverture (comme Auto-Manag) : logo, nom, fondu ; sans blocage des touches */
@@ -3244,7 +3249,7 @@ function introShow() {
   function bye() { if (!el.parentNode) return; el.classList.add('out'); setTimeout(function () { el.remove(); }, 800); }
   el.addEventListener('click', bye); setTimeout(bye, 3000);
 }
-function lockHide() { if (lockEl) { lockEl.remove(); lockEl = null; } lockFails = 0; }
+function lockHide() { if (lockEl) { var el = lockEl; lockEl = null; el.remove(); popDialog(el, true); } lockFails = 0; if (PEND) setTimeout(offerUpdate, 0); }
 function lockMsg(t) { var m = $('#lockmsg'); if (m) m.textContent = t; }
 function lockTry() {
   var inp = $('#lockpin'); if (!inp) return;
@@ -3629,14 +3634,108 @@ function forceUpd() {
   }).then(function () { FORCING = false; }, function () { FORCING = false; });
 }
 
-function modal(h) {
-  var m = $('#modal');
-  if (m.hidden) modal._prev = document.activeElement;
-  m.innerHTML = '<div class="mbox" role="document">' + h + '</div>'; m.hidden = false;
-  var b = m.querySelector('button'); if (b) b.focus();
+var DIALOG_STACK = [];
+function focusablesOf(el) {
+  return Array.prototype.filter.call(
+    el.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,[tabindex]:not([tabindex="-1"])'),
+    function (n) { return !n.closest('[hidden]') && (n.getClientRects().length > 0 || n === document.activeElement); }
+  );
 }
-function closeModal() { $('#modal').hidden = true; var p = modal._prev; modal._prev = null; if (p && p.focus && document.contains(p)) { try { p.focus({ preventScroll: true }); } catch (e) {} } }
-document.addEventListener('keydown', function (ev) { var m = $('#modal'); if (ev.key === 'Escape' && m && !m.hidden && m.querySelector('[data-act=modalclose]')) closeModal(); });
+function syncDialogs() {
+  for (var i = DIALOG_STACK.length - 1; i >= 0; i--) {
+    var d = DIALOG_STACK[i];
+    if (!d.el || !document.contains(d.el) || d.el.hidden) DIALOG_STACK.splice(i, 1);
+  }
+  if (lockEl && document.contains(lockEl) && !lockEl.hidden) {
+    var li = -1;
+    for (var j = 0; j < DIALOG_STACK.length; j++) if (DIALOG_STACK[j].el === lockEl) { li = j; break; }
+    if (li >= 0 && li !== DIALOG_STACK.length - 1) {
+      DIALOG_STACK.push(DIALOG_STACK.splice(li, 1)[0]);
+    }
+  }
+  var top = DIALOG_STACK.length ? DIALOG_STACK[DIALOG_STACK.length - 1] : null;
+  Array.prototype.forEach.call(document.body.children, function (n) {
+    if (!top) { n.inert = false; }
+    else { n.inert = n !== top.el && n.id !== 'toast'; }
+  });
+}
+function pushDialog(el, prev, onEscape) {
+  for (var i = DIALOG_STACK.length - 1; i >= 0; i--) if (DIALOG_STACK[i].el === el) DIALOG_STACK.splice(i, 1);
+  DIALOG_STACK.push({ el: el, prev: prev && !el.contains(prev) ? prev : null, onEscape: onEscape || null });
+  syncDialogs();
+}
+function popDialog(el, restore) {
+  var prev = null;
+  for (var i = DIALOG_STACK.length - 1; i >= 0; i--) {
+    if (DIALOG_STACK[i].el === el) { prev = DIALOG_STACK[i].prev; DIALOG_STACK.splice(i, 1); }
+  }
+  syncDialogs();
+  if (restore && prev && prev.focus && document.contains(prev) && !prev.disabled) {
+    try { prev.focus({ preventScroll: true }); } catch (e) {}
+  }
+  return prev;
+}
+document.addEventListener('keydown', function (ev) {
+  syncDialogs();
+  var top = DIALOG_STACK.length ? DIALOG_STACK[DIALOG_STACK.length - 1] : null;
+  if (!top) {
+    var fm = $('#modal');
+    if (ev.key === 'Escape' && fm && !fm.hidden && fm.querySelector('[data-act=modalclose]')) { ev.preventDefault(); closeModal(); }
+    return;
+  }
+  if (ev.key === 'Escape') {
+    if (top.onEscape) { ev.preventDefault(); ev.stopPropagation(); top.onEscape(); }
+    return;
+  }
+  if (ev.key === 'Tab') {
+    var list = focusablesOf(top.el);
+    if (!list.length) { ev.preventDefault(); top.el.tabIndex = -1; top.el.focus(); return; }
+    var cur = document.activeElement, first = list[0], last = list[list.length - 1];
+    if (ev.shiftKey) {
+      if (!top.el.contains(cur) || cur === first) { ev.preventDefault(); last.focus(); }
+    } else {
+      if (!top.el.contains(cur) || cur === last) { ev.preventDefault(); first.focus(); }
+    }
+  }
+}, true);
+function modalLabel(m) {
+  var h = m.querySelector('h1,h2,h3');
+  if (h) {
+    if (!h.id) h.id = 'modalTitle';
+    m.setAttribute('aria-labelledby', h.id);
+    m.removeAttribute('aria-label');
+  } else {
+    m.removeAttribute('aria-labelledby');
+    m.setAttribute('aria-label', trText('Fenêtre'));
+  }
+}
+function modal(h, opts) {
+  var m = $('#modal'), wasHidden = m.hidden, locked = !!(lockEl && document.contains(lockEl) && !lockEl.hidden);
+  if (wasHidden && !locked) modal._prev = document.activeElement;
+  modal._onEsc = (opts && opts.onEsc) || null;
+  modal._onClose = (opts && opts.onClose) || null;
+  m.innerHTML = '<div class="mbox" role="document">' + h + '</div>'; m.hidden = false;
+  modalLabel(m);
+  if (opts && opts.describedBy) m.setAttribute('aria-describedby', opts.describedBy);
+  else m.removeAttribute('aria-describedby');
+  pushDialog(m, wasHidden ? modal._prev : (modal._prev || null), function () {
+    if (modal._onEsc) modal._onEsc();
+    else if (m.querySelector('[data-act=modalclose]')) closeModal();
+  });
+  var b = (opts && opts.focus && m.querySelector(opts.focus)) || m.querySelector('button,input,select,textarea,a[href]');
+  if (b && !locked) { try { b.focus(); } catch (e) {} }
+}
+function closeModal(force) {
+  var m = $('#modal');
+  if (!force && modal._onClose && modal._onClose() === false) return;
+  m.hidden = true;
+  m.removeAttribute('aria-labelledby');
+  m.removeAttribute('aria-describedby');
+  modal._onEsc = null; modal._onClose = null;
+  var p = modal._prev; modal._prev = null;
+  popDialog(m, false);
+  if (p && p.focus && document.contains(p) && !p.disabled) { try { p.focus({ preventScroll: true }); } catch (e) {} }
+}
 function whatsNew() {
   modal('<h2>Mise à jour installée</h2><p class="small">' + esc(NOM) + ' · version ' + esc(VERSION) + '</p><ul class="list">' + NOTES.map(function (n) { return '<li>' + esc(n) + '</li>'; }).join('') + '</ul><button class="btn" data-act="modalclose">Compris</button>');
 }
@@ -3660,7 +3759,7 @@ function updStep2() {
 function offerUpdate() {
   if (!PEND) return;
   if (PEND.v && PEND.v === VERSION) { try { PEND.w.postMessage({ type: 'skip' }); } catch (e) {} PEND = null; return; }
-  if (FORCING || ENC_RAW || ENC_DEV) return;
+  if (FORCING || ENC_RAW || ENC_DEV || lockEl) return;
   if (PEND.v && P.ignUpd === PEND.v) { if (tab === 'more') render(); return; }
   if (R) { toast('Nouvelle version disponible : voir dans Plus.'); return; }
   updStep1();
@@ -3709,7 +3808,7 @@ document.addEventListener('click', function (ev) {
   else if (a === 'encimpgo') encImportGo();
   else if (a === 'encimpno') { ENCIMP = null; ENCCB = null; closeModal(); }
   else if (a === 'lvlopen') lvlOpen();
-  else if (a === 'lvpick') { TL[t.getAttribute('data-e')] = +t.getAttribute('data-v'); Array.prototype.forEach.call(t.parentNode.children, function (b) { b.classList.toggle('on', b === t); }); }
+  else if (a === 'lvpick') { TL[t.getAttribute('data-e')] = +t.getAttribute('data-v'); Array.prototype.forEach.call(t.parentNode.children, function (b) { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t ? 'true' : 'false'); }); }
   else if (a === 'lvsave') lvlSave();
   else if (a === 'lockgo') lockTry();
   else if (a === 'lockforgot') lockForgotGo(t);
@@ -3889,7 +3988,7 @@ var GEN = { h: 'Homme', f: 'Femme', n: 'Ne pas préciser' };
 function userHasData() { return hasData(D); }
 function needOnboarding() { return !P.onboarded && !userHasData(); }
 function segHtml(act, cur, map) {
-  return '<div class="seg wrap" role="group">' + Object.keys(map).map(function (k) { return '<button type="button" data-act="' + act + '" data-v="' + k + '" class="' + (cur === k ? 'on' : '') + '">' + map[k] + '</button>'; }).join('') + '</div>';
+  return '<div class="seg wrap" role="group">' + Object.keys(map).map(function (k) { return '<button type="button" data-act="' + act + '" data-v="' + k + '" class="' + (cur === k ? 'on' : '') + '" aria-pressed="' + (cur === k ? 'true' : 'false') + '">' + map[k] + '</button>'; }).join('') + '</div>';
 }
 var PARQ = ["Un médecin t'a-t-il déjà parlé d'un problème de cœur ou de tension trop élevée ?", "Ressens-tu une douleur dans la poitrine, au repos ou à l'effort ?", "As-tu des vertiges, des pertes d'équilibre ou des malaises ?", "As-tu un problème d'os, d'articulations ou de dos qui peut s'aggraver avec l'exercice ?", "Prends-tu un médicament pour le cœur, la tension ou le diabète ?", "Es-tu enceinte ou as-tu accouché récemment ?", "Connais-tu une autre raison pour laquelle tu ne devrais pas faire d'effort physique ?"];
 function showParq() {
@@ -3928,11 +4027,46 @@ document.addEventListener('click', function (ev) {
     else { closeModal(); toast('Questionnaire enregistré : aucune alerte.'); }
   }
 });
+function obSnapshot() {
+  var vals = { g: OB.gender, o: OB.obj, age: ($('#ob_age') || {}).value || '', h: ($('#ob_h') || {}).value || '', w: ($('#ob_w') || {}).value || '', goal: ($('#ob_goal') || {}).value || '', hc: !!($('#ob_health') || {}).checked, m: {} };
+  MKEYS.forEach(function (k) { var el = $('#ob_m_' + k); vals.m[k] = el ? el.value : ''; });
+  return JSON.stringify(vals);
+}
+function obIsDirty() { return !OB.fresh && typeof OB.init === 'string' && obSnapshot() !== OB.init; }
+function obHideDirty() {
+  var box = $('#obDirtyBox');
+  if (box) box.hidden = true;
+}
+function obShowDirty() {
+  var box = $('#obDirtyBox');
+  if (!box) return;
+  box.hidden = false;
+  try { box.scrollIntoView({ block: 'nearest' }); } catch (e) {}
+  var keep = box.querySelector('[data-act="obkeep"]');
+  if (keep) { try { keep.focus(); } catch (e) {} }
+}
+function obRequestClose() {
+  if (OB.fresh) { obEscFresh(); return false; }
+  if (!obIsDirty()) return true;
+  var box = $('#obDirtyBox');
+  if (box && !box.hidden) { obHideDirty(); return false; }
+  obShowDirty();
+  return false;
+}
+function obEscFresh() {
+  var n = $('#obEscMsg');
+  if (n) { n.textContent = trText('Complète ton profil ou importe une sauvegarde pour continuer.'); n.hidden = false; try { n.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+  var r = $('#obReqNote');
+  if (r) { try { r.scrollIntoView({ block: 'nearest' }); } catch (e) {} }
+}
 function showOnboarding() {
   OB.fresh = !userHasData();
-  OB.gender = P.gender || 'n'; OB.obj = obj();
+  OB.gender = P.gender || 'n'; OB.obj = obj(); OB.init = null;
   function v(x) { return OB.fresh ? '' : x; }
+  var reqNote = OB.fresh ? '<p class="note obreq" id="obReqNote">' + trText('Complète ton profil au premier lancement pour adapter tes calories et tes séances. Remplis ce formulaire ou importe une sauvegarde. La touche Échap ne ferme pas cette fenêtre à ce stade.') + '</p><p class="small obesc" id="obEscMsg" role="status" aria-live="polite" hidden></p>' : '';
+  var dirtyBox = OB.fresh ? '' : '<div class="obdirty" id="obDirtyBox" role="alert" hidden><p class="small">' + trText('Tu as des modifications non enregistrées. Que souhaites-tu faire ?') + '</p><div class="row wrap"><button type="button" class="btn sm" data-act="obkeep">' + trText('Continuer la saisie') + '</button><button type="button" class="btn alt sm" data-act="obdiscard">' + trText('Abandonner les modifications') + '</button></div></div>';
   var h = '<div class="onb"><h2>Ton profil</h2><p class="small">Pour adapter les calories et les conseils. Tout reste sur ton téléphone. Application réservée aux personnes de 18 ans et plus.</p>' +
+    reqNote +
     '<label class="f">Genre</label>' + segHtml('obg', OB.gender, GEN) +
     '<label class="f">Objectif</label>' + segHtml('obo', OB.obj, OBJ) +
     '<div class="grid2"><label class="f">Âge<input type="number" inputmode="numeric" id="ob_age" value="' + v(P.age) + '" placeholder="ex. 25"></label>' +
@@ -3943,9 +4077,15 @@ function showOnboarding() {
     '<p class="small">Repères généraux, pas un avis médical. En cas de maladie, de traitement, de grossesse ou de doute, parle à un médecin avant de changer ton alimentation ou ton sport.</p>' +
     (P.healthOk ? '' : '<label class="meal"><input type="checkbox" id="ob_health"><span>J\'ai lu l\'avertissement santé et les conditions d\'utilisation (Plus > Légal).</span></label>') +
     '<p class="small bad" id="obErr" role="alert" hidden></p>' +
+    dirtyBox +
     '<button class="btn go" data-act="obsave">Valider</button>' +
     (OB.fresh ? '<button class="btn alt" data-act="import">J\'ai déjà une sauvegarde : l\'importer</button>' : '<button class="btn alt" data-act="modalclose">Plus tard</button>') + '</div>';
-  modal(h);
+  modal(h, {
+    describedBy: OB.fresh ? 'obReqNote' : '',
+    onEsc: function () { if (OB.fresh) obEscFresh(); else if (obRequestClose()) closeModal(true); },
+    onClose: OB.fresh ? null : obRequestClose
+  });
+  OB.init = OB.fresh ? null : obSnapshot();
 }
 function obErr(t) { var n = $('#obErr'); if (n) { n.textContent = t; n.hidden = !t; if (t) n.scrollIntoView({ block: 'nearest' }); } return false; }
 /* 20.5 : champ vide ou hors limites : message clair et curseur placé dans le champ concerné */
@@ -3977,7 +4117,8 @@ function saveOnboarding() {
   var m = { date: today() }, any = false;
   MKEYS.forEach(function (k) { var x = num('ob_m_' + k); if (x > 0) { m[k] = x; any = true; } });
   if (any) D.measures.push(m);
-  save(); closeModal(); render(); toast('Profil enregistré.');
+  OB.init = null;
+  save(); closeModal(true); render(); toast('Profil enregistré.');
   return true;
 }
 document.addEventListener('click', function (ev) {
@@ -3985,11 +4126,15 @@ document.addEventListener('click', function (ev) {
   if (!t) return;
   var a = t.getAttribute('data-act');
   if (a === 'obopen') showOnboarding();
+  else if (a === 'obkeep') { obHideDirty(); var f = $('#ob_age') || $('#modal button'); if (f) { try { f.focus(); } catch (e) {} } }
+  else if (a === 'obdiscard') { OB.init = null; closeModal(true); }
   else if (a === 'obg' || a === 'obo') {
     OB[a === 'obg' ? 'gender' : 'obj'] = t.getAttribute('data-v');
-    Array.prototype.forEach.call(t.parentNode.children, function (b) { b.classList.toggle('on', b === t); });
+    Array.prototype.forEach.call(t.parentNode.children, function (b) { b.classList.toggle('on', b === t); b.setAttribute('aria-pressed', b === t ? 'true' : 'false'); });
+    obHideDirty();
   } else if (a === 'obsave') saveOnboarding();
 });
+document.addEventListener('input', function (ev) { if (ev.target && ev.target.closest && ev.target.closest('.onb')) obHideDirty(); });
 /* © KVES · Coach-Mass-KVES */
 /* ====================== 21.3 : déménagement vers une adresse propre à l'application ======================
    L'ancienne adresse est partagée avec les autres applis KVES : effacer les données de l'une effaçait toutes les autres.
@@ -4026,6 +4171,7 @@ function movShow() {
   [h, lockMk('p', '', 'Utilise maintenant la nouvelle application. Celle-ci est fermée pour éviter de saisir au mauvais endroit.'), a, lockMk('p', 'small', 'Après quelques jours sans problème, tu peux retirer cette ancienne icône de ton écran. N\'efface pas les données du site : d\'autres applis KVES les partagent.'), b].forEach(function (n) { card.appendChild(n); });
   [].forEach.call(document.body.children, function (n) { n.inert = true; });
   el.appendChild(br); el.appendChild(card); document.body.appendChild(el); movEl = el;
+  pushDialog(el, null, null);
   try { card.querySelector('a').focus(); } catch (e) {}
 }
 document.addEventListener('change', function (ev) { if (ev.target && ev.target.id === 'mvok') $('#mvdone').disabled = !ev.target.checked; });
@@ -4052,15 +4198,19 @@ var QR_URL = 'https://darkangeldaoud.github.io/KVES-Coach-Mass-Vitrine/q';      
 var SHARE_TEXT = NOM + ' : ton coach de musculation à la maison. Séances guidées à la voix, repas adaptés à ton objectif, suivi du poids et des mensurations. Sans matériel, hors ligne, 100 % privé.';
 /* plein écran « Montrer à un ami » : QR agrandi sur fond marine, écran maintenu allumé, touche pour fermer */
 function qrFull() {
-  var ov = document.createElement('div'), wl = null, svgEl = new DOMParser().parseFromString(QR.svg(QR_URL), 'image/svg+xml').documentElement, hint = document.createElement('p');
-  ov.className = 'qrfull'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-label', trText('Montrer à un ami'));
+  var prev = document.activeElement, ov = document.createElement('div'), wl = null, svgEl = new DOMParser().parseFromString(QR.svg(QR_URL), 'image/svg+xml').documentElement, hint = document.createElement('p'), cb = document.createElement('button');
+  ov.className = 'qrfull'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', trText('Montrer à un ami'));
   ov.appendChild(document.importNode(svgEl, true));
   hint.className = 'qrcta'; hint.textContent = trText('Scanne-moi'); ov.appendChild(hint);
   var sub = document.createElement('p'); sub.className = 'qrfullsub'; sub.textContent = trText('Touche pour fermer'); ov.appendChild(sub);
-  function close() { document.removeEventListener('keydown', esc); if (wl && wl.release) wl.release().catch(function () {}); if (ov.parentNode) ov.parentNode.removeChild(ov); }
-  function esc(e) { if (e.key === 'Escape') close(); }
-  ov.addEventListener('click', close); document.addEventListener('keydown', esc);
+  cb.type = 'button'; cb.className = 'qrfullclose'; cb.textContent = trText('Fermer'); ov.appendChild(cb);
+  var closed = false;
+  function close() { if (closed) return; closed = true; if (wl && wl.release) wl.release().catch(function () {}); if (ov.parentNode) ov.parentNode.removeChild(ov); popDialog(ov, true); }
+  ov.addEventListener('click', close);
+  cb.addEventListener('click', function (ev) { ev.stopPropagation(); close(); });
   document.body.appendChild(ov);
+  pushDialog(ov, prev, close);
+  try { cb.focus(); } catch (e) {}
   try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (l) { wl = l; }).catch(function () {}); } catch (e) {}
 }
 function shareBody() {
@@ -4212,6 +4362,11 @@ var LANGS = { fr: 'Français', en: 'English' };
 var LANG_DATA = {};
 /* 21.5 : darija retirée ; un profil, une copie ou un appareil encore en darija ('ma') passe en arabe */
 function lang() { if (P.lang === 'ma') P.lang = 'ar'; return LANGS[P.lang] ? P.lang : 'fr'; }
+/* Accord arabe après un nombre : 1, 2 (duel), 3 à 10 (pluriel), 11 à 99 (singulier), puis 0 et les centaines */
+function arNb(n, un, duel, peu, beaucoup, autre) {
+  var r = Math.abs(+n) % 100;
+  return +n === 1 ? un : +n === 2 ? duel : n + ' ' + (r >= 3 && r <= 10 ? peu : r >= 11 ? beaucoup : autre);
+}
 function PT(fr, en) {
   var parts = fr.split(/\{\d+\}/), keys = (fr.match(/\{\d+\}/g) || []), src = '^';
   parts.forEach(function (p, i) { src += p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); if (i < keys.length) src += '(.+?)'; });
@@ -4225,7 +4380,7 @@ function trText(s) {
   if (Object.prototype.hasOwnProperty.call(d.w, core)) return m[1] + d.w[core] + m[3];
   for (i = 0; i < d.p.length; i++) {
     r = core.match(d.p[i].re);
-    if (r) { o = d.p[i].en.replace(/\{(\d+)\}/g, function (_, n) { var v = r[+n]; return Object.prototype.hasOwnProperty.call(d.w, v) ? d.w[v] : v.indexOf(', ') > 0 ? v.split(', ').map(function (x) { return Object.prototype.hasOwnProperty.call(d.w, x) ? d.w[x] : x; }).join(', ') : v; }); return m[1] + o + m[3]; }
+    if (r) { o = d.p[i].en.replace(/\{(\d+)\}/g, function (_, n) { var v = r[+n]; return Object.prototype.hasOwnProperty.call(d.w, v) ? d.w[v] : /[,،]\s+/.test(v) ? v.split(/[,،]\s+/).map(function (x) { return Object.prototype.hasOwnProperty.call(d.w, x) ? d.w[x] : x; }).join(lang() === 'ar' ? '، ' : ', ') : v; }); return m[1] + o + m[3]; }
   }
   var sn = core.split(/(?<=[.!?]) /);
   if (sn.length > 1) {

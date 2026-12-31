@@ -1,7 +1,6 @@
 {
- "version": "21.14",
+ "version": "21.16",
  "notes": [
-  "Icônes des raccourcis ajoutées au cache hors ligne (séance, repas, suivi).",
-  "Aucune donnée modifiée et aucun calcul changé."
+  "Textes corrigés en français, anglais et arabe, dates affichées dans ta langue, meilleur affichage de l'arabe et drapeau centrafricain plus discret."
  ]
 }
