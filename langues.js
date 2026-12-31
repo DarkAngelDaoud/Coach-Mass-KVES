@@ -162,7 +162,7 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
    Clé = texte anglais (voir 25-lang-en.js) ; la clé française est retrouvée par l'anglais. */
 (function () {
   var A = {
-    "Navigation": "التنقل", "Today": "اليوم", "Workout": "التمرين", "Meals": "الوجبات", "Progress": "التقدم", "History": "السجل", "More": "المزيد",
+    "Navigation": "التنقل", "Today": "اليوم", "Workout": "الحصة", "Meals": "الوجبات", "Progress": "التقدم", "History": "السجل", "More": "المزيد",
     "Coach · Morning check-in": "المدرب · حصيلة الصباح", "Daily check-in": "حصيلة اليوم",
     "No check-in, no progress. Fill it in before your first meal.": "بلا حصيلة لا يوجد تقدم. املأها قبل وجبتك الأولى.",
     "Weight (kg, fasting)": "الوزن (كغ، على الريق)", "Sleep (hours)": "النوم (ساعات)", "Steps (watch or phone)": "الخطوات (ساعة أو هاتف)",
@@ -172,9 +172,9 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
     "Start workout": "ابدأ الحصة",
     "Chest": "الصدر", "Shoulders": "الأكتاف", "Back": "الظهر", "Arms": "الذراعان", "Abs": "البطن", "Legs": "الساقان", "Glutes and calves": "الأرداف والسمانتان",
     "Top": "أعلى", "Front": "أمام", "Freeze": "إيقاف", "Animate": "تحريك", "Hold": "ثبّت", "reps": "تكرارات", "Timer": "المؤقت", "Reset": "إعادة", "Save set": "حفظ المجموعة",
-    "In my full workout": "ضمن تمريني الكامل", "Untick to remove it (3 exercises minimum). It stays available with “Start alone”.": "ألغِ التحديد لحذفه (3 تمارين على الأقل). يبقى متاحًا عبر «ابدأ منفردًا».",
+    "In my full workout": "ضمن حصتي الكاملة", "Untick to remove it (3 exercises minimum). It stays available with “Start alone”.": "ألغِ التحديد لحذفه (3 تمارين على الأقل). يبقى متاحًا عبر «ابدأ منفردًا».",
     "Settings and solo start": "الإعدادات والبدء المنفرد", "Sets": "المجموعات", "Reps": "التكرارات", "Rest": "الراحة", "Duration": "المدة",
-    "Sets and reps are used for solo start. Rest also applies to the full workout.": "المجموعات والتكرارات للبدء المنفرد. أما الراحة فتنطبق أيضًا على التمرين الكامل.",
+    "Sets and reps are used for solo start. Rest also applies to the full workout.": "المجموعات والتكرارات للبدء المنفرد. أما الراحة فتنطبق أيضًا على الحصة الكاملة.",
     "Start alone": "ابدأ منفردًا", "advanced": "متقدم", "Reserved for advanced levels.": "مخصص للمستويات المتقدمة.",
     "⚠ Precautions.": "⚠ احتياطات.", "Stop if:": "توقف إذا:",
     "It unlocks when your push-ups and squats have progressed, or in Settings (Unlock advanced exercises).": "يُفتح عندما يتحسن أداؤك في الضغط والقرفصاء، أو من الإعدادات (فتح التمارين المتقدمة).",
@@ -225,7 +225,7 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
     "Quantities are calculated from your meals, goal, diet and budget. Vegetables are estimated; lentils and chickpeas are counted dry (60 g dry for 150 g cooked). Prices vary: no cost is shown.": "تُحسب الكميات من وجباتك وهدفك ونظامك وميزانيتك. الخضر تقديرية؛ العدس والحمص محسوبان جافين (60 غ جاف لكل 150 غ مطبوخ). الأسعار تتغير: لا يُعرض أي سعر.",
     "Copy the list": "نسخ القائمة", "Untick all": "إلغاء تحديد الكل",
     "kg now": "كغ حاليًا", "kg to go": "كغ متبقية", "estimate": "تقدير",
-    "Weekly review": "حصيلة الأسبوع", "The last 7 days.": "آخر 7 أيام.", "workouts": "تمارين", "meals ticked": "وجبات منجزة", "avg sleep": "متوسط النوم", "avg energy": "متوسط الطاقة", "kcal/day (ticked)": "سعرة/يوم (المنجزة)", "kg": "كغ",
+    "Weekly review": "حصيلة الأسبوع", "The last 7 days.": "آخر 7 أيام.", "workouts": "حصص", "meals ticked": "وجبات منجزة", "avg sleep": "متوسط النوم", "avg energy": "متوسط الطاقة", "kcal/day (ticked)": "سعرة/يوم (المنجزة)", "kg": "كغ",
     "Coach's advice:": "نصيحة المدرب:", "Copy the review": "نسخ الحصيلة",
     "This week: schedule them ahead in your calendar, even in a light version.": "هذا الأسبوع: حدّد مواعيدها مسبقًا في جدولك، ولو بنسخة خفيفة.",
     "Your average sleep is short. Go to bed an hour earlier before adding more load: that is where muscle is built.": "متوسط نومك قصير. نم قبل ساعة قبل أن تزيد الحمل: ففي النوم تُبنى العضلات.",
@@ -236,14 +236,14 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
     "Keep going: tick your meals, weigh yourself every Sunday and log your sleep.": "واصل: حدّد وجباتك، وزن نفسك كل أحد، وسجّل نومك.",
     "4 wks": "4 أسابيع", "8 wks": "8 أسابيع", "6 months": "6 أشهر", "All": "الكل", "Period": "الفترة", "Weight trend": "تطور الوزن",
     "Not enough weigh-ins in this period. Log your weight in the daily check-in.": "لا توجد قياسات وزن كافية في هذه الفترة. سجّل وزنك في حصيلة اليوم.",
-    "Performance per workout": "الأداء في كل تمرين", "Total": "المجموع", "Total reps (excluding planks)": "مجموع التكرارات (دون البلانك)",
-    "No workout finished in this period. Do a workout to see your curve.": "لا يوجد تمرين منجز في هذه الفترة. قم بتمرين لترى منحناك.",
-    "Week by week": "أسبوعًا بأسبوع", "Week": "الأسبوع", "Workouts": "التمارين", "Avg weight": "متوسط الوزن",
+    "Performance per workout": "الأداء في كل حصة", "Total": "المجموع", "Total reps (excluding planks)": "مجموع التكرارات (دون البلانك)",
+    "No workout finished in this period. Do a workout to see your curve.": "لا توجد حصة منجزة في هذه الفترة. أنجز حصة لترى منحناك.",
+    "Week by week": "أسبوعًا بأسبوع", "Week": "الأسبوع", "Workouts": "الحصص", "Avg weight": "متوسط الوزن",
     "Measurements": "القياسات", "Every 2 weeks, fasting in the morning, in cm.": "كل أسبوعين، صباحًا على الريق، بالسنتيمتر.", "Waist": "الخصر", "Hips": "الوركان", "Thigh": "الفخذ", "Calf": "السمانة",
     "Save": "حفظ", "Backup": "نسخة احتياطية", "Your data stays on this phone. Export it from time to time.": "بياناتك تبقى على هذا الهاتف. صدّرها من حين لآخر.", "Export": "تصدير", "Import": "استيراد",
-    "No workout recorded yet. Every set you do is kept here, with the date, the variant and your reps.": "لا يوجد تمرين مسجل بعد. تُحفظ هنا كل مجموعة تنجزها مع التاريخ والنوع والتكرارات.",
+    "No workout recorded yet. Every set you do is kept here, with the date, the variant and your reps.": "لا توجد حصة مسجلة بعد. تُحفظ هنا كل مجموعة تنجزها مع التاريخ والنوع والتكرارات.",
     "Feedback box": "صندوق الآراء", "An idea, a problem, a thank-you? Your feedback is encrypted on your phone before sending: only the app owner can read it.": "فكرة أو مشكلة أو شكر؟ يُشفَّر رأيك على هاتفك قبل الإرسال: لا يستطيع قراءته سوى صاحب التطبيق.",
-    "Give feedback": "إبداء رأيي", "Settings": "الإعدادات", "Workout days, voice, sounds, weight goal, screen rotation.": "أيام التمرين، الصوت، النغمات، هدف الوزن، تدوير الشاشة.", "Open settings": "فتح الإعدادات",
+    "Give feedback": "إبداء رأيي", "Settings": "الإعدادات", "Workout days, voice, sounds, weight goal, screen rotation.": "أيام الحصص، الصوت، النغمات، هدف الوزن، تدوير الشاشة.", "Open settings": "فتح الإعدادات",
     "Sources and limits": "المصادر والحدود", "Where the program's guidelines come from, and the precautions to know.": "من أين تأتي مراجع البرنامج، والاحتياطات الواجب معرفتها.", "Read": "قراءة",
     "Share the app": "مشاركة التطبيق", "Send Coach-Mass-KVES to a friend to try it: the link shows the logo and key features.": "أرسل Coach-Mass-KVES إلى صديق ليجربه: يعرض الرابط الشعار والمزايا الأساسية.",
     "Share": "مشاركة", "Copy the link": "نسخ الرابط", "Show the QR code": "عرض رمز QR", "Your friend scans this code with their phone camera.": "يمسح صديقك هذا الرمز بكاميرا هاتفه.",
@@ -253,13 +253,13 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
     "Age": "العمر", "Height (cm)": "الطول (سم)", "Current weight (kg)": "الوزن الحالي (كغ)", "Target weight (kg)": "الوزن المستهدف (كغ)", "Measurements (optional, in cm)": "القياسات (اختياري، بالسنتيمتر)",
     "General guidelines, not medical advice. If you have an illness, treatment, pregnancy or any doubt, talk to a doctor before changing your diet or sport.": "إرشادات عامة وليست رأيًا طبيًا. في حال المرض أو العلاج أو الحمل أو أي شك، استشر طبيبًا قبل تغيير نظامك الغذائي أو رياضتك.",
     "Confirm": "تأكيد", "I already have a backup: import it": "لدي نسخة احتياطية: استيرادها", "Later": "لاحقًا",
-    "← More": "← المزيد", "Workout days": "أيام التمرين", "Mon": "الإثنين", "Tue": "الثلاثاء", "Wed": "الأربعاء", "Thu": "الخميس", "Fri": "الجمعة", "Sat": "السبت", "Sun": "الأحد",
+    "← More": "← المزيد", "Workout days": "أيام الحصص", "Mon": "الإثنين", "Tue": "الثلاثاء", "Wed": "الأربعاء", "Thu": "الخميس", "Fri": "الجمعة", "Sat": "السبت", "Sun": "الأحد",
     "Coach": "المدرب", "Coach voice": "صوت المدرب", "Speaks in French in your earphones": "يتحدث بالفرنسية في سماعاتك", "Vibrations": "الاهتزازات", "Vibration strength": "قوة الاهتزاز",
     "Strong": "قوية", "Very strong": "قوية جدًا", "Count reps out loud": "عدّ التكرارات بصوت عالٍ", "The coach sets the pace": "المدرب يحدد الإيقاع",
     "Automatic sequencing": "التتابع التلقائي", "Hands-free: the coach restarts after rest": "دون لمس: يستأنف المدرب بعد الراحة", "Seconds per rep": "ثوانٍ لكل تكرار", "Extra rest (seconds)": "راحة إضافية (ثوانٍ)",
     "Test the voice": "اختبار الصوت", "Test the vibration": "اختبار الاهتزاز", "Sound signals": "الإشارات الصوتية", "Sounds on": "تشغيل الأصوات", "Beeps at the end of a set, an exercise and rest": "صافرات عند نهاية المجموعة والتمرين والراحة",
     "Cadence metronome": "مترونوم الإيقاع", "Low beep going down, high beep going up": "صافرة غليظة عند النزول وحادة عند الصعود", "Alert 10 seconds before rest ends": "تنبيه قبل 10 ثوانٍ من نهاية الراحة",
-    "Test each signal:": "اختبر كل إشارة:", "End of set": "نهاية المجموعة", "End of exercise": "نهاية الحصة", "End of rest": "نهاية الراحة", "10 s alert": "تنبيه 10 ث", "Countdown": "العد التنازلي", "Cadence": "الإيقاع", "End of workout": "نهاية الحصة الكامل",
+    "Test each signal:": "اختبر كل إشارة:", "End of set": "نهاية المجموعة", "End of exercise": "نهاية التمرين", "End of rest": "نهاية الراحة", "10 s alert": "تنبيه 10 ث", "Countdown": "العد التنازلي", "Cadence": "الإيقاع", "End of workout": "نهاية الحصة الكاملة",
     "Profile and goal": "الملف والهدف", "Edit my profile": "تعديل ملفي", "Starting weight (kg)": "وزن البداية (كغ)", "Goal (kg)": "الهدف (كغ)", "Start date": "تاريخ البداية",
     "I have a pull-up bar": "لدي عقلة", "Adds pull-ups to the row": "تضيف تمرين العقلة إلى السحب", "Unlock advanced exercises": "فتح التمارين المتقدمة",
     "Diamond push-ups, dips, jump squats: only turn on if you are comfortable": "ضغط الألماس والغطس والقرفصاء القفز: فعّلها فقط إذا كنت مرتاحًا", "Track my cigarettes": "تتبع سجائري", "A counter in the daily check-in": "عداد في حصيلة اليوم",
@@ -274,7 +274,7 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
     "Automatic copies on this phone": "نسخ تلقائية على هذا الهاتف", "None yet. A copy is made every day you use the app.": "لا شيء بعد. تُنشأ نسخة كل يوم تستعمل فيه التطبيق.",
     "not granted": "غير ممنوح", "Data": "البيانات", "Erase all data": "مسح كل البيانات", "Language": "اللغة",
     "No feedback found in this text.": "لم يوجد رأي في هذا النص.", "Copied.": "تم النسخ.", "Profile saved.": "تم حفظ الملف.", "Settings reset to default.": "أُعيدت الإعدادات إلى الافتراضي.",
-    "Exercise reserved for advanced levels.": "تمرين مخصص للمستويات المتقدمة.", "The workout keeps at least 3 exercises.": "يحتفظ التمرين بثلاثة تمارين على الأقل.", "Backup created.": "تم إنشاء النسخة الاحتياطية.", "Backup imported.": "تم استيراد النسخة الاحتياطية.",
+    "Exercise reserved for advanced levels.": "تمرين مخصص للمستويات المتقدمة.", "The workout keeps at least 3 exercises.": "تحتفظ الحصة بثلاثة تمارين على الأقل.", "Backup created.": "تم إنشاء النسخة الاحتياطية.", "Backup imported.": "تم استيراد النسخة الاحتياطية.",
     "Invalid file: nothing was changed.": "ملف غير صالح: لم يتغير شيء.", "Copy restored.": "تمت استعادة النسخة.", "Set both times first.": "اضبط الوقتين أولًا.",
     "Copy failed: select the text by hand.": "تعذر النسخ: حدّد النص يدويًا.", "Export is not possible on this device.": "التصدير غير ممكن على هذا الجهاز.",
     "Download not possible on this device. Use Copy.": "التنزيل غير ممكن على هذا الجهاز. استعمل النسخ.", "Update ready: it will apply the next time you open the app.": "التحديث جاهز: سيُطبَّق عند فتح التطبيق في المرة القادمة.",
@@ -292,12 +292,12 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
   var AP = {
     "Week {1} · {2} kg → {3}": "الأسبوع {1} · {2} كغ ← {3}",
     "Week {1} · {2} sets on the main exercises · {3} exercises in the full workout. Planned days: {4}.": "الأسبوع {1} · {2} مجموعات في التمارين الأساسية · {3} تمارين في الحصة الكاملة. الأيام المقررة: {4}.",
-    "Next workout: {1}. You can still start one from the Workout tab.": "التمرين القادم: {1}. يمكنك مع ذلك بدء تمرين من تبويب التمرين.",
-    "{1} sets": "{1} مجموعات", "{1} glasses": "{1} كؤوس", "{1} pieces": "{1} قطع", "{1} workout(s)": "{1} تمرين",
+    "Next workout: {1}. You can still start one from the Workout tab.": "الحصة القادمة: {1}. يمكنك مع ذلك بدء حصة من تبويب الحصة.",
+    "{1} sets": "{1} مجموعات", "{1} glasses": "{1} كؤوس", "{1} pieces": "{1} قطع", "{1} workout(s)": "{1} حصة",
     "Muscles worked: {1}": "العضلات العاملة: {1}",
     "{1} · target: about {2} kcal and {3} g of protein. Tick each meal when you finish it.": "{1} · الهدف: حوالي {2} سعرة و{3} غ بروتين. حدّد كل وجبة عند الانتهاء منها.",
     "Portions adjusted to your goal (about {1}% of the base plan): mainly reduce rice, bread, oil and peanut or amlou butter; keep eggs, chicken and vegetables. Floor: {2} kcal.": "الحصص مكيّفة مع هدفك (حوالي {1}% من الخطة الأساسية): قلّل خصوصًا الأرز والخبز والزيت وزبدة الفول السوداني أو الأملو، وأبقِ البيض والدجاج والخضر. الحد الأدنى: {2} سعرة.",
-    "{1} workout(s) missing. This week: schedule them ahead in your calendar, even in a light version.": "ينقصك {1} تمرين. هذا الأسبوع: حدّد مواعيدها مسبقًا في جدولك، ولو بنسخة خفيفة.",
+    "{1} workout(s) missing. This week: schedule them ahead in your calendar, even in a light version.": "تنقصك {1} حصة. هذا الأسبوع: حدّد مواعيدها مسبقًا في جدولك، ولو بنسخة خفيفة.",
     "Measured pace: not enough weigh-ins (3 over 10 days minimum). {1}": "الوتيرة المقاسة: قياسات الوزن غير كافية (3 على الأقل خلال 10 أيام). {1}",
     "Measured pace: {1} kg per week. {2}": "الوتيرة المقاسة: {1} كغ في الأسبوع. {2}",
     "target {1} s": "الهدف {1} ث", "Less: {1}": "أقل: {1}", "More: {1}": "أكثر: {1}",
@@ -412,7 +412,7 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
  }
 };
   Object.keys(X).forEach(function (l) { if (LANG_DATA[l]) Object.keys(X[l]).forEach(function (k) { LANG_DATA[l].w[k] = X[l][k]; }); });
-  var Y = {"en": {"Échauffement": "Warm-up", "Pause": "Pause", "Quitter": "Quit", "Passer": "Skip", "Fermer": "Close", "Commencer": "Begin", "Commencer maintenant": "Begin now", "Prépare-toi": "Get ready", "Reprendre": "Resume", "Terminé": "Done", "Confirmer": "Confirm", "Arrêter ici": "Stop here", "secondes": "seconds", "minutes": "minutes", "répétitions": "reps", "séries": "sets", "secondes à tenir": "seconds to hold", "Le coach": "The coach", "Séance terminée": "Workout finished", "Séance interrompue": "Workout interrupted", "Exercice terminé": "Exercise finished", "Fais tes répétitions, puis valide.": "Do your reps, then confirm.", "Répétitions réussies (corrige si besoin)": "Reps completed (correct if needed)", "Dix secondes. Ne lâche pas.": "Ten seconds. Don't give up.", "Tiens. Moitié.": "Hold on. Halfway.", "Sauts légers sur place": "Light jumps in place", "Jambes et bras écartés": "Legs and arms apart", "Sauts légers": "Light jumps"}, "ar": {"Échauffement": "الإحماء", "Pause": "إيقاف مؤقت", "Quitter": "خروج", "Passer": "تخطّي", "Fermer": "إغلاق", "Commencer": "ابدأ", "Commencer maintenant": "ابدأ الآن", "Prépare-toi": "استعد", "Reprendre": "استئناف", "Terminé": "انتهى", "Confirmer": "تأكيد", "Arrêter ici": "التوقف هنا", "secondes": "ثوانٍ", "minutes": "دقائق", "répétitions": "تكرارات", "séries": "مجموعات", "secondes à tenir": "ثوانٍ للثبات", "Le coach": "المدرب", "Séance terminée": "انتهى التمرين", "Séance interrompue": "تم إيقاف التمرين", "Exercice terminé": "انتهى التمرين", "Fais tes répétitions, puis valide.": "أنجز تكراراتك ثم أكّد.", "Répétitions réussies (corrige si besoin)": "التكرارات المنجزة (صحّح إن لزم)", "Dix secondes. Ne lâche pas.": "عشر ثوانٍ. لا تستسلم.", "Tiens. Moitié.": "اثبت. نصف المدة.", "Sauts légers sur place": "قفزات خفيفة في المكان", "Jambes et bras écartés": "الساقان والذراعان متباعدتان", "Sauts légers": "قفزات خفيفة"}};
+  var Y = {"en": {"Échauffement": "Warm-up", "Pause": "Pause", "Quitter": "Quit", "Passer": "Skip", "Fermer": "Close", "Commencer": "Begin", "Commencer maintenant": "Begin now", "Prépare-toi": "Get ready", "Reprendre": "Resume", "Terminé": "Done", "Confirmer": "Confirm", "Arrêter ici": "Stop here", "secondes": "seconds", "minutes": "minutes", "répétitions": "reps", "séries": "sets", "secondes à tenir": "seconds to hold", "Le coach": "The coach", "Séance terminée": "Workout finished", "Séance interrompue": "Workout interrupted", "Exercice terminé": "Exercise finished", "Fais tes répétitions, puis valide.": "Do your reps, then confirm.", "Répétitions réussies (corrige si besoin)": "Reps completed (correct if needed)", "Dix secondes. Ne lâche pas.": "Ten seconds. Don't give up.", "Tiens. Moitié.": "Hold on. Halfway.", "Sauts légers sur place": "Light jumps in place", "Jambes et bras écartés": "Legs and arms apart", "Sauts légers": "Light jumps"}, "ar": {"Échauffement": "الإحماء", "Pause": "إيقاف مؤقت", "Quitter": "خروج", "Passer": "تخطّي", "Fermer": "إغلاق", "Commencer": "ابدأ", "Commencer maintenant": "ابدأ الآن", "Prépare-toi": "استعد", "Reprendre": "استئناف", "Terminé": "انتهى", "Confirmer": "تأكيد", "Arrêter ici": "التوقف هنا", "secondes": "ثوانٍ", "minutes": "دقائق", "répétitions": "تكرارات", "séries": "مجموعات", "secondes à tenir": "ثوانٍ للثبات", "Le coach": "المدرب", "Séance terminée": "انتهت الحصة", "Séance interrompue": "تم إيقاف الحصة", "Exercice terminé": "انتهى التمرين", "Fais tes répétitions, puis valide.": "أنجز تكراراتك ثم أكّد.", "Répétitions réussies (corrige si besoin)": "التكرارات المنجزة (صحّح إن لزم)", "Dix secondes. Ne lâche pas.": "عشر ثوانٍ. لا تستسلم.", "Tiens. Moitié.": "اثبت. نصف المدة.", "Sauts légers sur place": "قفزات خفيفة في المكان", "Jambes et bras écartés": "الساقان والذراعان متباعدتان", "Sauts légers": "قفزات خفيفة"}};
   Object.keys(Y).forEach(function (l) { if (LANG_DATA[l]) Object.keys(Y[l]).forEach(function (k) { if (!(k in LANG_DATA[l].w)) LANG_DATA[l].w[k] = Y[l][k]; }); });
 })();
 /* © KVES · Coach-Mass-KVES */
@@ -501,31 +501,31 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
   "Le tabac réduit l'endurance et ralentit la récupération. Pour arrêter, un médecin ou un service d'aide à l'arrêt peut t'accompagner.": "التبغ يقلل التحمل ويبطئ التعافي. للإقلاع، يمكن لطبيب أو لخدمة مساعدة على الإقلاع أن ترافقك.",
   "Les résultats varient d'une personne à l'autre et ne sont pas garantis. L'application est prévue pour les adultes (18 ans et plus).": "تختلف النتائج من شخص لآخر وليست مضمونة. التطبيق مخصص للبالغين (18 سنة فأكثر).",
   "Exercices à risque": "التمارين الأعلى خطورة",
-  "Ces exercices demandent plus d'attention. Ils portent aussi un encadré « Précautions » dans l'onglet Séance.": "هذه التمارين تتطلب انتباهًا أكبر. وفيها أيضًا إطار «احتياطات» في تبويب التمرين.",
+  "Ces exercices demandent plus d'attention. Ils portent aussi un encadré « Précautions » dans l'onglet Séance.": "هذه التمارين تتطلب انتباهًا أكبر. وفيها أيضًا إطار «احتياطات» في تبويب الحصة.",
   "Arrête-toi si :": "توقف إذا:",
   "Tes données": "بياناتك",
   "Elles restent sur ton téléphone. Aucun serveur ne les reçoit. Seuls les avis que tu envoies toi-même sont transmis, chiffrés.": "تبقى على هاتفك. لا يستقبلها أي خادم. فقط الآراء التي ترسلها بنفسك تُنقل مشفّرة.",
   "Bilan du matin": "حصيلة الصباح",
-  "Séance faite": "التمرين منجز",
-  "Séance allégée": "تمرين مخفف",
-  "Jour de séance": "يوم تمرين",
-  "Séance manquée": "تمرين فائت",
+  "Séance faite": "الحصة منجزة",
+  "Séance allégée": "حصة مخففة",
+  "Jour de séance": "يوم حصة",
+  "Séance manquée": "حصة فائتة",
   "Jour de récupération": "يوم تعافٍ",
   "Bilan du jour. Sommeil, énergie, poids si c'est dimanche. Deux minutes, maintenant.": "حصيلة اليوم. النوم والطاقة والوزن إن كان الأحد. دقيقتان، الآن.",
-  "Séance validée et repas presque complets. Bien. Dors tes 7 heures.": "تم اعتماد التمرين والوجبات شبه مكتملة. جيد. نم سبع ساعات.",
-  "Tu as peu dormi ou peu d'énergie. Séance allégée aujourd'hui, mais elle est faite. Une série en moins, pas d'excuses.": "نمت قليلًا أو طاقتك ضعيفة. تمرين مخفف اليوم لكنه يُنجز. مجموعة أقل دون أعذار.",
-  "Aujourd'hui, séance. Une heure, pas de négociation. Lance-la quand tu es prêt.": "اليوم تمرين. ساعة واحدة دون مفاوضات. ابدأ عندما تكون جاهزًا.",
-  "C'est jour de séance. Mange ta collation, mets tes écouteurs et commence.": "اليوم يوم تمرين. تناول وجبتك الخفيفة وضع سماعاتك وابدأ.",
+  "Séance validée et repas presque complets. Bien. Dors tes 7 heures.": "تم اعتماد الحصة والوجبات شبه مكتملة. جيد. نم سبع ساعات.",
+  "Tu as peu dormi ou peu d'énergie. Séance allégée aujourd'hui, mais elle est faite. Une série en moins, pas d'excuses.": "نمت قليلًا أو طاقتك ضعيفة. حصة مخففة اليوم لكنها تُنجز. مجموعة أقل دون أعذار.",
+  "Aujourd'hui, séance. Une heure, pas de négociation. Lance-la quand tu es prêt.": "اليوم حصة. ساعة واحدة دون مفاوضات. ابدأ عندما تكون جاهزًا.",
+  "C'est jour de séance. Mange ta collation, mets tes écouteurs et commence.": "اليوم يوم حصة. تناول وجبتك الخفيفة وضع سماعاتك وابدأ.",
   "Récupération. 30 minutes de marche, tes 5 repas, 2,5 litres d'eau. Rien de plus, rien de moins.": "تعافٍ. 30 دقيقة مشي، وجباتك الخمس، 2.5 لتر ماء. لا أكثر ولا أقل.",
-  "Pas de séance. Le muscle se construit maintenant : mange, bois, dors.": "لا تمرين. العضلة تُبنى الآن: كل، اشرب، نم.",
+  "Pas de séance. Le muscle se construit maintenant : mange, bois, dors.": "لا حصة اليوم. العضلة تُبنى الآن: كل، اشرب، نم.",
   "Enregistré dans l'historique (libre)": "تم الحفظ في السجل (حر)",
-  "Séance incomplète enregistrée": "تم حفظ تمرين غير مكتمل",
-  "Séance validée": "تم اعتماد التمرين",
+  "Séance incomplète enregistrée": "تم حفظ حصة غير مكتملة",
+  "Séance validée": "تم اعتماد الحصة",
   "Tu passes au niveau supérieur": "ترتقي إلى مستوى أعلى",
   "Exercice interrompu": "تم إيقاف التمرين",
   "Bien joué. Une série de plus chaque semaine, c'est comme ça qu'on progresse.": "أحسنت. مجموعة إضافية كل أسبوع، هكذا يكون التقدم.",
   "Tu as arrêté en route. La prochaine fois, tu vas au bout.": "توقفت في منتصف الطريق. في المرة القادمة ستكمل حتى النهاية.",
-  "Mange dans l'heure, hydrate-toi, dors tes 7 heures. La séance ne compte que si la récupération suit.": "كل خلال ساعة، اشرب الماء، نم سبع ساعات. لا يُحتسب التمرين إلا إذا تبعه التعافي.",
+  "Mange dans l'heure, hydrate-toi, dors tes 7 heures. La séance ne compte que si la récupération suit.": "كل خلال ساعة، اشرب الماء، نم سبع ساعات. لا تُحتسب الحصة إلا إذا تبعها التعافي.",
   "lundi": "الإثنين",
   "mardi": "الثلاثاء",
   "mercredi": "الأربعاء",
@@ -594,11 +594,11 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
   ],
   [
    "Séance validée. Maintenant tu manges : il te reste environ {1} kcal. Ne saute rien.",
-   "تم اعتماد التمرين. الآن تأكل: بقي حوالي {1} سعرة. لا تتخطَّ شيئًا."
+   "تم اعتماد الحصة. الآن تأكل: بقي حوالي {1} سعرة. لا تتخطَّ شيئًا."
   ],
   [
    "Séance validée. Il te reste environ {1} kcal à manger aujourd'hui : ni plus, ni moins.",
-   "تم اعتماد التمرين. بقي لك حوالي {1} سعرة لتأكلها اليوم: لا أكثر ولا أقل."
+   "تم اعتماد الحصة. بقي لك حوالي {1} سعرة لتأكلها اليوم: لا أكثر ولا أقل."
   ],
   [
    "Tu as raté {1} séance cette semaine. Rattrape-en une aujourd'hui si tu es en forme. Sinon, tiens la prochaine sans faute.",
@@ -745,7 +745,7 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
 })();
 
 (function(){
-  var X = {"en": {"Effort ressenti (1 = très facile, 5 = très dur)": "Perceived effort (1 = very easy, 5 = very hard)", "effort moy.": "avg effort", "Tes séances sont ressenties très dures : allège ou prévois une semaine d'allègement.": "Your workouts feel very hard: ease off or plan a lighter week.", "Tes séances te paraissent faciles : ajoute une répétition par série ou passe à la variante suivante.": "Your workouts feel easy: add one rep per set or move to the next variant.", "Semaine d'allègement en cours": "Light week in progress", "Les séances sont allégées jusqu'à dimanche.": "Workouts are lighter until Sunday.", "Arrêter l'allègement": "Stop the light week", "Semaine d'allègement conseillée": "Light week recommended", "Après plusieurs semaines d'effort, ou si tes séances sont très dures, une semaine plus légère aide à récupérer et à progresser ensuite.": "After several weeks of effort, or if your workouts are very hard, a lighter week helps you recover and progress afterwards.", "Activer cette semaine": "Turn on for this week", "Pas maintenant": "Not now", "Semaine d'allègement": "Light week", "Cette semaine, les séances sont allégées. Fais-les quand même : récupérer fait partie du programme.": "This week, workouts are lighter. Do them anyway: recovery is part of the programme."}, "ar": {"Effort ressenti (1 = très facile, 5 = très dur)": "الجهد المحسوس (1 = سهل جدا، 5 = صعب جدا)", "effort moy.": "متوسط الجهد", "Tes séances sont ressenties très dures : allège ou prévois une semaine d'allègement.": "تمارينك تبدو صعبة جدا: خفّف أو خطط لأسبوع تخفيف.", "Tes séances te paraissent faciles : ajoute une répétition par série ou passe à la variante suivante.": "تمارينك تبدو سهلة: أضف تكرارا في كل سلسلة أو انتقل إلى النسخة التالية.", "Semaine d'allègement en cours": "أسبوع التخفيف جارٍ", "Les séances sont allégées jusqu'à dimanche.": "الحصص مخففة حتى يوم الأحد.", "Arrêter l'allègement": "إيقاف التخفيف", "Semaine d'allègement conseillée": "يُنصح بأسبوع تخفيف", "Après plusieurs semaines d'effort, ou si tes séances sont très dures, une semaine plus légère aide à récupérer et à progresser ensuite.": "بعد عدة أسابيع من الجهد، أو إذا كانت حصصك صعبة جدا، يساعدك أسبوع أخف على التعافي ثم التقدم.", "Activer cette semaine": "فعّل هذا الأسبوع", "Pas maintenant": "ليس الآن", "Semaine d'allègement": "أسبوع التخفيف", "Cette semaine, les séances sont allégées. Fais-les quand même : récupérer fait partie du programme.": "هذا الأسبوع الحصص مخففة. أنجزها مع ذلك: التعافي جزء من البرنامج."}};
+  var X = {"en": {"Effort ressenti (1 = très facile, 5 = très dur)": "Perceived effort (1 = very easy, 5 = very hard)", "effort moy.": "avg effort", "Tes séances sont ressenties très dures : allège ou prévois une semaine d'allègement.": "Your workouts feel very hard: ease off or plan a lighter week.", "Tes séances te paraissent faciles : ajoute une répétition par série ou passe à la variante suivante.": "Your workouts feel easy: add one rep per set or move to the next variant.", "Semaine d'allègement en cours": "Light week in progress", "Les séances sont allégées jusqu'à dimanche.": "Workouts are lighter until Sunday.", "Arrêter l'allègement": "Stop the light week", "Semaine d'allègement conseillée": "Light week recommended", "Après plusieurs semaines d'effort, ou si tes séances sont très dures, une semaine plus légère aide à récupérer et à progresser ensuite.": "After several weeks of effort, or if your workouts are very hard, a lighter week helps you recover and progress afterwards.", "Activer cette semaine": "Turn on for this week", "Pas maintenant": "Not now", "Semaine d'allègement": "Light week", "Cette semaine, les séances sont allégées. Fais-les quand même : récupérer fait partie du programme.": "This week, workouts are lighter. Do them anyway: recovery is part of the programme."}, "ar": {"Effort ressenti (1 = très facile, 5 = très dur)": "الجهد المحسوس (1 = سهل جدا، 5 = صعب جدا)", "effort moy.": "متوسط الجهد", "Tes séances sont ressenties très dures : allège ou prévois une semaine d'allègement.": "حصصك تبدو صعبة جدا: خفّف أو خطط لأسبوع تخفيف.", "Tes séances te paraissent faciles : ajoute une répétition par série ou passe à la variante suivante.": "حصصك تبدو سهلة: أضف تكرارا في كل مجموعة أو انتقل إلى النسخة التالية.", "Semaine d'allègement en cours": "أسبوع التخفيف جارٍ", "Les séances sont allégées jusqu'à dimanche.": "الحصص مخففة حتى يوم الأحد.", "Arrêter l'allègement": "إيقاف التخفيف", "Semaine d'allègement conseillée": "يُنصح بأسبوع تخفيف", "Après plusieurs semaines d'effort, ou si tes séances sont très dures, une semaine plus légère aide à récupérer et à progresser ensuite.": "بعد عدة أسابيع من الجهد، أو إذا كانت حصصك صعبة جدا، يساعدك أسبوع أخف على التعافي ثم التقدم.", "Activer cette semaine": "فعّل هذا الأسبوع", "Pas maintenant": "ليس الآن", "Semaine d'allègement": "أسبوع التخفيف", "Cette semaine, les séances sont allégées. Fais-les quand même : récupérer fait partie du programme.": "هذا الأسبوع الحصص مخففة. أنجزها مع ذلك: التعافي جزء من البرنامج."}};
   Object.keys(X).forEach(function (l) { if (LANG_DATA[l]) Object.keys(X[l]).forEach(function (k) { if (!(k in LANG_DATA[l].w)) LANG_DATA[l].w[k] = X[l][k]; }); });
 })();
 
@@ -775,7 +775,7 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
 })();
 
 (function(){
-  var X = {"en": {"Objectif atteint, bravo.": "Goal reached, well done.", "En retard sur ton objectif : bois un verre maintenant.": "Behind your goal: drink a glass now.", "Tu es dans le rythme.": "You are on track.", "Objectif calculé : 30 ml par kg, plus 500 ml les jours de séance.": "Target calculated: 30 ml per kg, plus 500 ml on workout days."}, "ar": {"Objectif atteint, bravo.": "تم بلوغ الهدف، أحسنت.", "En retard sur ton objectif : bois un verre maintenant.": "متأخر عن هدفك: اشرب كأسا الآن.", "Tu es dans le rythme.": "أنت في الوتيرة المطلوبة.", "Objectif calculé : 30 ml par kg, plus 500 ml les jours de séance.": "الهدف محسوب: 30 مل لكل كيلوغرام، زائد 500 مل في أيام التمرين."}};
+  var X = {"en": {"Objectif atteint, bravo.": "Goal reached, well done.", "En retard sur ton objectif : bois un verre maintenant.": "Behind your goal: drink a glass now.", "Tu es dans le rythme.": "You are on track.", "Objectif calculé : 30 ml par kg, plus 500 ml les jours de séance.": "Target calculated: 30 ml per kg, plus 500 ml on workout days."}, "ar": {"Objectif atteint, bravo.": "تم بلوغ الهدف، أحسنت.", "En retard sur ton objectif : bois un verre maintenant.": "متأخر عن هدفك: اشرب كأسا الآن.", "Tu es dans le rythme.": "أنت في الوتيرة المطلوبة.", "Objectif calculé : 30 ml par kg, plus 500 ml les jours de séance.": "الهدف محسوب: 30 مل لكل كيلوغرام، زائد 500 مل في أيام الحصص."}};
   Object.keys(X).forEach(function (l) { if (LANG_DATA[l]) Object.keys(X[l]).forEach(function (k) { if (!(k in LANG_DATA[l].w)) LANG_DATA[l].w[k] = X[l][k]; }); });
 })();
 

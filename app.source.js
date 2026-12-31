@@ -782,9 +782,9 @@ function heroCard() {
   var w0 = +P.w0, g = +P.goal, c = currentWeight(), pct = 100;
   if (g !== w0) pct = Math.max(0, Math.min(100, Math.round((c - w0) / (g - w0) * 100)));
   var left = Math.abs(g - c), done = pct >= 100 || left < 0.05;
-  return '<div class="card hero"><span class="hl">Poids actuel</span><b class="hbig">' + fmt(c) + ' kg</b>' +
+  return '<div class="card hero"><span class="hl">Poids actuel</span><b class="hbig">' + fmt(c) + (lang() === 'ar' ? ' كغ' : ' kg') + '</b>' +
     '<svg viewBox="0 0 100 4" class="jauge" preserveAspectRatio="none" role="img" aria-label="' + pct + ' %"><rect class="j0" width="100" height="4"/><rect class="j1" width="' + pct + '" height="4"/></svg>' +
-    '<div class="hfoot"><b>' + pct + ' %</b><span class="hs"><span>Objectif</span> ' + fmt(g) + ' kg · ' + (done ? '<span>Objectif atteint</span>' : '<span>Reste</span> ' + fmt(left) + (lang() === 'ar' ? ' كغ' : ' kg')) + '</span></div></div>';
+    '<div class="hfoot"><b>' + pct + ' %</b><span class="hs"><span>Objectif</span> ' + fmt(g) + (lang() === 'ar' ? ' كغ' : ' kg') + ' · ' + (done ? '<span>Objectif atteint</span>' : '<span>Reste</span> ' + fmt(left) + (lang() === 'ar' ? ' كغ' : ' kg')) + '</span></div></div>';
 }
 function weekDone() {
   var a = weekStartStr(), e = new Date(a + 'T12:00:00'), k = {}; e.setDate(e.getDate() + 6);
