@@ -1,6 +1,6 @@
 {
  "version": "21.16",
  "notes": [
-  "Corrections linguistiques FR/EN/AR (CM-1 à CM-14), dates localisées, BiDi/RTL, documentation README (DOC-1 à DOC-3) et drapeau RCA discret."
+  "Textes corrigés en français, anglais et arabe, dates affichées dans ta langue, meilleur affichage de l'arabe et drapeau centrafricain plus discret."
  ]
 }

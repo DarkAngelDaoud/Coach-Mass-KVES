@@ -1957,6 +1957,17 @@ avis:{sent:[{d:'2026-11-12',type:'Idée',stars:5,len:120}],inbox:[{code:'CM1.'+'
       });
     });
     t('21.14 : notes de version traduites en EN et AR', trNotes2112, trNotes2112);
+    /* 21.16 : accords arabes après un nombre dans l'historique, note de version traduite */
+    var ar2116 = await p2112.evaluate(function () {
+      var D = window.__coach.D(), sv = D.sessions, pl = D.profile.lang;
+      D.profile.lang = 'ar';
+      D.sessions = [[1, 1], [2, 2], [3, 6], [12, 100]].map(function (x) { return { date: '2026-12-30', week: 1, min: 55, sets: x[0], logs: [{ id: 'pompes', name: 'Pompes', sn: 1, reps: x[1] }] }; });
+      window.__coach.setTab('history');
+      var txt = document.querySelector('#view').textContent;
+      D.sessions = sv; D.profile.lang = pl; window.__coach.render();
+      return txt;
+    });
+    t('21.16 : accords arabes de l\'historique (1, 2, 3, 12 séries)', ['مجموعة واحدة · تكرار واحد', 'مجموعتان · تكراران', '3 مجموعات · 6 تكرارات', '12 مجموعة · 100 تكرار ·', '55 دقيقة'].every(function (k) { return ar2116.indexOf(k) >= 0; }) && ar2116.indexOf('2 مجموعات') < 0, ar2116.slice(0, 600));
     var mf2114 = JSON.parse(fs.readFileSync(path.join(root, 'manifest.webmanifest'), 'utf8'));
     var sw2114 = fs.readFileSync(path.join(root, 'sw.js'), 'utf8');
     var swFiles2114 = new Set((sw2114.match(/var FILES\s*=\s*\[([^\]]+)\]/)?.[1].match(/'([^']+)'/g) || []).map(function (x) { return x.slice(1, -1).replace(/^\.\//, ''); }));

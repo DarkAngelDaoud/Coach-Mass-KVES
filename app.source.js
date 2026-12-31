@@ -10,7 +10,7 @@ var JOURS = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
 
 var VERSION = '21.16';
 var NOM = 'Coach-Mass-KVES', AUTEUR = 'KVES';
-var NOTES = ["Corrections linguistiques FR/EN/AR (CM-1 à CM-14), dates localisées, BiDi/RTL, documentation README (DOC-1 à DOC-3) et drapeau RCA discret."];
+var NOTES = ["Textes corrigés en français, anglais et arabe, dates affichées dans ta langue, meilleur affichage de l'arabe et drapeau centrafricain plus discret."];
 /* 21.3 : adresse actuelle, partagée, et adresse propre à l'application (voir movCard) */
 var OLD_URL = 'https://darkangeldaoud.github.io/Coach-Mass-KVES/', NEW_URL = 'https://coach-mass-kves.github.io/Coach-Mass-KVES/';
 var CD = window.CM_DATA;
@@ -1173,7 +1173,7 @@ function viewHistory() {
     });
     h += '<details class="card"' + (delArmed === i ? ' open' : '') + '><summary><span class="grow">' + esc(ldate(s.date)) + '</span>' +
       (s.free ? '<span class="pill">libre</span>' : s.partial ? '<span class="pill">incomplète</span>' : '') + (s.light ? '<span class="pill">allégée</span>' : '') + (s.quick ? '<span class="pill">express</span>' : '') + '</summary>' +
-      '<p class="small">' + (lang() === 'ar' ? '<bdi dir="rtl">' + s.min + ' دقيقة · ' + s.sets + ' مجموعات · ' + tot + ' تكرارًا · الأسبوع ' + esc(s.week || '—') + '</bdi>' : s.min + ' min · ' + s.sets + ' séries · ' + tot + ' répétitions · semaine ' + esc(s.week || '—')) + '</p>' +
+      '<p class="small">' + (lang() === 'ar' ? '<bdi dir="rtl">' + arNb(s.min, 'دقيقة واحدة', 'دقيقتان', 'دقائق', 'دقيقة', 'دقيقة') + ' · ' + arNb(s.sets, 'مجموعة واحدة', 'مجموعتان', 'مجموعات', 'مجموعة', 'مجموعة') + ' · ' + arNb(tot, 'تكرار واحد', 'تكراران', 'تكرارات', 'تكرارًا', 'تكرار') + ' · الأسبوع ' + esc(s.week || '—') + '</bdi>' : s.min + ' min · ' + s.sets + ' séries · ' + tot + ' répétitions · semaine ' + esc(s.week || '—')) + '</p>' +
       '<ul class="list">' + (rows || '<li><span>Aucune série enregistrée</span></li>') + '</ul>' +
       '<button class="btn bad sm" data-act="delsession" data-i="' + i + '">' + (delArmed === i ? 'Confirmer la suppression' : 'Supprimer cette séance') + '</button></details>';
   }
@@ -4362,6 +4362,11 @@ var LANGS = { fr: 'Français', en: 'English' };
 var LANG_DATA = {};
 /* 21.5 : darija retirée ; un profil, une copie ou un appareil encore en darija ('ma') passe en arabe */
 function lang() { if (P.lang === 'ma') P.lang = 'ar'; return LANGS[P.lang] ? P.lang : 'fr'; }
+/* Accord arabe après un nombre : 1, 2 (duel), 3 à 10 (pluriel), 11 à 99 (singulier), puis 0 et les centaines */
+function arNb(n, un, duel, peu, beaucoup, autre) {
+  var r = Math.abs(+n) % 100;
+  return +n === 1 ? un : +n === 2 ? duel : n + ' ' + (r >= 3 && r <= 10 ? peu : r >= 11 ? beaucoup : autre);
+}
 function PT(fr, en) {
   var parts = fr.split(/\{\d+\}/), keys = (fr.match(/\{\d+\}/g) || []), src = '^';
   parts.forEach(function (p, i) { src += p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); if (i < keys.length) src += '(.+?)'; });

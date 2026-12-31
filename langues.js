@@ -1167,7 +1167,7 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
       "Choisir des avis": "Choose feedback files",
       "Volume des sons": "Sound volume",
       "QR code du lien de l'application Coach-Mass-KVES": "QR code of the Coach-Mass-KVES app link",
-      "Corrections linguistiques FR/EN/AR (CM-1 à CM-14), dates localisées, BiDi/RTL, documentation README (DOC-1 à DOC-3) et drapeau RCA discret.": "FR/EN/AR linguistic fixes (CM-1 to CM-14), localized dates, BiDi/RTL, README documentation (DOC-1 to DOC-3) and discreet CAR flag."
+      "Textes corrigés en français, anglais et arabe, dates affichées dans ta langue, meilleur affichage de l'arabe et drapeau centrafricain plus discret.": "Corrected French, English and Arabic texts, dates shown in your language, better Arabic display and a more discreet Central African flag."
     },
     "ar": {
       "Séance": "الحصة",
@@ -1192,7 +1192,7 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
       "Choisir des avis": "اختيار ملفات الآراء",
       "Volume des sons": "مستوى الصوت",
       "QR code du lien de l'application Coach-Mass-KVES": "رمز QR لرابط تطبيق Coach-Mass-KVES",
-      "Corrections linguistiques FR/EN/AR (CM-1 à CM-14), dates localisées, BiDi/RTL, documentation README (DOC-1 à DOC-3) et drapeau RCA discret.": "تصحيحات لغوية بالفرنسية والإنجليزية والعربية (CM-1 إلى CM-14)، وتواريخ محلية، وضبط اتجاه النص (BiDi/RTL)، وتحديث README (DOC-1 إلى DOC-3) وعلم جمهورية إفريقيا الوسطى."
+      "Textes corrigés en français, anglais et arabe, dates affichées dans ta langue, meilleur affichage de l'arabe et drapeau centrafricain plus discret.": "تصحيح النصوص بالفرنسية والإنجليزية والعربية، وعرض التواريخ بلغتك، وتحسين عرض العربية، وعلم جمهورية إفريقيا الوسطى أقل بروزًا."
     }
   };
   Object.keys(X).forEach(function (l) { if (LANG_DATA[l]) Object.keys(X[l]).forEach(function (k) { LANG_DATA[l].w[k] = X[l][k]; }); });
@@ -1208,6 +1208,8 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
       PT("Dernière mesure : {1}", "آخر قياس: {1}"),
       PT("Courbe : enregistre au moins 2 mesures de « {1} ».", "المنحنى: سجّل قياسين على الأقل لـ«{1}»."),
       PT("meilleure série {1} · {2}", "أفضل مجموعة {1} · {2}"),
+      PT("1 séries", "مجموعة واحدة"),
+      PT("2 séries", "مجموعتان"),
       PT("total par séance : {1} → {2}", "المجموع لكل حصة: {1} ← {2}"),
       PT("{1} min · {2} séries · {3} répétitions · semaine {4}", "{1} دقيقة · {2} مجموعات · {3} تكرارًا · الأسبوع {4}"),
       PT("Mannequin de face et de dos, muscles sollicités : {1}", "مجسّم من الأمام والخلف، العضلات العاملة: {1}")

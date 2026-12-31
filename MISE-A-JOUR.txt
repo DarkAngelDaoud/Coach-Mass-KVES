@@ -1,6 +1,6 @@
-V21.16 (2026-12-31) : Corrections linguistiques FR/EN/AR (CM-1 à CM-14), dates localisées, BiDi/RTL, documentation README (DOC-1 à DOC-3) et drapeau RCA discret.
+V21.16 (2026-12-31) : Textes corrigés en français, anglais et arabe, dates affichées dans ta langue, meilleur affichage de l'arabe et drapeau centrafricain plus discret.
 COACH-MASS-KVES - JOURNAL DES MISES A JOUR ET MODE D'EMPLOI
-(c) KVES - Etat au 29 decembre 2026 : version 21.15 (accessibilite clavier et verrouillage DIALOG_STACK)
+(c) KVES - Etat au 31 decembre 2026 : version 21.16 (corrections des textes FR/EN/AR)
 Adresse : https://darkangeldaoud.github.io/Coach-Mass-KVES/   Depot : github.com/darkangeldaoud/Coach-Mass-KVES
 
 =====================================================================

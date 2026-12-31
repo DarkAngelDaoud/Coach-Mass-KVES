@@ -127,7 +127,7 @@ Chaque fichier source porte la marque `© KVES · Coach-Mass-KVES`, qui apparaî
 
 | Version | Apports |
 |---|---|
-| 21.16 | Corrections linguistiques FR/EN/AR (CM-1 à CM-14), dates localisées, BiDi/RTL, README (DOC-1 à DOC-3) et drapeau RCA discret |
+| 21.16 | Textes corrigés en français, anglais et arabe, dates affichées dans la langue choisie, meilleur affichage de l'arabe et drapeau centrafricain plus discret |
 | 21.15 | Accessibilité clavier (confinement du focus, lecteur d'écran, QR code, verrouillage) et questionnaire de profil |
 | 21.14 | Icônes de raccourcis ajoutées au cache hors ligne (`sw.js`) |
 | 21.13 | Transition d'écran plus visible (28 px, 0,36 s) et retrait des suffixes `-O`/`-M` |
