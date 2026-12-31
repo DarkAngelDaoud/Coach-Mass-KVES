@@ -305,7 +305,18 @@ window.CM_I18N = function (LANG_DATA, PT, LANGS) {
     "Volume: {1} out of 10": "الصوت: {1} من 10", "Version {1}": "الإصدار {1}", "W{1} · in progress": "أ{1} · جارٍ",
     "Coach-Mass-KVES · version {1} · © KVES. Your data stays on your phone.": "Coach-Mass-KVES · الإصدار {1} · © KVES. بياناتك تبقى على هاتفك.",
     "Last backup to file:": "آخر نسخة احتياطية في ملف:",
-    "Front and side mannequin, muscles worked: {1}": "مجسّم من الأمام والجانب، العضلات العاملة: {1}"
+    "Front and side mannequin, muscles worked: {1}": "مجسّم من الأمام والجانب، العضلات العاملة: {1}",
+    "chest": "عضلات الصدر",
+    "triceps": "العضلة ثلاثية الرؤوس",
+    "shoulders": "الأكتاف",
+    "biceps": "العضلة ذات الرأسين",
+    "back": "عضلات الظهر",
+    "lower back": "أسفل الظهر",
+    "glutes": "عضلات الأرداف",
+    "abs": "عضلات البطن",
+    "thighs": "عضلات الفخذين",
+    "calves": "عضلات الساق الخلفية",
+    "hamstrings": "العضلات الخلفية للفخذين"
   };
   var en = LANG_DATA.en, w = {}, p = [];
   Object.keys(en.w).forEach(function (fr) { if (Object.prototype.hasOwnProperty.call(A, en.w[fr])) w[fr] = A[en.w[fr]]; });
