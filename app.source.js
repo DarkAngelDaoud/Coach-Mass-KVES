@@ -4375,7 +4375,7 @@ function trText(s) {
   if (Object.prototype.hasOwnProperty.call(d.w, core)) return m[1] + d.w[core] + m[3];
   for (i = 0; i < d.p.length; i++) {
     r = core.match(d.p[i].re);
-    if (r) { o = d.p[i].en.replace(/\{(\d+)\}/g, function (_, n) { var v = r[+n]; return Object.prototype.hasOwnProperty.call(d.w, v) ? d.w[v] : v.indexOf(', ') > 0 ? v.split(', ').map(function (x) { return Object.prototype.hasOwnProperty.call(d.w, x) ? d.w[x] : x; }).join(lang() === 'ar' ? '، ' : ', ') : v; }); return m[1] + o + m[3]; }
+    if (r) { o = d.p[i].en.replace(/\{(\d+)\}/g, function (_, n) { var v = r[+n]; return Object.prototype.hasOwnProperty.call(d.w, v) ? d.w[v] : /[,،]\s+/.test(v) ? v.split(/[,،]\s+/).map(function (x) { return Object.prototype.hasOwnProperty.call(d.w, x) ? d.w[x] : x; }).join(lang() === 'ar' ? '، ' : ', ') : v; }); return m[1] + o + m[3]; }
   }
   var sn = core.split(/(?<=[.!?]) /);
   if (sn.length > 1) {
